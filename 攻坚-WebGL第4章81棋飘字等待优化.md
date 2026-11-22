@@ -67,4 +67,8 @@
 
 [飘字预算与避让实现](https://github.com/Yokino337088/RevGame/blob/880cfa8b110ef180f54d9591a6f1e96ab72d2215/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Board/Feedback/BoardView.Feedback.cs)
 
+## 🎯 后续追查
+
+🔎 拆开超过 25 毫秒的间隔，判断是队列做得久，还是已经申请下一帧后还在等。复用同批飘字的占用范围，轻量验收三轮接近 60 帧，其中两轮最慢飘字压进了约 184 毫秒。 [WebGL 第 4 章 81 棋飘字长帧归因](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-WebGL%E7%AC%AC4%E7%AB%A081%E6%A3%8B%E9%A3%98%E5%AD%97%E9%95%BF%E5%B8%A7%E5%BD%92%E5%9B%A0)
+
 [《web端优化》](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96-web%E7%AB%AF%E4%BC%98%E5%8C%96) · [性能压测导论](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AF%BC%E8%AE%BA) · [上一轮控制变量压测](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-WebGL%E7%AC%AC4%E7%AB%A081%E6%A3%8B%E6%8E%A7%E5%88%B6%E5%8F%98%E9%87%8F%E5%8E%8B%E6%B5%8B)

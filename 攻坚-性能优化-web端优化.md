@@ -4,6 +4,8 @@
 
 ## 优化与两分钟复测
 
+- 🔎 拆开超过 25 毫秒的间隔，判断是队列做得久，还是已经申请下一帧后还在等。复用同批飘字的占用范围，轻量验收三轮接近 60 帧，其中两轮最慢飘字压进了约 184 毫秒。 [WebGL 第 4 章 81 棋飘字长帧归因](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-WebGL%E7%AC%AC4%E7%AB%A081%E6%A3%8B%E9%A3%98%E5%AD%97%E9%95%BF%E5%B8%A7%E5%BD%92%E5%9B%A0)
+
 - 大厅入口预热、网页战斗帧率与真实画布设置。 [Web 端性能优化实践](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-Web%E7%AB%AF%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AE%9E%E8%B7%B5) · [网页性能实践报告](https://github.com/Yokino337088/RevGame/blob/942dffb2cd22f336e61edd8910429cadba67236c/RevGame_Client/%E6%96%87%E6%A1%A3/%E6%88%98%E6%96%97%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E8%A7%84%E5%88%99/web%E7%AB%AF%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/RevGame_Web%E7%AB%AF%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AE%9E%E8%B7%B5_2026-11-21.html)
 - 用真实 WebGL 包抓首次炸弹为何慢，把着色程序准备放到读条里。 [WebGL 第 4 章 81 棋长帧复盘](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-WebGL%E7%AC%AC4%E7%AB%A081%E6%A3%8B%E9%95%BF%E5%B8%A7%E5%A4%8D%E7%9B%98)
 - 固定第 4 章、81 棋、同一画布和攻击量，逐项对照画布、绘制、飘字分帧和字形预热。 [WebGL 第 4 章 81 棋控制变量压测](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-WebGL%E7%AC%AC4%E7%AB%A081%E6%A3%8B%E6%8E%A7%E5%88%B6%E5%8F%98%E9%87%8F%E5%8E%8B%E6%B5%8B)
