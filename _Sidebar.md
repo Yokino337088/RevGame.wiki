@@ -4,6 +4,7 @@
 - [《攻坚》](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A)
   - [Web 端性能优化实践](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-Web%E7%AB%AF%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AE%9E%E8%B7%B5)
   - [WebGL 第 4 章 81 棋长帧复盘](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-WebGL%E7%AC%AC4%E7%AB%A081%E6%A3%8B%E9%95%BF%E5%B8%A7%E5%A4%8D%E7%9B%98)
+  - [WebGL 第 4 章 81 棋控制变量压测](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-WebGL%E7%AC%AC4%E7%AB%A081%E6%A3%8B%E6%8E%A7%E5%88%B6%E5%8F%98%E9%87%8F%E5%8E%8B%E6%B5%8B)
   - [棋盘遮挡背景 GPU 优化实践](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%A3%8B%E7%9B%98%E9%81%AE%E6%8C%A1%E8%83%8C%E6%99%AFGPU%E4%BC%98%E5%8C%96%E5%AE%9E%E8%B7%B5)
 - [《构建》](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
   - [WebGL 打包新手指南](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-WebGL%E6%89%93%E5%8C%85%E6%96%B0%E6%89%8B%E6%8C%87%E5%8D%97)

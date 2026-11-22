@@ -38,3 +38,7 @@
 剩余停顿的形态有两种。有一帧游戏回调只用 13 毫秒，回调结束后等了约 136 毫秒才轮到下一次更新。另一些发生在游戏回调内部，样本分布在文字字形、界面更新和渲染提交。证据可以确定炸弹首次链接造成的大停顿已移到读条，**持续稳定 60 FPS 仍未通过这台机器的长测**。两分钟记录与上面的三组前后对照分开报告。
 
 [落地代码](https://github.com/Yokino337088/RevGame/blob/5e72034bdd2bd1098d5420642c325566ba9b6ecc/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/Loading/SceneResourceWarmup.cs) · [棋盘遮挡背景实践](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%A3%8B%E7%9B%98%E9%81%AE%E6%8C%A1%E8%83%8C%E6%99%AFGPU%E4%BC%98%E5%8C%96%E5%AE%9E%E8%B7%B5)
+
+## 后续两分钟控制变量复测
+
+同一个旧包复测两分钟能到 59.74 FPS，上一轮慢场由回调等待和绘制前开销一起呈现。新实包同条件跑了原样、只分帧和组合方案，组合三轮均约 60 FPS，超过 50 毫秒为 0。文章保留了逐轮长帧和飘字延迟的数据。 [WebGL 第 4 章 81 棋控制变量压测](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-WebGL%E7%AC%AC4%E7%AB%A081%E6%A3%8B%E6%8E%A7%E5%88%B6%E5%8F%98%E9%87%8F%E5%8E%8B%E6%B5%8B)
