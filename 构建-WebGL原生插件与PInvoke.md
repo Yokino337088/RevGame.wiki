@@ -1,8 +1,10 @@
+⚔️ **网页能进大厅，点了决斗才会碰到这次故障。** 算决斗用到 C++（这里用来写战斗计算的语言），退出又需要把网页里的游戏停下来。这里用玩家真的会做的两项操作来查。
+
 [《构建》目录](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA) · 2026 年 11 月 21 日
 
-早期 Web 包可以进大厅，进入决斗才会创建 C++ 内核。WebGL 适配从实际决斗入口验证原生代码，退出则从大厅「我不玩了」走完整的网页清理。
+原生插件（为当前设备直接执行而编好的额外代码）在这个项目负责算决斗。C++17 是使用的 C++ 语言版本。宿主（把这套游戏带起来的编辑器、游戏包或浏览器）不同，接入用的文件也不同。
 
-## 同一份 C++17 源码怎么交付
+## 📦 同一份战斗代码，三个平台怎么装
 
 | 宿主 | 内核文件与加载方式 |
 | --- | --- |
@@ -10,7 +12,7 @@
 | Android Player | 对应 CPU 架构的 `libRevGameCore.so` |
 | WebGL Player | Unity 的 Emscripten 将 C++17 编为 wasm32 对象，再打成 `libRevGameCore.a`，IL2CPP 链接时并入 `Web.wasm` |
 
-使用生成 Player 的那套 Unity 工具链。`BuildWebGL.py` 用 `em++` 编译、`emar` 归档，用 Node 执行同库的 FIFO 和检查点回归后更新归档。Unity 只给 WebGL 导入该归档及网页 `.jslib`，各平台插件继续使用各自的导入设置。[Unity WebGL 原生插件说明](https://docs.unity3d.com/2022.3/Documentation/Manual/webgl-native-plugins-with-emscripten.html)
+Player（实际运行的游戏）用哪套 Unity 编译工具，这个插件就用同一套。Emscripten（把 C/C++ 编成浏览器代码的工具）里的 `em++` 编译，`emar` 把文件装进归档。`wasm32` 指采用 32 位地址的 Wasm，Wasm 是浏览器可执行的指令。构建还用 Node（不用开网页也能跑 JavaScript 的工具）查 FIFO（先进去的先出来）和检查点（保存一个能继续打的位置）。Unity 只给 WebGL 导入 `.a`（编译好的代码包）和 `.jslib`（Unity 调网页用的一小段脚本）。 [Unity WebGL 原生插件说明](https://docs.unity3d.com/2022.3/Documentation/Manual/webgl-native-plugins-with-emscripten.html)
 
 ```powershell
 # 将编辑器路径换成实际出包的 Unity.exe。
@@ -21,9 +23,11 @@ $emscripten = Join-Path (Split-Path -Parent $editor) 'Data/PlaybackEngines/WebGL
 & (Join-Path $emscripten 'llvm/llvm-nm.exe') --defined-only --extern-only $archive
 ```
 
-## P/Invoke 在哪儿找函数
+## 🔎 C# 去哪里找 C++ 的创建方法？
 
-C++ 用 `extern "C"` 保留可供链接的名称。检查 `GameCore_Create`、`GameCore_Destroy`、`GameCore_Write`、`GameCore_Read`、`GameCore_SaveCheckpoint` 和 `GameCore_RestoreCheckpoint` 六个导出。接口使用指针、定宽整数和显式长度。`DuelCorePipe` 用 `SafeHandle` 持有本局实例，结束时由 `Dispose` 释放。[DuelCorePipe 源码](https://github.com/Yokino337088/RevGame/blob/35ddce219bf8549274665f8214e8c6f1f4cb5043/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs)
+P/Invoke（C# 调用原生程序的方法）要先找到名字。`extern "C"` 让 C++ 用 C 的命名方式。六个导出（留给外部调用的方法名）都要核对。创建和清理用 `GameCore_Create`、`GameCore_Destroy`，传递和读取数据用 `GameCore_Write`、`GameCore_Read`，保存和恢复用 `GameCore_SaveCheckpoint`、`GameCore_RestoreCheckpoint`。
+
+接口使用指针（把数据存放地址传过去）、定宽整数（明确数字占多少位）和长度。`DuelCorePipe` 通过 `SafeHandle`（帮助按时归还对象的凭据）持有本局，离场用 `Dispose`（主动结束并清理）释放。 [DuelCorePipe 源码](https://github.com/Yokino337088/RevGame/blob/35ddce219bf8549274665f8214e8c6f1f4cb5043/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs)
 
 ```csharp
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -43,14 +47,14 @@ private static extern IntPtr GameCore_Create();
 | 链接器读不了归档 | 工具链与 Unity 是否同版，归档里的对象是否为 wasm32，线程配置是否对应。 |
 | 符号绑定成功，首次调用失败 | 指针宽度、整数类型、数组方向、长度配对及实例所有权。 |
 
-## 为什么退出停在原画面
+## 退出以后，怎么让网页也停下来
 
-早期只调用 `Application.Quit()`，浏览器仍然持有网页和最后一帧。当前流程先从 `GameFlow.RequestQuit` 尝试提交存档相关设置，经 `RevGameBrowser.jslib` 在当前画布派发 `revgame:quit`，让原来的 Wasm 回调先返回。网页再调用一次 `unityInstance.Quit()`，等待最多 1,500 毫秒并请求关闭标签页。浏览器保留普通标签页时，页面进入 `?exit=1`，显示「已退出游戏」，玩家点击「重新进入」时才建新实例。[网页模板源码](https://github.com/Yokino337088/RevGame/blob/35ddce219bf8549274665f8214e8c6f1f4cb5043/RevGame_Client/UnityProject/RevGame.Unity/Assets/WebGLTemplates/RevGameFullscreen/index.html) · [浏览器关闭窗口规则](https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-window-close-dev)
+早期只叫 Unity 自己退出，浏览器标签页还在，画面也留在最后一张。**先保存，等正在执行的游戏代码返回，再交给网页收尾。** `GameFlow.RequestQuit` 先提交存档相关设置，通过 `RevGameBrowser.jslib` 发 `revgame:quit`（告诉网页要退出的消息）。页面再调一次 `unityInstance.Quit()`，最多等 1,500 毫秒并请求关闭标签页。浏览器保留普通标签页时，`?exit=1` 显示「已退出游戏」，点「重新进入」才重建游戏实例。 [网页模板源码](https://github.com/Yokino337088/RevGame/blob/35ddce219bf8549274665f8214e8c6f1f4cb5043/RevGame_Client/UnityProject/RevGame.Unity/Assets/WebGLTemplates/RevGameFullscreen/index.html) · [浏览器关闭窗口规则](https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-window-close-dev)
 
-## 当时怎么验证
+## ✅ 当时到决斗里查了什么
 
-- Emscripten 的 FIFO、检查点回归以及 Windows 决斗预测回归通过。该次 WebGL Release 的 Build ID 为 `b58c2f7cc4774be28faf627438b4f5c1`，0 个错误及 1 条既有编译警告，六个原生导出和退出桥均进入实际链接。
-- 本机 Edge 完成本地人机 50 手后，通过「和对面爆了」进入选角和决斗。对手连击使黑方生命从 300 降到 30，覆盖了托管层创建内核、提交封帧和读取结果。
-- 早期发布曾验证从试玩入口打开的标签页可以关闭。后续直进方式保留浏览器拒绝关闭时的「已退出游戏」页面，模板断言覆盖重复退出、等待超时和拒绝关闭的回退。[GitHub Pages 发布记录](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-GitHubPages%E9%83%A8%E7%BD%B2WebGL)
+- 构建编号（指定是哪份游戏包）`b58c2f7cc4774be28faf627438b4f5c1`，0 个错误和 1 条既有警告。FIFO、检查点和 Windows 决斗预测回归（改完重新跑旧测试）通过，六个方法和退出消息进入了正式链接（把各段代码拼进游戏）。
+- 🎮 本机 Edge 实际玩 50 手，在「和对面爆了」后选角并进入决斗。对手连续攻击，黑方从 300 生命降到 30。说明游戏把这局创建、把每步指令交出、并读到了实际战斗结果。
+- 退出从试玩入口及网页直进方式分别验证。浏览器允许关的标签页可关闭，拒绝关的显示「已退出游戏」。模板也检查重复点击、等待超时和拒绝关闭三种情况。 [GitHub Pages 发布记录](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-GitHubPages%E9%83%A8%E7%BD%B2WebGL)
 
 [仓库中的 HTML 原稿](https://github.com/Yokino337088/RevGame/blob/35ddce219bf8549274665f8214e8c6f1f4cb5043/RevGame_Client/%E6%96%87%E6%A1%A3/%E5%AE%89%E5%8D%93%E6%9E%84%E5%BB%BA%E8%B8%A9%E5%9D%91%E6%8A%A5%E5%91%8A/WebGL%E5%8E%9F%E7%94%9F%E6%8F%92%E4%BB%B6%E4%B8%8EPInvoke%E8%B8%A9%E5%9D%91%E5%A4%8D%E7%9B%98_2026-11-21.html) · [原生构建脚本](https://github.com/Yokino337088/RevGame/blob/35ddce219bf8549274665f8214e8c6f1f4cb5043/RevGame_Client/RevGameCore/BuildWebGL.py)

@@ -1,18 +1,10 @@
 # RevGame · 围棋大作战
 
-这里收录 RevGame 的立项、攻坚、构建和日常开发日志。RevGame 用真实游戏业务验证 Revolution 框架。
+🎮 **想玩，直接进试玩。想做，先从你遇到的问题找文章。** RevGame 同时是一款游戏，也是 Revolution（给 Unity 游戏提供资源加载、界面和流程等基础能力的一套工具）的实战项目。 [在浏览器试玩围棋大作战](https://yokino337088.github.io/RevGame/)
 
-[在浏览器试玩围棋大作战](https://yokino337088.github.io/RevGame/)
+## 从哪儿开始读
 
-## 分类
-
-| 分类 | 可以找到什么 |
-| --- | --- |
-| [《立项》](https://github.com/Yokino337088/RevGame/wiki/%E7%AB%8B%E9%A1%B9) | 项目缘起、目标和玩法设计资料 |
-| [《攻坚》](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A) | 关键技术问题、定位过程和回归证据 |
-| [《构建》](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA) | 平台出包、验包、发布和常见故障 |
-| [《开发日志》](https://github.com/Yokino337088/RevGame/wiki/%E5%BC%80%E5%8F%91%E6%97%A5%E5%BF%97) | 按日期查看改动、验证结果与版本 |
-
-## 2026 年 11 月 21 日 · WebGL 构建与部署
-
-从 Unity 产出 WebGL 资源包和 Player，到本机浏览器试跑，再到 GitHub Pages 上线。文件说明、故障复盘和发布命令收在当天的构建记录里。[当天记录](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
+- 🧭 **想知道游戏为什么做、怎么玩**，看立项。 [《立项》](https://github.com/Yokino337088/RevGame/wiki/%E7%AB%8B%E9%A1%B9)
+- **遇到卡顿或棘手问题**，看我们怎么把问题重现、一步步找到原因。第一次看数字，从性能压测（让游戏重复跑同样的重活，再量快慢）导论读。 [《攻坚》](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A) · [性能压测导论](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AF%BC%E8%AE%BA)
+- 📦 **想把自己的包跑起来**，从识别文件、检查运行到上线按顺序走。 [《构建》](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
+- **想查哪天改了什么**，看按日期更新的实测和版本记录。 [《开发日志》](https://github.com/Yokino337088/RevGame/wiki/%E5%BC%80%E5%8F%91%E6%97%A5%E5%BF%97)

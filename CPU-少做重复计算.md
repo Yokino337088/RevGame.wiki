@@ -1,0 +1,17 @@
+# CPU · 少做重复计算
+
+🧠 CPU（负责算规则、给画面准备数据的处理器）要判断攻击是否命中、扣多少血、哪颗棋子先动。**如果同一帧查了十次同一颗棋子，先确认九次是不是白忙。**
+
+## 先拿一项有名字的工作来量
+
+挑一局同样密的战斗，用性能分析器（能按步骤记耗时的工具）看最慢的一帧。主线程（游戏按顺序做许多核心工作的那条队伍）在比较棋子、改界面，还是把画面交给显卡？把这几段用时记开。**每秒出几帧能告诉你慢，分段计时才能告诉你在哪慢。** [RevGame 实测记录方法](https://github.com/Yokino337088/RevGame/blob/942dffb2cd22f336e61edd8910429cadba67236c/.codex/skills/revolution-performance/references/measurement.md) · [本机战斗 CPU、GPU 与内存瓶颈诊断](https://github.com/Yokino337088/RevGame/blob/942dffb2cd22f336e61edd8910429cadba67236c/RevGame_Client/%E6%96%87%E6%A1%A3/%E6%88%98%E6%96%97%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E8%A7%84%E5%88%99/%E6%9C%AC%E6%9C%BA%E6%88%98%E6%96%97CPU_GPU%E4%B8%8E%E5%86%85%E5%AD%98%E7%93%B6%E9%A2%88%E8%AF%8A%E6%96%AD_2026-10-29.html)
+
+## 🧺 结果能用几次，要先定好期限
+
+缓存（把算好的答案留一会儿）适合处理重复查找。例如棋盘状态没变，几次查询可以共用一次结果。棋子移动、受伤或退出当前关卡时，按项目实际依赖重新计算。**缓存的失效时机（旧答案什么时候作废）和缓存本身一样重要。** [战斗性能热点与缓存优化](https://github.com/Yokino337088/RevGame/blob/942dffb2cd22f336e61edd8910429cadba67236c/RevGame_Client/%E6%96%87%E6%A1%A3/%E6%88%98%E6%96%97%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E8%A7%84%E5%88%99/%E6%88%98%E6%96%97%E6%80%A7%E8%83%BD%E7%83%AD%E7%82%B9%E4%B8%8E%E7%BC%93%E5%AD%98%E4%BC%98%E5%8C%96_2026-10-30.html) · [81 棋数量与 ECS（用组件组织游戏对象）架构审查](https://github.com/Yokino337088/RevGame/blob/942dffb2cd22f336e61edd8910429cadba67236c/RevGame_Client/%E6%96%87%E6%A1%A3/%E6%88%98%E6%96%97%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E8%A7%84%E5%88%99/%E6%88%98%E6%96%97%E6%A3%8B%E5%AD%90%E6%95%B0%E9%87%8F%E4%B8%8EECS%E6%9E%B6%E6%9E%84%E5%AE%A1%E6%9F%A5_2026-10-30.html)
+
+## 能等一帧的东西，才适合分到下一帧
+
+分帧（把一串可以拆开的工作分到几张画面里做）适合伤害数字等已经算完的显示任务。扣血、占格和计分要按规则顺序完成。测试时既量每帧省了多少，也量玩家多等多久。RevGame 就遇到过画面稳了，伤害数字却晚了快半秒。 [伤害数字晚出来的复盘](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-WebGL%E7%AC%AC4%E7%AB%A081%E6%A3%8B%E9%A3%98%E5%AD%97%E7%AD%89%E5%BE%85%E4%BC%98%E5%8C%96)
+
+[回《通用》](https://github.com/Yokino337088/RevGame/wiki/%E9%80%9A%E7%94%A8%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
