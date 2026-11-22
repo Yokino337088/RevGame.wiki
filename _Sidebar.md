@@ -26,6 +26,8 @@
       - [打中了，数字怎么晚了半秒？](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-WebGL%E7%AC%AC4%E7%AB%A081%E6%A3%8B%E9%A3%98%E5%AD%97%E7%AD%89%E5%BE%85%E4%BC%98%E5%8C%96)
       - [飘字快了，怎么还多了几次卡顿？](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-WebGL%E7%AC%AC4%E7%AB%A081%E6%A3%8B%E9%A3%98%E5%AD%97%E9%95%BF%E5%B8%A7%E5%BD%92%E5%9B%A0)
 - 📦 [构建](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
+  - 📱 [安卓构建踩坑](https://github.com/Yokino337088/RevGame/wiki/%E5%AE%89%E5%8D%93%E6%9E%84%E5%BB%BA%E8%B8%A9%E5%9D%91)
+    - [工程路径有中文，安卓包怎么就打不出来](https://github.com/Yokino337088/RevGame/wiki/%E5%B7%A5%E7%A8%8B%E8%B7%AF%E5%BE%84%E6%9C%89%E4%B8%AD%E6%96%87%EF%BC%8C%E5%AE%89%E5%8D%93%E5%8C%85%E6%80%8E%E4%B9%88%E5%B0%B1%E6%89%93%E4%B8%8D%E5%87%BA%E6%9D%A5)
   - [WebGL 打包新手指南](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-WebGL%E6%89%93%E5%8C%85%E6%96%B0%E6%89%8B%E6%8C%87%E5%8D%97)
   - [WebGL 构建踩坑复盘](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-WebGL%E6%9E%84%E5%BB%BA%E8%B8%A9%E5%9D%91%E5%A4%8D%E7%9B%98)
   - [进决斗报错、退出没反应](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-WebGL%E5%8E%9F%E7%94%9F%E6%8F%92%E4%BB%B6%E4%B8%8EPInvoke)
