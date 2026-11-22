@@ -40,3 +40,7 @@ Unity 2022.3.15f1c1，IL2CPP Release 配置的隔离验收包，Intel Iris Xe �
 **稳定 60 FPS 仍未验收通过。** 第四章的主对照已接近 60，第六章不同轮次仍出现约 45 至 60 FPS 的波动。继续定位时，用同一份战斗输入找到慢帧对应的主线程、显示提交和 GPU 证据。报告现有样本支持本机短窗口，移动浏览器及长期稳定性需单独测量。
 
 [完整 HTML 实践报告](https://github.com/Yokino337088/RevGame/blob/5259b6009a066f90a8006a63773a134879568ddc/RevGame_Client/%E6%96%87%E6%A1%A3/%E6%88%98%E6%96%97%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E8%A7%84%E5%88%99/web%E7%AB%AF%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/RevGame_Web%E7%AB%AF%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AE%9E%E8%B7%B5_2026-11-21.html) · [大厅预热源码](https://github.com/Yokino337088/RevGame/blob/5259b6009a066f90a8006a63773a134879568ddc/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/UI/Panels/Lobby/HomePanel.BrowserWarmup.cs) · [战斗表现预算](https://github.com/Yokino337088/RevGame/blob/5259b6009a066f90a8006a63773a134879568ddc/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Board/Feedback/BoardView.Feedback.cs) · [WebGL 构建目录](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
+
+## 第 4 章 81 棋长帧复测
+
+同一真实包前后三轮，平均帧率的中间值从 57.4 到 60.0 FPS，最长一帧从 1.52 秒降到 193.6 毫秒。首次特效链接从战斗挪到了读条。开启预热的两分钟持续场平均 57.62 FPS，仍有掉帧，表中保留了各轮的长帧次数。 [WebGL 第 4 章 81 棋长帧复盘](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-WebGL%E7%AC%AC4%E7%AB%A081%E6%A3%8B%E9%95%BF%E5%B8%A7%E5%A4%8D%E7%9B%98)
