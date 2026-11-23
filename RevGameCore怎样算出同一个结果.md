@@ -153,7 +153,7 @@
 
 ### 一个大型对战项目为什么这样拆
 
-公开的开发团队技术复盘记录了这个次序。**先把规则计算与画面表现分开，再把规则抽成独立的 C++ GameCore。** 团队自己管理对象、内存和容器，迁移后原先战斗逻辑那部分的托管 GC 开销消失。脱离引擎的同一套规则还能用于服务端运行与分析，线程调度也有了扩展空间。复盘也把计算效率与整场帧率分开看，平均帧率收益还要看渲染和宿主调度花了多少时间。 [开发团队的原生内核技术复盘（2017 年公开演讲）](https://cloud.tencent.com/developer/article/1184066)
+拆分时，先把规则计算与画面表现分开。**内核接收带编号的完整输入帧，输出规则快照，宿主按自己的播放时钟绘制画面。** 如果固定步中的状态更新、临时数据和队列迁入独立 C++ 模块，这部分可以用原生对象和定长容器管理，避免为它们产生托管分配。RevGameCore 用每局一份世界和双向定长队列落实这个边界。与引擎解耦的同一套规则也能在服务端运行，或用离线工具复算。需要独立调度时，要定义帧投递、快照交接和退出的线程规则。评估性能时，分别量原生单步耗时、宿主处理耗时和画面帧间隔，整场帧率还受渲染与宿主调度影响。 [原生世界与定长帧队列](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L14-L54) · [宿主按播放时钟取样](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pvp/PvpDuelView.cs#L222-L250)
 
 🧩 从能核对到的宿主调用看，命令先按帧处理完，再公布原生内核允许执行到哪一帧。这个边界让规则与 Unity 的场景、动画和脚本对象分开。**独立项目的价值是把「算这场战斗」这件事做成可单独构建、调用和验证的模块。** RevGame 的版本由 CMake 单独构建 C++ 库。Windows 服务端工程也引用同一套决斗桥接源码并带上对应 DLL，离线检查同样可调用它。 [RevGameCore 构建目标](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/CMakeLists.txt#L1-L27) · [Windows 服务端引用同一决斗库](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Server/RevGame.Server/Server/Entity/Entity.csproj#L16-L20)
 

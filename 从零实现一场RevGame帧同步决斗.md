@@ -1015,7 +1015,7 @@ print(f"{digest & 0x7FFFFFFF:#010x}")
             snapshot[offset + 5] = fighter.Facing;
         }
         // 按帧号和胜负、黑白席可见字段、配置、开局种子、垂直状态、完整随机状态的顺序对账。
-        // 参考 MiniGameCore 的 HashInt32，整数按小端逐字节混入，而不是一次异或整个整数。
+        // 整数按小端拆成四个字节，逐字节执行 FNV-1a 混合。
         uint32_t hash = Fnv1aOffsetBasis;
         for (int i = 0; i < 14; ++i)
         {
