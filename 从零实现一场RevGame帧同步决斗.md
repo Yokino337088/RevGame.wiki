@@ -7,6 +7,7 @@ RevGame 里有围棋，也有从棋局发起的**实时双人决斗**。这次�
 | 想做什么 | 从这里读 |
 | --- | --- |
 | 想亲手复现第 111 帧右跳 | [从同一个第 0 帧跑到同帧哈希验收](#用第-111-帧右跳跑一场-revgame-决斗) |
+| 想让本机先跳，再跟上权威结果 | [第 111 帧的预测回滚练习](#104-用第-111-帧右跳练习预测回滚) |
 | 刚听说帧同步，想先亲手做一份 | [01 到 05 · 打地基和离线练习](#01-先把一局游戏想明白) |
 | 已经写了离线战斗，想接 Unity 和联机 | [06 到 09 · 跨语言接口、开局、封帧和画面](#06-让-c-和-c-说同一种话) |
 | 已经联机，想处理延迟、不同步和掉线 | [10 到 13 · 预测、对账、补帧和验收](#10-本机可以先画一步预测错了就重算) |
@@ -496,6 +497,8 @@ dotnet run --project Duel111.csproj -c Release "-p:RevGameRoot=$revGameSource" -
 ```text
 F111 hash mismatch: authority=2038915718 black=2038915718 white=1544764731
 ```
+
+下一步让黑端在空帧回包以前就跳起来，等正式结果到了再重演。 [接着做预测回滚练习](#104-用第-111-帧右跳练习预测回滚)
 
 ## 05 把练习升级成 RevGame 的真实规则
 
@@ -1216,6 +1219,143 @@ int32_t GameCore_Read(void* handle, uint8_t* data, int32_t capacity)
 🛑 RevGame 还给锚点设了新鲜度。超过 250 毫秒没收到有效的新锚点、出现长追帧、双方未准备、对局结束或确认状态报错时，按相应条件暂停或重建。小位置误差可在画面上用约 85 毫秒消掉，差得太远就直接贴回确认轨迹。这个小滑动是表现层的过渡，内核已经从正确的起点继续。**先把预测副本断开，游戏仍应能靠确认帧打完**，这是检查你是否把预测藏进了规则里的简单办法。 [预测停用条件](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Services/Pvp/PvpService.Duel.cs#L290-L313) · [画面修正](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pvp/PvpDuelView.cs#L370-L400)
 
 🧪 做自己的第一版时，按这个顺序验收。先确保两端不开预测也能打完一段。然后让第 7 次跳跃提前给本机预览，故意延迟它的正式回包。对照同号快照、输入回执和重演结果。再加一个用例：本机攻击在收招期间被暂存，多来一两次回执它仍保留原期限。最后让网络静默，检查不会跑出四步外。每一次试验只动一个条件，很容易说清是画面提前了，还是正式输入真的落进了另一帧。
+
+### 10.4 用第 111 帧右跳练习预测回滚
+
+🎮 接着[第 04 节的第 111 帧右跳练习](#用第-111-帧右跳跑一场-revgame-决斗)。**黑方会先在自己的屏幕上跳起来。权威送回第 110 帧时，正式身高却还是 0。** 按键还在路上。你会让黑端用一个独立 C++ 沙盒先试跳，拿到空帧后从可信状态重算，等第 111 帧真正确认了，再把这次右跳从待确认日志里划掉。脚可以着急，回执照样得排队。 [预测和回滚是怎样配合的](https://github.com/Yokino337088/RevGame/wiki/%E9%A2%84%E6%B5%8B%E9%94%99%E4%BA%86%E6%80%8E%E4%B9%88%E5%9B%9E%E6%BB%9A)
+
+| 测试时刻（毫秒） | 权威和确认副本 | 黑端的沙盒与待确认输入 |
+| ---: | --- | --- |
+| 6160 | 正式算到第 109 帧，黑方高度 0 | 从第 109 帧试算第 110 帧，先跳到 540。送出的右跳记为序号 1 |
+| 6200 | 第 110 帧是 `[0]`，高度 0，回执 `110/0` | 发现同号帧猜错，改用第 110 帧作锚点。保留序号 1，重演后的第 111 帧预测高度 540 |
+| 6210 | 权威收到序号 1，回包 `frames=[]`、`110/0` | 仍有 1 条待确认，重演起点仍为第 110 帧 |
+| 6250 | 第 111 帧是 `[34]`，真实高度 540，回执 `111/1` | 锚点前移到第 111 帧，待确认变成 0，累计回滚 1 次 |
+
+#### 把预测接到第 109 帧
+
+🧪 先把[第 04 节的第 111 帧右跳练习](#用第-111-帧右跳跑一场-revgame-决斗)跑通。接着在同一个 `Program.cs` 里，**从 `// 每次权威走一个固定步，两个副本只重算它刚确认的整帧。` 开始，选到旧的 `Console.WriteLine("PASS: authority, black and white matched on F1..F111");` 为止**，把首尾两行一起用下面整段替换。下一段 `// 模拟一条到达权威的请求` 开始的辅助方法接在它后面。`Duel111.csproj` 已经把 `DuelPrediction.cs` 编进来了，可以直接调用它。
+
+`anchor` 是回滚锚点，也就是**已经确认、能用完整检查点继续算的逻辑帧**。`pending` 是本机已交给发送队列、还在等权威确认的输入条数。`ack=110/0` 读作「第 110 帧的回执，黑席已处理到的输入序号为 0」。`TrySample` 的第二个参数是采样用的表现时间增量。本练习两次都传 `0f`，游标跟着锚点取到下一整数帧，直接读出第 110 和 111 帧的预测高度。表里的毫秒数由测试安排，用来固定权威封帧和包到达的顺序。 [原生预测取样与播放游标](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelPrediction.cs#L153-L185) · [发送队列接纳后才记输入](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Services/Pvp/PvpService.Duel.cs#L491-L507)
+
+<!-- tutorial:duel111-rollback -->
+```csharp
+// 推进到第 109 帧，把黑端收到的最后一份空帧回执留下来。
+DuelReply anchor109 = first;
+for (int frame = 2; frame <= 109; frame++)
+{
+    long now = bothReadyAt + frame * DuelConfig.FrameMs;
+    authority.AdvanceNetwork(now);
+    anchor109 = PullAndCheck(authority, black, white, now);
+    Check(anchor109.frames.Length == 1 && anchor109.frames[0] == 0, $"第 {frame} 帧应为两席空输入");
+}
+Check(black.Snapshot.Frame == 109 && anchor109.inputAckFrame == 109 &&
+    anchor109.inputAckSequence == 0, "第 109 帧已经确认，黑席还没有输入回执");
+
+// 用同局同阵容开一个独立沙盒，从黑端已确认的第 109 帧保存完整起点。
+using var prediction = new DuelPrediction(black.DuelId, black: true,
+    firstRole: black.FirstRole, secondRole: black.SecondRole);
+Check(prediction.Rebase(black, anchor109, anchor109.frames[0]) && prediction.AnchorFrame == 109,
+    "先建立第 109 帧预测锚点");
+
+// 本机先试跳，随后模拟发送队列接纳序号 1。权威要到 6210 毫秒才收到它。
+int rightJump = 2 | DuelCorePipe.Jump;
+const int jumpSequence = 1;
+long frame109At = bothReadyAt + 109 * DuelConfig.FrameMs;
+long pressAt = frame109At + 10;
+DuelSnapshot beforeJump = black.Snapshot;
+Check(prediction.TrySample(rightJump, 0f, out var early) && early.Y == 540,
+    "第 110 帧预测高度应为 540");
+Check(black.Snapshot.Equals(beforeJump) && black.Snapshot.FirstY == 0 && authority.Frame == 109,
+    "沙盒试跳期间，权威和黑端确认状态仍在地面上的第 109 帧");
+prediction.RecordSent(jumpSequence, rightJump);
+Check(prediction.PendingCount == 1, "先记下已经送出、还等权威确认的右跳");
+Console.WriteLine($"PREVIEW t={pressAt} anchor={prediction.AnchorFrame} " +
+    $"previewF110Y={early.Y} confirmedY={black.Snapshot.FirstY} pending={prediction.PendingCount}");
+
+// 先执行权威的第 110 帧空输入，再拿这个同号结果与沙盒的旧预测对账。
+long frame110At = frame109At + DuelConfig.FrameMs;
+authority.AdvanceNetwork(frame110At);
+DuelReply empty110 = PullAndCheck(authority, black, white, frame110At);
+Check(empty110.frames.Length == 1 && empty110.frames[0] == 0 && empty110.inputAckFrame == 110 &&
+    empty110.inputAckSequence == 0 && black.Snapshot.FirstY == 0 && black.Snapshot.Hash == 1844864042,
+    "正式第 110 帧还没跳，三份确认状态应对上空帧");
+Check(prediction.Rebase(black, empty110, empty110.frames[0]) && prediction.AnchorFrame == 110 &&
+    prediction.RollbackCount == 1 && prediction.PendingCount == 1,
+    "预测第 110 帧被校正一次，序号 1 仍然要等确认");
+Console.WriteLine($"ROLLBACK t={frame110At} frames=[{empty110.frames[0]}] " +
+    $"ack={empty110.inputAckFrame}/{empty110.inputAckSequence} anchor={prediction.AnchorFrame} " +
+    $"confirmedY={black.Snapshot.FirstY} hash={black.Snapshot.Hash} " +
+    $"rollbacks={prediction.RollbackCount} pending={prediction.PendingCount}");
+
+// 预览只给方向 2。沙盒从第 110 帧的完整检查点恢复，跳跃来自仍在日志里的序号 1。
+Check(prediction.TrySample(2, 0f, out var replayed) && replayed.Y == 540 &&
+    replayed.CorrectionVersion == 1 && black.Snapshot.FirstY == 0,
+    "重演还没确认的跳跃后，只有沙盒的第 111 帧先离地");
+Console.WriteLine($"REPLAY anchor={prediction.AnchorFrame} previewF111Y={replayed.Y} " +
+    $"correction={replayed.CorrectionVersion} pending={prediction.PendingCount}");
+
+// 权威收到按钮但还没封下一帧。原来的回执既不会换锚点，也不会删输入。
+long arrivedAt = frame110At + 10;
+DuelReply staged = Send(authority, blackSeat, DuelAuthority.Input, arrivedAt,
+    after: black.Snapshot.Frame, sequence: jumpSequence, value: rightJump);
+Check(authority.Frame == 110 && staged.frames.Length == 0 && staged.inputAckFrame == 110 &&
+    staged.inputAckSequence == 0 && !prediction.Rebase(black, staged, empty110.frames[0]) &&
+    prediction.PendingCount == 1, "接到上行以后仍要等第 111 帧确认");
+Console.WriteLine($"ARRIVE t={arrivedAt} frames=[] " +
+    $"ack={staged.inputAckFrame}/{staged.inputAckSequence} pending={prediction.PendingCount}");
+
+// 权威与两端都算过第 111 帧，新的同号回执才允许把序号 1 从待确认里划掉。
+long frame111At = frame110At + DuelConfig.FrameMs;
+authority.AdvanceNetwork(frame111At);
+DuelReply final = PullAndCheck(authority, black, white, frame111At, badReplay);
+Check(final.frames.Length == 1 && final.frames[0] == 34 && final.inputAckFrame == 111 &&
+    final.inputAckSequence == jumpSequence && black.Snapshot.Frame == 111,
+    "第 111 帧正式确认序号 1 的右跳");
+Check(prediction.Rebase(black, final, final.frames[0]) && prediction.AnchorFrame == 111 &&
+    prediction.PendingCount == 0 && prediction.RollbackCount == 1,
+    "已确认的右跳从待确认日志删除，无需再回滚一次");
+Check(!prediction.Rebase(black, staged, empty110.frames[0]) && prediction.PendingCount == 0,
+    "迟到的旧回执不能恢复已经删掉的输入");
+Check(black.Snapshot.FirstY == 540 && black.Snapshot.Hash == 2038915718,
+    "第 111 帧三份确认状态对齐教程的真实高度和哈希");
+Console.WriteLine($"CONFIRM t={frame111At} frames=[{final.frames[0]}] " +
+    $"ack={final.inputAckFrame}/{final.inputAckSequence} anchor={prediction.AnchorFrame} " +
+    $"confirmedY={black.Snapshot.FirstY} hash={black.Snapshot.Hash} " +
+    $"rollbacks={prediction.RollbackCount} pending={prediction.PendingCount}");
+Console.WriteLine("PASS: one rollback, one confirmed jump, all confirmed hashes match through F111");
+```
+
+#### 看一次回滚是怎样完成的
+
+1. **先给自己画一个起跳。** `TrySample(34, 0f, ...)` 用第 109 帧的完整检查点试算。黑端从沙盒读到第 110 帧高度 540。确认副本仍在第 109 帧、原地高度 0。练习随后调用 `RecordSent(1, 34)`，把这次发送和本地预计落点记在一起。 [记录待确认输入](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelPrediction.cs#L72-L90) · [用同一个 C++ 内核生成未来轨迹](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelPrediction.cs#L188-L224)
+2. **用真正的第 110 帧校正，再重演没确认的按钮。** `PullAndCheck` 先让确认副本执行 `[0]`。`Rebase` 拿确认帧的哈希和旧轨迹里**同为第 110 帧**的哈希对账，记一次回滚，存下第 110 帧完整检查点。回执只到序号 0，所以序号 1 留下。紧跟着的 `TrySample(2, 0f, ...)` 让沙盒恢复这个检查点，从第 111 帧开始重演。这里给的 **2 只有方向**。重演能跳到 540，靠的正是那条留下来的序号 1。 [先执行连续历史再处理回执](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Services/Pvp/PvpService.Duel.cs#L619-L650) · [比较同号帧并保存新锚点](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelPrediction.cs#L106-L150) · [恢复检查点并重演](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelPrediction.cs#L188-L224)
+3. **上一帧的收据划不掉这一跳。** 6210 毫秒收到的仍是 `110/0`。到 6250 毫秒，两端已经用 `[34]` 算完第 111 帧，`111/1` 才能清掉序号 1。这时重演的第 111 帧恰好和正式结果一致，所以累计回滚还是 1。练习最后再送一次旧回执，验证它无法把已清掉的输入放回来。 [回执绑定已消费的帧](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelPrediction.cs#L92-L118) · [按已确认序号裁剪输入](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelPrediction.cs#L121-L150)
+
+🔎 终端里的“高度 0”是**第 110 帧的确认值**。Unity 绘制时会用重演后的本机运动轨迹，并按纠偏版本平滑小幅位置差。血量、命中效果和胜负沿确认快照播放。这里在终端观测的是 Unity 会读的 `DuelPredictedMotion`，以及两个确认副本的实际原生快照。 [本机角色的位置校正](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pvp/PvpDuelView.cs#L369-L400) · [确认帧的事件、动画和血量](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pvp/PvpDuelView.cs#L252-L303)
+
+#### 运行并用同帧哈希验收
+
+✅ 保存 `Program.cs` 后，在练习目录执行同一条命令。换过 PowerShell 窗口时，先把 `$revGameSource` 设成同版 RevGame 的源码根目录。下面是 Windows x64、.NET 8 直接运行真实 `DuelAuthority`、`DuelPrediction` 和仓库自带原生库得到的输出。`y` 的单位都是千分格。
+
+<!-- tutorial:duel111-rollback-run -->
+```powershell
+dotnet run --project Duel111.csproj -c Release "-p:RevGameRoot=$revGameSource"
+```
+
+<!-- tutorial:duel111-rollback-output -->
+```text
+F0 bytes=432 X=-1700/1700 HP=300/300
+READY t=650 mask=1 F0 | t=749 mask=3 F0
+F1 t=750 frames=[0] y=0 energy=1/1 hash=1413719097
+PREVIEW t=6160 anchor=109 previewF110Y=540 confirmedY=0 pending=1
+ROLLBACK t=6200 frames=[0] ack=110/0 anchor=110 confirmedY=0 hash=1844864042 rollbacks=1 pending=1
+REPLAY anchor=110 previewF111Y=540 correction=1 pending=1
+ARRIVE t=6210 frames=[] ack=110/0 pending=1
+CONFIRM t=6250 frames=[34] ack=111/1 anchor=111 confirmedY=540 hash=2038915718 rollbacks=1 pending=0
+PASS: one rollback, one confirmed jump, all confirmed hashes match through F111
+```
+
+最后核对两件事。**第 111 帧的已确认哈希在权威、黑端、白端都是 `2038915718`，待确认日志里剩 0 条。** 第 110 帧的确认哈希也对在一起，都是 `1844864042`。黑端在那一帧猜错会触发一次重演，两份确认副本仍各自算对了权威历史。用第 04 节原来的 `--bad-replay` 再跑一次，白端漏掉跳跃，程序就会在第 111 帧报告确认哈希不同。 [项目里的晚到跳跃回归用例](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/tools/DuelPredictionChecks/Program.cs#L50-L93)
 
 ## 11 给每一步算个指纹
 
