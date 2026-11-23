@@ -63,6 +63,7 @@
       - [03. 网页怎样给画布分配像素](https://github.com/Yokino337088/RevGame/wiki/%E8%AE%BE%E5%A4%8703-%E7%BD%91%E9%A1%B5%E6%80%8E%E6%A0%B7%E7%BB%99%E7%94%BB%E5%B8%83%E5%88%86%E9%85%8D%E5%83%8F%E7%B4%A0)
       - [04. 设备档位怎样跟着战况变化](https://github.com/Yokino337088/RevGame/wiki/%E8%AE%BE%E5%A4%8704-%E8%AE%BE%E5%A4%87%E6%A1%A3%E4%BD%8D%E6%80%8E%E6%A0%B7%E8%B7%9F%E7%9D%80%E6%88%98%E5%86%B5%E5%8F%98%E5%8C%96)
       - [05. 盾牌和剑气怎样少做重复工作](https://github.com/Yokino337088/RevGame/wiki/%E8%AE%BE%E5%A4%8705-%E7%9B%BE%E7%89%8C%E5%92%8C%E5%89%91%E6%B0%94%E6%80%8E%E6%A0%B7%E5%B0%91%E5%81%9A%E9%87%8D%E5%A4%8D%E5%B7%A5%E4%BD%9C)
+      - [06. 远征棋格和弹道怎样按变化刷新](https://github.com/Yokino337088/RevGame/wiki/%E8%AE%BE%E5%A4%8706-%E8%BF%9C%E5%BE%81%E6%A3%8B%E6%A0%BC%E5%92%8C%E5%BC%B9%E9%81%93%E6%80%8E%E6%A0%B7%E6%8C%89%E5%8F%98%E5%8C%96%E5%88%B7%E6%96%B0)
       - 🧪 [设备总结](https://github.com/Yokino337088/RevGame/wiki/%E8%AE%BE%E5%A4%87%E6%80%BB%E7%BB%93)
     - [性能压测导论](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AF%BC%E8%AE%BA)
     - 🧰 [通用](https://github.com/Yokino337088/RevGame/wiki/%E9%80%9A%E7%94%A8%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
