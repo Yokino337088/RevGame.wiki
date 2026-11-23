@@ -18,6 +18,6 @@
 | 📱 安卓低档、高档 | 同一实际安装包在各目标机分别量冷开、首次危险区和热起来后的连续交火。记录实际帧率、热等级、出图档与退场内存。 [安卓优化](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96-%E5%AE%89%E5%8D%93%E4%BC%98%E5%8C%96) |
 | 🌐 普通浏览器 | 明确浏览器是否用实际硬件绘图。固定画布实际像素与真实负载，分别量首次技能和连续交火。看到长帧时先拆游戏实际工作与下一回调等待。 [Web 端优化](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96-web%E7%AB%AF%E4%BC%98%E5%8C%96) |
 
-✅ **本次已在这台 Windows 核显机器上跑过真实资源包。** 六章整轮通过 59 招，剩余 1 招修正隔离靶场后单独过关。CPU 局部对照与线程分配来自这台电脑的引擎外规则。Windows 独立包和高档设备的整局帧间隔、安卓真机的发热和内存、真实浏览器的 Boss 回合性能仍待同负载测量。 [Windows 的实战回执](https://github.com/Yokino337088/RevGame/wiki/Boss%E7%9A%84%E5%8D%B1%E9%99%A9%E6%A0%BC%E6%80%8E%E6%A0%B7%E4%B8%80%E8%B5%B7%E4%BA%AE%E8%B5%B7%E6%9D%A5)
+✅ **本次已在这台 Windows 核显机器上跑过真实资源包。** 六章整轮通过 59 招，剩余 1 招修正隔离靶场后单独过关。CPU 局部对照与线程分配来自这台电脑的引擎外规则。安卓目标资源包已通过构建与映射核对，USB 设备列表为空。真实 Edge 已验证第二章第 10 回合连锁雷暴、帧时采样与清理。Windows 独立包、高档设备、安卓热态和浏览器长战的同负载前后对照仍待补齐。 [Web 实包短窗](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96-web%E7%AB%AF%E4%BC%98%E5%8C%96#%E8%BF%9C%E5%BE%81%E9%A6%96%E9%A2%86%E6%88%98%E5%AE%9E%E5%8C%85%E6%8A%BD%E6%B5%8B) [Windows 的实战回执](https://github.com/Yokino337088/RevGame/wiki/Boss%E7%9A%84%E5%8D%B1%E9%99%A9%E6%A0%BC%E6%80%8E%E6%A0%B7%E4%B8%80%E8%B5%B7%E4%BA%AE%E8%B5%B7%E6%9D%A5)
 
-[回《攻坚 → 性能优化》](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
+[Revolution 官方性能技能](https://github.com/Yokino337088/Revolution/blob/86752406cddb61d81a3a7faa0af31f16ce487497/Skills/revolution-performance/SKILL.md) · [回《攻坚 → 性能优化》](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)

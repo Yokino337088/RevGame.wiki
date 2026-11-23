@@ -19,6 +19,10 @@
 
 📦 **Windows 的真实 AB（把素材装给游戏读取的包）已重建并发布到本机运行目录。** 效果预制体在 `battle_feedback`，它依赖 `material_combat` 中的材质，材质再引用 `shared_shaders` 中的 Shader。第一次构建登记了 Unity 原生读盘错误，虽然产出 119 包，这一轮保留为失败。统一工作副本的换行并显式刷新后重新构建。两条日志是否直接相关尚未证实。第二次完整清单仍为 119 包，`ab.check-map` 检查无映射不一致。按清单实际同步 2 个包、6 项元数据，移除 0 包。 生成的 `shared_shaders` 包在运行目录和构建输出的 SHA-256（用来核对文件内容的摘要）一致，均为 `D07BA4DB6384599B2B09F84C0A6172E5D941A8BF1D5C2CD0EDB60BF5D66F3588`。 [PC AB 提交](https://github.com/Yokino337088/RevGame/commit/037cb55c19c10d4d9ad57c83aaf2df72a4703c15)
 
+📱 **安卓目标资源包也通过构建与映射检查。** `7ab71d59fd5247cea951d17269626f8a` 构建 119 包，增量同步更新 4 包、14 项元数据，移除 0 包。运行目录的 `shared_shaders` 与构建输出摘要同为 `B9C1CEDCA0FFD85620893A7A2A8DDCE49D97B71A6E4B53B96EFAED6CF3DF2836`。ADB（电脑连接安卓设备的工具）列表为空，真实手机上的技能与图形表现仍待观察。 [Android AB 提交](https://github.com/Yokino337088/RevGame/commit/cc8deab3f901ffece0fd139138bc38a66115c117)
+
+🌐 WebGL 目标也构建了 119 包，`ab.check-map` 检查无映射不一致。实际 Edge 读取本轮 WebGL 包后，进入第二章第 10 回合观察到了第 19 模式的连锁雷暴，随后正常退场。 [真实浏览器回执](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96-web%E7%AB%AF%E4%BC%98%E5%8C%96#%E8%BF%9C%E5%BE%81%E9%A6%96%E9%A2%86%E6%88%98%E5%AE%9E%E5%8C%85%E6%8A%BD%E6%B5%8B)
+
 ✅ 重新冷启实际 PC AB 后，在 Intel Iris Xe／Direct3D11 的 Unity Editor 里观察六章的技能与表现。59 例在完整套件通过，绝对零域单招补验通过。**玩家技能效果通过了实际运行检查。** 同帧像素对照与有效 GPU 毫秒仍待采集。 [六章实际技能验收](https://github.com/Yokino337088/RevGame/wiki/Boss%E7%9A%84%E5%8D%B1%E9%99%A9%E6%A0%BC%E6%80%8E%E6%A0%B7%E4%B8%80%E8%B5%B7%E4%BA%AE%E8%B5%B7%E6%9D%A5)
 
 在目标设备上比较有效 GPU 用时，计时要覆盖同一批技能的绘制。保持分辨率、技能模式、变换、光效进度和实际图集相同。稳定确认图案及透明边后，再在各目标实包看帧间隔和慢帧。节省的像素运算指令与整张画面的毫秒数分别记录。显卡遇到同一小组像素里有的走捷径、有的继续计算时，两条路径的执行方式会影响实际收益。
