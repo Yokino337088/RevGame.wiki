@@ -8,6 +8,7 @@ RevGame 里有围棋，也有从棋局发起的**实时双人决斗**。这次�
 | --- | --- |
 | 想亲手复现第 111 帧右跳 | [从同一个第 0 帧跑到同帧哈希验收](#用第-111-帧右跳跑一场-revgame-决斗) |
 | 想让本机先跳，再跟上权威结果 | [第 111 帧的预测回滚练习](#104-用第-111-帧右跳练习预测回滚) |
+| 想接回断线的一段，或从存档续跑 | [从第 99 帧补帧和续跑录像](#124-从第-99-帧补帧和续跑录像) |
 | 刚听说帧同步，想先亲手做一份 | [01 到 05 · 打地基和离线练习](#01-先把一局游戏想明白) |
 | 已经写了离线战斗，想接 Unity 和联机 | [06 到 09 · 跨语言接口、开局、封帧和画面](#06-让-c-和-c-说同一种话) |
 | 已经联机，想处理延迟、不同步和掉线 | [10 到 13 · 预测、对账、补帧和验收](#10-本机可以先画一步预测错了就重算) |
@@ -1357,6 +1358,8 @@ PASS: one rollback, one confirmed jump, all confirmed hashes match through F111
 
 最后核对两件事。**第 111 帧的已确认哈希在权威、黑端、白端都是 `2038915718`，待确认日志里剩 0 条。** 第 110 帧的确认哈希也对在一起，都是 `1844864042`。黑端在那一帧猜错会触发一次重演，两份确认副本仍各自算对了权威历史。用第 04 节原来的 `--bad-replay` 再跑一次，白端漏掉跳跃，程序就会在第 111 帧报告确认哈希不同。 [项目里的晚到跳跃回归用例](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/tools/DuelPredictionChecks/Program.cs#L50-L93)
 
+接下来让黑端停在第 99 帧，再用同一次右跳检查补帧和录像。 [接着做断线补帧与录像练习](#124-从第-99-帧补帧和续跑录像)
+
 ## 11 给每一步算个指纹
 
 ### 11.1 为什么对位置和血量还不够
@@ -1640,6 +1643,164 @@ print(f"{digest & 0x7FFFFFFF:#010x}")
 ```
 
 ▶️ 读 `ReplayInto` 可以看到开局一致、恢复点相符和后续逐帧比对三道检查。拿一段 1～180 帧的录像做练习。先从零跑完 180 帧。再从同局第 40 帧的检查点恢复，继续喂 41～180。逐帧对比指纹和命中输出，两趟尾段都一样，才证明保存内容足够继续算。如果加载到第 40 帧的指纹就不对，先验检查点、种子、角色和版本，再看后面的帧。旧录像的规则版本与当前不合时，把对应版本的规则环境准备齐再分析。
+
+### 12.4 从第 99 帧补帧和续跑录像
+
+🔌 接着上一节的右跳。这次让**黑端停在第 99 帧**，权威和白端接着算。第 111 帧的右跳照常记入历史。黑端回来补一轮，再开一个全新内核读录像。两条路都要在第 111 帧跳到 **540 千分格**，算出和权威相同的哈希。漏了哪一步，裁判手里都有原来的记录可查。 [断线与录像的完整流程](https://github.com/Yokino337088/RevGame/wiki/%E6%96%AD%E7%BA%BF%E6%80%8E%E6%A0%B7%E8%A1%A5%E5%B8%A7%EF%BC%8C%E5%BD%95%E5%83%8F%E6%80%8E%E6%A0%B7%E7%BB%AD%E8%B7%91)
+
+| 练习时刻 | 权威和白端在做什么 | 黑端手里有什么 |
+| --- | --- | --- |
+| 第 99 帧算完 | 三份已确认状态一致，黑方高度 0 | 第 99 帧及其 432 字节检查点 |
+| 6210 毫秒 | 已封第 110 帧。收到右跳上行，先暂存 | 夹具丢掉这次下行的 11 条历史，游标仍是 99 |
+| 6250 毫秒 | 第 111 帧封入右跳 `34`。随后权威收到黑席断线通知，暂停在 111 | 还在第 99 帧 |
+| 6310 毫秒 | 黑席重新 Ready，权威按 `afterFrame=99` 返回 100～111 | 逐条补完，黑方在第 111 帧高度为 540 |
+
+**`afterFrame=99` 表示「我已经算完 99，请把第 100 帧开始的历史发给我」。** 本练习先让黑端收不到下行，右跳的上行包仍按原来的时间到达。随后直接调用真正的 `DisconnectNetworkSeat`，让权威确认掉线。这个调用会暂停推进，所以放在第 111 帧封好之后。重连时练习保留了黑端的第 99 帧内核，重新报 Ready 就能带着游标 99 取历史。服务器实装的重连还会校验连接和席位，并回收旧的客户端内核。新内核从第 0 帧起算，此时游标就填 0。**游标取自本机最后一帧连续确认状态。** [权威推进和断线暂停](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L302-L342) · [权威按游标回历史](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L267-L289) · [旧连接关闭时释放决斗副本](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Services/Pvp/PvpService.cs#L1088-L1102) · [新请求读取本端确认游标](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Services/Pvp/PvpService.Duel.cs#L374-L379)
+
+#### 在原来的练习里替换一段
+
+🧪 打开[第 04 节的右跳练习](#用第-111-帧右跳跑一场-revgame-决斗)的 `Program.cs`。找到打印 `F1 t=` 的 `Console.WriteLine`，它占两行。**从这条打印之后选到 `// 模拟一条到达权威的请求` 这行之前，把中间那一段全部换成下面的代码。** 基础版和预测版都可以这样接。`Duel111.csproj` 和下面的发请求、重演、断言方法继续沿用。
+
+<!-- tutorial:duel111-recovery -->
+```csharp
+// 先让三个确认世界算到第 99 帧，再留一份可以离线恢复的完整状态。
+for (int frame = 2; frame <= 99; frame++)
+{
+    long now = bothReadyAt + frame * DuelConfig.FrameMs;
+    authority.AdvanceNetwork(now);
+    PullAndCheck(authority, black, white, now);
+}
+
+DuelSnapshot at99 = black.Snapshot;
+byte[] checkpoint99 = black.SaveCheckpoint();
+Check(at99.Frame == 99 && checkpoint99.Length == 432, "黑端已经算完第 99 帧并保存了检查点");
+Console.WriteLine($"HOLD black={at99.Frame} y={at99.FirstY} hash={at99.Hash} checkpoint={checkpoint99.Length}");
+
+// 模拟黑端下行收不到。权威还没有收到掉线通知，白端继续逐帧执行。
+for (int frame = 100; frame <= 110; frame++)
+{
+    long now = bothReadyAt + frame * DuelConfig.FrameMs;
+    authority.AdvanceNetwork(now);
+    DuelReply whiteHistory = Send(authority, whiteSeat, DuelAuthority.Read, now, after: white.Snapshot.Frame);
+    Replay(white, whiteHistory);
+}
+
+long frame110At = bothReadyAt + 110 * DuelConfig.FrameMs;
+Check(black.Snapshot.Equals(at99) && authority.Frame == 110 &&
+    white.Snapshot.Frame == 110 && white.Snapshot.FirstY == 0, "黑端还在 99，权威的第 110 帧已封成空帧");
+
+// 仍沿用 6210 毫秒到达的黑席右跳。权威接纳上行，夹具丢掉黑端收到的历史回复。
+int rightJump = 2 | DuelCorePipe.Jump;
+long arrivedAt = frame110At + 10;
+DuelReply dropped = Send(authority, blackSeat, DuelAuthority.Input, arrivedAt,
+    after: black.Snapshot.Frame, sequence: 1, value: rightJump);
+Check(dropped.afterFrame == 99 && dropped.frames.Length == 11 && dropped.inputAckSequence == 0,
+    "右跳先暂存，回复里的 11 条旧记录模拟丢失");
+Console.WriteLine($"ARRIVE t={arrivedAt} authority={authority.Frame} black={black.Snapshot.Frame} dropped={dropped.frames.Length}");
+
+long frame111At = frame110At + DuelConfig.FrameMs;
+authority.AdvanceNetwork(frame111At);
+DuelReply white111 = Send(authority, whiteSeat, DuelAuthority.Read, frame111At, after: white.Snapshot.Frame);
+Replay(white, white111, badReplay);
+DuelSnapshot expected111 = authority.Snapshot;
+Check(black.Snapshot.Equals(at99) && expected111.Frame == 111 &&
+    expected111.FirstY == 540 && expected111.Hash == 2038915718, "第 111 帧照常确认右跳，黑端仍停在 99");
+
+// 直到第 111 帧算完才通知权威黑席断线。暂停新封帧，已经执行的历史继续可读。
+authority.DisconnectNetworkSeat(blackSeat);
+long pausedAt = frame111At + DuelConfig.FrameMs;
+authority.AdvanceNetwork(pausedAt);
+DuelReply paused = Send(authority, whiteSeat, DuelAuthority.Read, pausedAt, after: white.Snapshot.Frame);
+Check(paused.readyMask == 2 && authority.Frame == 111, "只剩白端 Ready，权威停在第 111 帧");
+Console.WriteLine($"DISCONNECT t={pausedAt} ready={paused.readyMask} authority={authority.Frame} black={black.Snapshot.Frame}");
+
+// 恢复同一黑席。本练习保留了本机确认内核，所以用它的真实游标 99 请求历史。
+long reconnectAt = pausedAt + 10;
+DuelReply missing = Send(authority, blackSeat, DuelAuthority.Ready, reconnectAt, after: black.Snapshot.Frame);
+Check(missing.readyMask == 3 && missing.afterFrame == 99 && missing.frames.Length == 12 &&
+    missing.frames[^1] == 34, "重连收到第 100 到 111 帧，共 12 条，最后一条才是右跳");
+for (int i = 0; i < missing.frames.Length - 1; i++)
+{
+    Check(missing.frames[i] == 0, $"第 {missing.afterFrame + i + 1} 帧的整帧输入应为 0");
+}
+Replay(black, missing);
+Check(black.Snapshot.Frame == 111 && white.Snapshot.Frame == 111, "两端都已追到同一个确认帧");
+Check(black.Snapshot.Hash == expected111.Hash && white.Snapshot.Hash == expected111.Hash,
+    $"F111 hash mismatch: authority={expected111.Hash} black={black.Snapshot.Hash} white={white.Snapshot.Hash}");
+Check(black.Snapshot.FirstY == 540 && white.Snapshot.FirstY == 540, "补完后黑方跳跃高度一致");
+Console.WriteLine($"CATCHUP after={missing.afterFrame} range={missing.afterFrame + 1}..{black.Snapshot.Frame} " +
+    $"count={missing.frames.Length} last={missing.frames[^1]} y={black.Snapshot.FirstY} hash={black.Snapshot.Hash}");
+
+// 录像和检查点分别保存。让一个全新的原生实例从录像里读出局号、角色，再恢复第 99 帧。
+byte[] recording = authority.CaptureReplay().Serialize();
+DuelReplay tape = DuelReplay.Deserialize(recording);
+using var playback = new DuelCorePipe(tape.DuelId, tape.FirstRole, tape.SecondRole);
+Check(tape.FrameCount == 111 && playback.Snapshot.Frame == 0 &&
+    playback.TryRestoreCheckpoint(checkpoint99) && playback.Snapshot.Frame == at99.Frame &&
+    playback.Snapshot.Hash == at99.Hash, "新内核已恢复到录像里的同一个第 99 帧");
+Console.WriteLine($"RESTORE frame={playback.Snapshot.Frame} hash={playback.Snapshot.Hash} tapeFrames={tape.FrameCount}");
+
+// ReplayInto 自带逐帧哈希和命中检查。回调确认第一条是 100，共续跑 12 条。
+int replayed = 0;
+tape.ReplayInto(playback, snapshot =>
+{
+    Check(snapshot.Frame == 100 + replayed, "录像从检查点的下一帧开始逐条执行");
+    if (snapshot.Frame == 110)
+    {
+        Check(snapshot.FirstY == 0 && snapshot.Hash == 1844864042, "录像里的第 110 帧仍然是空帧");
+    }
+    replayed++;
+});
+Check(replayed == 12 && playback.Snapshot.Frame == 111 &&
+    playback.Snapshot.FirstY == expected111.FirstY && playback.Snapshot.Hash == expected111.Hash,
+    "录像、补帧和实时权威在最后一帧对上");
+Console.WriteLine($"REPLAY from=100 to={playback.Snapshot.Frame} count={replayed} " +
+    $"y={playback.Snapshot.FirstY} hash={playback.Snapshot.Hash}");
+
+// 做一次反例。把真正的 C# 画面快照拷成字节，只用来检查存档恢复入口会不会接收它。
+DuelSnapshot picture111 = playback.Snapshot;
+byte[] pictureBytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(new[] { picture111 }.AsSpan()).ToArray();
+bool pictureAccepted = playback.TryRestoreCheckpoint(pictureBytes);
+Check(pictureBytes.Length == 100 && !pictureAccepted && playback.Snapshot.Equals(picture111),
+    "画面值不能恢复成内核状态，拒绝后仍保留第 111 帧");
+playback.Append(112, 0);
+int rise = playback.Snapshot.FirstY - picture111.FirstY;
+Check(rise == 472 && playback.Snapshot.FirstY == 1012, "即使下一帧没按跳，原来的垂直速度仍会接着把角色带高");
+Console.WriteLine($"PICTURE bytes={pictureBytes.Length} accepted={pictureAccepted} nextF112Y={playback.Snapshot.FirstY} rise={rise}");
+Console.WriteLine("PASS: catch-up and checkpoint replay match authority at F111");
+```
+
+#### 补帧和续跑共用同一段正式历史
+
+1. **联网补帧用现成的第 99 帧。** 权威存着已经执行的整帧记录。`afterFrame=99` 收到的第一条是第 100 帧，编号用 `afterFrame + i + 1` 还原。前 11 条是 `0`，也要各算一次。最后一条才是 `34`。补完先确认权威、黑端、白端都在第 111 帧，再比较高度和哈希。 [每包最多带 64 条历史](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L98-L104) · [记录在原生执行成功后写入](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L351-L362) · [正式客户端从连续游标接着算](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Services/Pvp/PvpService.Duel.cs#L610-L638)
+2. **录像续跑先用检查点把新内核恢复到第 99 帧。** 练习把两份材料放在内存。`SaveCheckpoint` 保存当时的完整内核状态，`CaptureReplay().Serialize()` 保存局号、角色和已经执行的 111 条整帧。读回录像后，用同局同阵容创建新内核并恢复检查点。`ReplayInto` 先对第 99 帧的哈希，再从第 100 帧开始，每算一条就核对这条的哈希与命中数值。回调数出来正好执行了 12 条。 [独立导出检查点和录像](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L175-L185) · [录像实际写入的字段](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelReplay.cs#L79-L110) · [对上恢复帧才从下一条续跑](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelReplay.cs#L177-L204)
+3. 📸 **画面快照记下这一帧的结果，存档还要保存会影响下一帧的状态。** 第 111 帧黑方高度是 540。这个高度看不出角色正在上升还是下落。内核下一步先用垂直速度更新高度，再按重力改速度。实跑给录像内核的第 112 帧一个空输入，黑方还是往上走了 **472**，到了 **1012**。垂直速度、完整随机状态等资料保存在检查点里。画面快照里的哈希也只是对账用的指纹。练习把 C# 的 `DuelSnapshot` 值拷成 100 字节当作反例，恢复接口拒绝了它，已经算完的第 111 帧仍然可用。角色拍照时可以定格，重力续跑还得知道速度。 [C# 解出的可见字段](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L270-L279) · [检查点写角色的垂直速度](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelCheckpoint.cpp#L45-L55) · [检查点写完整随机状态](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelCheckpoint.cpp#L142-L163) · [下一帧按垂直速度推进高度](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L98-L110) · [恢复入口校验长度并产出基线](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L199-L222)
+
+#### 跑通以后对第 111 帧验收
+
+✅ 保存 `Program.cs` 后，在练习目录里运行。换过 PowerShell 窗口时，先把 `$revGameSource` 设成同版 RevGame 的源码根目录。实测使用 Windows x64、.NET 8 和仓库里的 RevGameCore，终端脚本直接调用权威类，模拟准备、收发和断线通知的顺序。
+
+<!-- tutorial:duel111-recovery-run -->
+```powershell
+dotnet run --project Duel111.csproj -c Release "-p:RevGameRoot=$revGameSource"
+```
+
+<!-- tutorial:duel111-recovery-output -->
+```text
+F0 bytes=432 X=-1700/1700 HP=300/300
+READY t=650 mask=1 F0 | t=749 mask=3 F0
+F1 t=750 frames=[0] y=0 energy=1/1 hash=1413719097
+HOLD black=99 y=0 hash=1713067183 checkpoint=432
+ARRIVE t=6210 authority=110 black=99 dropped=11
+DISCONNECT t=6300 ready=2 authority=111 black=99
+CATCHUP after=99 range=100..111 count=12 last=34 y=540 hash=2038915718
+RESTORE frame=99 hash=1713067183 tapeFrames=111
+REPLAY from=100 to=111 count=12 y=540 hash=2038915718
+PICTURE bytes=100 accepted=False nextF112Y=1012 rise=472
+PASS: catch-up and checkpoint replay match authority at F111
+```
+
+先看 `CATCHUP` 和 `REPLAY` 的范围都是 **100～111**。再看两条输出的黑方高度 **540**、第 111 帧哈希 **`2038915718`** 都与权威一致。`RESTORE` 的第 99 帧哈希 **`1713067183`** 对上了 `HOLD`。最后 `PICTURE` 报 `accepted=False`，这是反例按预期未被接纳。
 
 ## 13 两台机器不同步，第一步查什么
 
