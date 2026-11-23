@@ -1,46 +1,63 @@
-🎮 玩家在双显卡电脑上跑游戏，设备列表里有两张卡。要判断能省哪些工作，先查 Unity 正在使用哪张。**把系统里有独显当成游戏用了独显，会让后续每一轮数据都记错设备。**
+🎮 电脑里明明有一张独显，开游戏时却有可能用的是核显。核显通常集成在处理器里，和处理器共用内存。独显通常是一块单独的图形芯片，有自己的显存（存放图片和绘图数据的内存）。**RevGame 启动时先确认这一局实际用的是哪张显卡，再决定怎样分配画面工作。** 两种显卡都能画图，区别在于各自适合接手多少工作。
 
-## 🖥️ 匹配正在跑的适配器
+🖥️ 游戏先向 Unity（游戏运行所用的引擎）问当前用的显卡，再拿它的硬件编号和 Windows 清单比对。只匹配到一项时，才读系统报告的类型。结果不明确就用通用画法。查询过程沿用 Windows 选好的显卡。在测试电脑上，系统把 RTX 4060 报为独显，把 UHD 770 报为核显。Unity 当时用的是 RTX 4060。 [显卡识别代码](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Bootstrap/Startup/GameWindowsGpu.cs) · [微软的显卡类型说明](https://learn.microsoft.com/en-us/windows/win32/api/dxcore_interface/ne-dxcore_interface-dxcoreadapterproperty)
 
-启动时从 Unity 读当前渲染设备的供应商 ID 和设备 ID，再在 Windows DXCore 的图形适配器列表里找唯一匹配。驱动的 `IsHardware` 排除软件适配器，`IsIntegrated` 区分核显和独显。未匹配、多重匹配或系统接口不可用时保留未知。**这段查询只读，沿用玩家与系统已选的显卡。** 本机直接调用真实 DXCore，RTX 4060 返回独显、UHD 770 返回核显，伪造的不匹配 ID 保持未知。Unity 实际使用的是 RTX 4060。 [Windows 识别代码](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Bootstrap/Startup/GameWindowsGpu.cs) · [Microsoft DXCore 适配器属性](https://learn.microsoft.com/en-us/windows/win32/api/dxcore_interface/ne-dxcore_interface-dxcoreadapterproperty)
+## 怪物走路时，少重复算几个位置
 
-| 实际发现 | 生产策略 |
-| --- | --- |
-| 核显 | 保留紧凑 CPU 顶点流和共享批次。仍用 GPU 绘制，少持有一份插值端点缓冲，省电档把普通弹道容量收紧到 24。棋心预警、范围技和伤害回执照常 |
-| 独显且较大预算 | 逻辑核、内存与显存提示达标，Shader、图形 API 和真实 AB 变体支持，实绘敌潮达到 192 只才启用顶点插值 |
-| 未知与小批次 | 继续兼容双流，玩家窗口、分辨率和 VSync 仍由原宿主设置管理 |
+想象一只怪物刚才在第 2 格，下一次算战斗时已经走到了第 4 格。两次计算之间，画面可以把它画到第 3 格，让走路看起来连贯。**这个把中间位置补出来的做法，叫插值。** 怪物实际占哪格、有没有打中，仍由战斗规则决定。
 
-阈值进入后有回落保护。原有 GPU 模式在 144 只及以上可以继续，避免 191 与 192 之间反复重传。所有队伍、血量和结算照原逻辑步推进。 [档位条件](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Core/Performance/GameBattleDevicePolicy.cs) · [渲染选择](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Endless/EndlessArena.cs)
+CPU 是平时所说的处理器，这里负责算战斗和准备画面。GPU 是负责画图的芯片。原画法里，CPU 常常要为每张画面算好每只怪物图的四个角，再交给 GPU 画。新画法等位置样本或要画的一批怪物变了，才准备并发送起点、终点和四个角相对中心的位置。画中间那几张图时，游戏通常只告诉 GPU「现在走了一半」，请 GPU 自己算四角。血条也用同一个进度，怪物走到哪，血条跟到哪。**怪物一多，省下的主要是反复传位置的工作。** [位置怎样交给显卡](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Endless/EndlessQuadBatch.cs) · [怪物的绘图程序](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameShader/Endless/EndlessBatch.shader) · [血条的绘图程序](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameShader/Endless/EndlessHpBar.shader)
 
 ```mermaid
 flowchart TD
-    L["逻辑快照"] --> R["确定真实可见敌潮与血条"]
-    R --> S{"当前设备、Shader 和批量达标"}
-    S -->|通过| E["样本变更时上传起终点"]
-    E --> B["中间帧只传比例"]
-    B --> V["顶点 Shader 画身体与血条"]
-    S -->|走兼容| C["CPU 计算四角并更新位置流"]
-    C --> D["正常 Mesh 绘制"]
+    A["战斗算出怪物走到哪"] --> B{"显卡支持新画法，而且要画的怪物够多？"}
+    B -->|是| C["送出起点、终点和图的角"]
+    C --> D["中间只告诉显卡走了几成"]
+    D --> E["显卡画出怪物和血条"]
+    B -->|条件不足| F["处理器算好图的位置"]
+    F --> E
 ```
 
-## 🎯 为什么把插值交给顶点 Shader
+## 💡 哪些时候值得用新画法
 
-敌潮的位置固定由逻辑步提交。CPU 路径在许多画面上都会把相同轨迹重新展开成一组四角再写入 Mesh。新路径只在样本和可见范围变化时上传起点、终点与四角偏移。两次逻辑样本之间改变统一的插值比例，顶点 Shader 自己算当前画面四角，身体和血条共用该比例。**普通中间帧省掉的是几何数据搬运。** 保留绘制索引顺序、原来的深度、颜色和图集参数。旧 AB 缺参数或变体时自动保留 CPU 路径。 [顶点数据与上传](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Endless/EndlessQuadBatch.cs) · [敌潮 Shader](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameShader/Endless/EndlessBatch.shader) · [血条 Shader](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameShader/Endless/EndlessHpBar.shader)
+- **用核显时**，处理器继续准备位置，核显负责画。省电档还会把普通弹道（例如飞出去的箭）的同时播放上限从 48 条收紧到 24 条，让画面少忙一些。棋心受击提示、范围技能和伤害结算仍各走原来的流程。
+- **用符合条件的独显时**，这一批要画的外围怪物达到 192 只才启用新画法。启用后可以继续用到只剩 144 只，再少才切回原画法。这样从 192 只掉到 191 只时，游戏可以接着画，免得怪物刚倒下一只就忙着换画法。
+- **小批怪物、显卡类型不明，或装的是旧资源包时**，原来的画法照常工作。资源包（项目里简称 AB）是游戏运行时用的一包图片、绘图程序等文件。窗口大小和分辨率由原来的设置管理。 [档位怎样选](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Core/Performance/GameBattleDevicePolicy.cs) · [画法何时切换](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Endless/EndlessArena.cs)
 
-## 🧪 Windows 真 AB 上的四轮对照
+<details>
+<summary>想查为什么这台独显没启用，可以看这些条件</summary>
 
-源码 f1686343，Unity 2022.3.15f1c1 Editor，i7-13700、RTX 4060、D3D11、1920 × 1080 GameView，读回 Unity 多线程渲染已开。Windows AB 重建并通过映射检查后冷启动。隔离无尽固定种子 1101，同样生成 400 敌，CPU → GPU → GPU → CPU。指标采集从约 2.5 模拟秒开始，四轮观测点均约 8.8 模拟秒。几何字节包括 GPU 端点流，外观字节另计。
+Windows 高档要求至少 8 个逻辑处理器（系统能同时分配工作的处理通道）、8192 MB 内存和 4096 MB 显存。还要确认当前图形接口、新绘图程序及同平台资源包支持这种画法。Shader 是显卡画图时执行的小程序。新版资源包里要实际带有对应的 Shader 版本，程序才会启用。 [档位和绘图支持条件](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Core/Performance/GameBattleDevicePolicy.cs)
 
-| 顺序 | 有效帧数 | 观测秒数 | P95 / P99 帧间隔 ms | 几何上传 MB/s | GPU 命中帧 |
+</details>
+
+## 🧪 400 只怪物实测，省下的是什么
+
+在 RTX 4060 上，用同一个 Windows 资源包，进无尽模式四次，每次都用相同条件放出 400 只敌人。两种画法各测两次。**每秒传给显卡的位置数据，从约 3.05 MB 降到 0.365 MB，少了约 88%。** MB 是衡量数据多少的单位。
+
+帧间隔是两张相邻画面之间隔了多久，通常用毫秒来记，1 秒是 1000 毫秒。把间隔从短到长排，**P95 是大约 95% 的画面能在多久以内接上下一张**。P99 再往慢的那一端看，约 99% 的间隔落在它以内。比如 P95 是 6.34 毫秒，说明每 100 个间隔里约有 95 个在 6.34 毫秒以内，剩下几个还可能更长。**成组看，P95 从 6.34 毫秒降到 5.45 毫秒。这两种画法里，新画法下偏慢的画面通常能接得更快。**
+
+四轮打到同一时间点时，心核都剩 100，场上都剩 139 只敌人，都击杀了 324 只。测试最后都能回到大厅。又用旧资源包重新启动过一次，原画法能正常开战和退出。这轮数据来自这一台电脑的编辑器短测。打包后的正式游戏、核显实战和长时间运行要各自测一轮。 [测试怎么切换画法](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Bootstrap/Diagnostics/Endless/EndlessAutomation.cs) · [画面位置检查](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Bootstrap/Diagnostics/Endless/EndlessHordePresentationChecks.cs)
+
+<details>
+<summary>想复跑测试，可以展开看四轮数字和条件</summary>
+
+测试代码版本 `f1686343`。记录的是游戏在编辑器里相邻两次更新的时间，显示器实际刷出的画面要另测。Unity 2022.3.15f1c1 编辑器，i7-13700、RTX 4060，D3D11（Windows 下和显卡交互的接口），1920 × 1080 游戏画面。Unity 报告已开启多线程绘图。用重新打包的 Windows 资源，检查文件映射后从头启动。每轮从 400 只敌人开局，用固定随机种子 1101（让每轮从同一串随机结果开始）。从游戏内时间约 2.5 秒测到 8.8 秒。表里「测了多久」用的是实际经过的秒数。「CPU」两轮由处理器准备位置，「GPU」两轮由显卡补画中间位置。四轮都用同一张独显出图。
+
+| 四轮顺序 | 记录的画面数 | 测了多久（秒） | P95 / P99 帧间隔（毫秒） | 每秒传的位置等绘图数据（MB） | 用新画法的帧数 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CPU 1 | 1640 | 6.260 | 6.28 / 13.03 | 3.325 | 0 |
 | GPU 1 | 1697 | 6.249 | 5.70 / 11.83 | 0.364 | 1697 |
 | GPU 2 | 1773 | 6.282 | 5.20 / 11.29 | 0.365 | 1773 |
 | CPU 2 | 1453 | 6.235 | 6.40 / 12.54 | 2.772 | 0 |
 
-**两组中位 P95 从 6.34 降至 5.45 毫秒，几何上传速率从约 3.05 降至 0.365 MB/s。** 每轮都记录了 63 次捕获，结尾心核 100、139 敌仍存活、累计击杀 324、随机状态 209253513。表现取样点之间出生特效的可见批次数略有差异，数字也因此用整窗口径读。GIF 或单一画面无法推导这份统计量。退出后均回到大厅，域内 Logic 数回零。9 项无尽规则断言和 15 项几何、生命周期断言通过。后续源码再用原来的旧 PC AB 冷启动，实装 GPU 变体缺失时拒绝 GPU 强制请求，CPU 路径正常开战并退场。 [无尽 A/B 及业务观察入口](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Bootstrap/Diagnostics/Endless/EndlessAutomation.cs) · [几何回归](https://github.com/Yokino337088/RevGame/blob/b848588a78f84e3063b12357a6be9bcb08f9b526/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Bootstrap/Diagnostics/Endless/EndlessHordePresentationChecks.cs)
+每轮都读到了 63 次战斗位置更新，结尾随机状态都是 209253513。怪物外观的数据另算，出生特效当时能看到的绘制组数略有差异，因此按整轮传输量来比较。9 项无尽规则检查、15 项绘图和进出场检查都通过。最长一帧、超线次数、显卡单独耗时和温度需要另采。暂停在同一场切换两种画法，各留了一帧用来对照外观，这些操作都在计时结束之后。
 
-📌 四轮是短时 Editor 对照。既有 i7-12700H / Iris Xe 独立 Windows IL2CPP 的六章真 AB 样本使用 1920 × 1080 和 VSync=1，81 棋组 P95 约 18.09～18.23 毫秒。那个记录为核显提供复跑起点，和本次敌潮 A/B 各用自己的输入、设备和统计范围。发布 Player、核显实战、GPU 专用时间以及温度各用自己的窗口。这一轮的轻量采样只提供 P95/P99，最长帧及超线次数需另采。同场暂停切换两条路径各留一帧用于检查绘制，切换与截图都在性能窗口外。新代码出包时仍要按原流程重新构建同平台 AB，先验资源映射再启动。复跑时，进入无尽隔离局后可用 `endless.horde-vertex-mode` 固定 `cpu` 或 `gpu`，先查看回执确认实际选中。正式玩家不需要手动指定模式。 [Windows 独立包测量](https://github.com/Yokino337088/RevGame/wiki/Windows%E6%AD%A3%E5%BC%8F%E6%B8%B8%E6%88%8F%E5%8C%85%E6%80%8E%E4%B9%88%E6%B5%8B)
+以前在 Intel Iris Xe 核显上的测试，是独立 Windows IL2CPP 版的六章资源包样本。用 i7-12700H、1920 × 1080，并开启画面与屏幕同步（VSync=1），81 棋组 P95 约 18.09～18.23 毫秒。这个结果用来给核显重测找起点。它的设备、玩法和统计范围和这次 400 敌测试各有自己的条件。
+
+复跑先按原流程重建 Windows 资源包，检查每个资源能映射到包里，再开游戏。进入无尽测试局后，用 `endless.horde-vertex-mode` 选 `cpu` 或 `gpu`。先查看返回结果，确认选中的画法生效，再开始计时。正式玩家的画法由游戏自动选择。 [Windows 独立包测量](https://github.com/Yokino337088/RevGame/wiki/Windows%E6%AD%A3%E5%BC%8F%E6%B8%B8%E6%88%8F%E5%8C%85%E6%80%8E%E4%B9%88%E6%B5%8B)
+
+</details>
 
 ---
 
