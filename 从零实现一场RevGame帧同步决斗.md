@@ -1,11 +1,12 @@
-🎮 **从空文件夹里写出第一条逻辑帧，到看懂 RevGame 一次跳跃怎么穿过 Unity、网络和独立的 C++ 战斗内核。** 这篇教程适合第一次听到「帧同步」的人。你可以边读边做。第一份练习有完整代码，后面的代码节选来自 RevGame 的公开版本 `e0441363`，每段旁边都能点回源码。
+🎮 **从空文件夹写出第一条逻辑帧，再亲手让两份客户端在第 111 帧算出同一次右跳。** 可以先写一份 C++17 小内核，再接上真实的 RevGame 封帧器和战斗内核，跑一场有晚到输入的决斗。两份练习都给了完整代码，标为源码节选的段落可以点回 RevGame 的公开版本 `e0441363`。
 
-先确定我们要做的游戏。RevGame 有围棋棋局，也有棋局切进去的**实时双人决斗**。本教程跟踪的是这段决斗里的黑白两席。比如黑席按了跳跃，白席向右走。我们要让双方最终都能回答「第 121 步发生了什么」「这一下究竟有没有打中」「哪一席赢了」。整个过程里会有输入晚到、网络重发、画面帧率不同、玩家掉线。我们来给每一种情况找到处理它的地方。
+RevGame 里有围棋，也有从棋局发起的**实时双人决斗**。这次从一个简单现象入手。白方站着，黑方的右跳错过了第 110 帧，到第 111 帧才离地。跟着练习，可以亲自验证两席怎样拿到同一个开局、为什么一边先 Ready 也要等、晚到的按键怎样进入下一帧。
 
 [回《攻坚》](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A) · [回《帧同步》专题](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A5) · [帧同步总论](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A5%E6%80%BB%E8%AE%BA)
 
 | 想做什么 | 从这里读 |
 | --- | --- |
+| 想亲手复现第 111 帧右跳 | [从同一个第 0 帧跑到同帧哈希验收](#用第-111-帧右跳跑一场-revgame-决斗) |
 | 刚听说帧同步，想先亲手做一份 | [01 到 05 · 打地基和离线练习](#01-先把一局游戏想明白) |
 | 已经写了离线战斗，想接 Unity 和联机 | [06 到 09 · 跨语言接口、开局、封帧和画面](#06-让-c-和-c-说同一种话) |
 | 已经联机，想处理延迟、不同步和掉线 | [10 到 13 · 预测、对账、补帧和验收](#10-本机可以先画一步预测错了就重算) |
@@ -208,6 +209,293 @@ cmake --build build --config Release
 ```
 
 可以加两次故障练习。第一，把第 2 帧改成只给 `b` 的白席传「停下且不攻击」，看比较在哪里失败。目标是抓到**第一条不同的打印记录**。第二，把双方初始血量改成 10。用现在的「先收集再扣血」，第 2 帧双方同时归零。如果改成「黑先伤害白，白存活才攻击」，你会算出黑席还剩 10。没有引擎、没有网络，这也会出错，原因就是规则提交顺序。把这一条写成回归用例（以后改代码仍然要重跑的检查），组件加多了仍能抓同一类错。
+
+### 用第 111 帧右跳跑一场 RevGame 决斗
+
+🧪 刚才用两份小棋盘练会了「一条整帧，两边各算一次」。现在开一个新目录，**用真实 RevGame 内核，让三份独立的世界从第 0 帧一路算到第 111 帧**。一份权威负责决定这一步用什么输入，黑白两份客户端副本各自拉取历史、自己重算。你写的是开局、封帧时序和客户端重演的接线，招式和物理直接跑 RevGameCore。 [前一篇开局复跑](https://github.com/Yokino337088/RevGame/wiki/%E4%B8%80%E5%B1%80%E5%86%B3%E6%96%97%E6%80%8E%E4%B9%88%E5%BC%80%E5%A7%8B) · [第 111 帧右跳的收包记录](https://github.com/Yokino337088/RevGame/wiki/%E8%BE%93%E5%85%A5%E6%80%8E%E6%A0%B7%E5%B0%81%E6%88%90%E8%BF%9E%E7%BB%AD%E7%9A%84%E6%95%B4%E5%B8%A7#%E6%99%9A%E5%88%B0%E7%9A%84%E8%B7%B3%E8%B7%83%E6%80%8E%E6%A0%B7%E8%BF%9B%E5%85%A5%E7%AC%AC-111-%E5%B8%A7)
+
+记住这场戏的三个数字就够了。**第 0 帧是同一起点。第 1 帧两个人都没动，但战斗已经走了一步。第 111 帧黑方才离地。** 白方全程没按键，很适合在旁边监督两台机器有没有算劈叉。
+
+#### 先准备两份文件
+
+💻 准备 **Windows x64 和 .NET 8 SDK**。用 RevGame 提交 `e0441363` 里的 C# 和随仓库提交的 `RevGameCore.dll`，两者都取同一版。复跑在一台电脑上创建三个原生实例，直接向权威交准备消息和输入。测试时钟决定消息何时到达，每次运行都能重复同一个顺序。 [下载 .NET 8 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) [固定的 RevGame 源码与 Windows x64 内核](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/Plugins/RevGameCore/x86_64/RevGameCore.dll) · [项目已有的跨语言检查工程](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/tools/DuelPredictionChecks/DuelPredictionChecks.csproj#L7-L12)
+
+<details>
+<summary>手上还没有同版源码时怎样获取</summary>
+
+装好 Git 后，在 PowerShell 粘贴下面一段。它把练习用的 C# 和 x64 插件取到临时目录的一个新文件夹，最后进入这个源码根目录。有同版源码的读者可以从下一段开始。
+
+<!-- tutorial:duel111-fetch -->
+```powershell
+$revGameSource = Join-Path $env:TEMP ('RevGameDuelSource-' + [guid]::NewGuid().ToString('N'))
+git init $revGameSource
+git -C $revGameSource remote add origin https://github.com/Yokino337088/RevGame.git
+git -C $revGameSource config remote.origin.promisor true
+git -C $revGameSource config remote.origin.partialclonefilter blob:none
+$assets = 'RevGame_Client/UnityProject/RevGame.Unity/Assets'
+git -C $revGameSource sparse-checkout set "$assets/GameScripts/Pvp/Duel" "$assets/GameScripts/Pvp/Core" "$assets/Plugins/RevGameCore/x86_64"
+git -C $revGameSource fetch --depth=1 --filter=blob:none origin e04413638d9bd3fdec5d203e1bc4d30945446c8a
+git -C $revGameSource checkout --detach FETCH_HEAD
+Set-Location -LiteralPath $revGameSource
+```
+
+</details>
+
+在 **RevGame 源码根目录** 的 PowerShell 中执行下一段。`git rev-parse HEAD` 的开头应是 `e0441363`。命令会打印新建的练习目录，接下来的两个文件保存在那里。后面运行继续用这个 PowerShell 窗口，这样 `$revGameSource` 还指向源码。
+
+<!-- tutorial:duel111-directory -->
+```powershell
+git rev-parse HEAD
+$revGameSource = (Get-Location).Path
+$duel111Exercise = Join-Path $env:TEMP ('RevGameDuel111-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $duel111Exercise | Out-Null
+Set-Location -LiteralPath $duel111Exercise
+Get-Location
+```
+
+新建 `Duel111.csproj`，粘贴下面整段。`.csproj` 告诉 .NET 编译哪些 C# 文件，也会把 C++ 的 DLL（运行时加载的库）复制到可执行程序旁边。
+
+<!-- tutorial:duel111-project -->
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <UnityAssets>$(RevGameRoot)/RevGame_Client/UnityProject/RevGame.Unity/Assets</UnityAssets>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(UnityAssets)/GameScripts/Pvp/Core/*.cs" />
+    <Compile Include="$(UnityAssets)/GameScripts/Pvp/Duel/*.cs" />
+    <None Include="$(UnityAssets)/Plugins/RevGameCore/x86_64/RevGameCore.dll"
+          Link="RevGameCore.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
+```
+
+再新建 `Program.cs`。**把下面四段 C# 按顺序接进同一个文件。** 第一段负责开局，第二段负责 Ready 和空帧，第三段让右跳迟到，最后一段定义发请求、重演和验收用到的方法。前三段会用到最后一段定义的方法，贴齐以后再运行。
+
+#### 第一步 三份内核开出同一个第 0 帧
+
+先把两个选角页可见、两边锁角、场景加载进度送给权威。300 毫秒时黑方报 100%，白方还在 65%，阶段仍是 `Loading`。500 毫秒白方也报 100%，才收到 `Released`（可以激活场景）和最终阵容，Ready 值仍是 0。黑绯焰、白鸦鸦，站哪边由座位决定。 [权威准备阶段](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelPreparation.cs#L85-L161)
+
+两份副本都用权威公布的 `id` 和黑白角色构造 `DuelCorePipe`。**同一个局号派生同一个随机种子，同一阵容取同一份规则配置**。最后对照三份检查点（能让内核接着算的完整状态）的全部 432 字节。刚创建的 C# 显示快照里 `Hash=0` 是初始字段值，开局一致靠这里的原生检查点来验。 [开局配置和种子](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L142-L188) · [导出内核检查点](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L225-L240) · [从选角到两端的第 0 帧](https://github.com/Yokino337088/RevGame/wiki/%E4%B8%80%E5%B1%80%E5%86%B3%E6%96%97%E6%80%8E%E4%B9%88%E5%BC%80%E5%A7%8B#%E4%B8%89%E4%BB%BD%E7%AC%AC-0-%E5%B8%A7%E6%80%8E%E6%A0%B7%E9%AA%8C%E6%88%90%E4%B8%80%E6%A0%B7)
+
+<!-- tutorial:duel111-opening -->
+```csharp
+using System;
+using RevGame.Pvp.Duel;
+
+// 与系列前几篇复跑共用局号，内核从这里派生随机种子。
+const string duelId = "wiki-triage-late-input";
+
+// 权威约定黑席编号为 1，白席编号为 2。
+const int blackSeat = 1;
+const int whiteSeat = 2;
+
+// 用测试时钟安排第二次 Ready，单位是毫秒。
+const long bothReadyAt = 700;
+bool badReplay = args.Length == 1 && args[0] == "--bad-replay";
+
+// 三份原生世界相互独立，离开程序时各自释放句柄。
+using var authority = new DuelAuthority(duelId, networked: true);
+Send(authority, blackSeat, DuelAuthority.PrepVisible, 10);
+Send(authority, whiteSeat, DuelAuthority.PrepVisible, 40);
+Send(authority, blackSeat, DuelAuthority.PrepLock, 80, value: (int)DuelRole.Ember);
+Send(authority, whiteSeat, DuelAuthority.PrepLock, 100, value: (int)DuelRole.Yaya);
+Send(authority, whiteSeat, DuelAuthority.PrepLoad, 240, value: 65);
+DuelReply loading = Send(authority, blackSeat, DuelAuthority.PrepLoad, 300, value: 100);
+Check(loading.preparation?.phase == DuelPrepPhase.Loading && loading.readyMask == 0,
+    "黑方先到 100% 时还在加载阶段");
+
+DuelReply release = Send(authority, whiteSeat, DuelAuthority.PrepLoad, 500, value: 100);
+DuelPrepState roster = release.preparation ?? throw new InvalidOperationException("权威未返回开局阵容");
+Check(roster.phase == DuelPrepPhase.Released && release.readyMask == 0, "双 100% 只放行场景");
+
+// 各副本用权威公布的局号、黑白角色和同版配置开局，再比较完整内核状态。
+using var black = new DuelCorePipe(release.id, roster.black, roster.white);
+using var white = new DuelCorePipe(release.id, roster.black, roster.white);
+byte[] start = authority.SaveCheckpoint();
+Check(authority.Frame == 0 && black.Snapshot.Frame == 0 && white.Snapshot.Frame == 0, "三份状态都从第 0 帧开始");
+Check(start.Length == 432 && start.AsSpan().SequenceEqual(black.SaveCheckpoint()) &&
+    start.AsSpan().SequenceEqual(white.SaveCheckpoint()), "三份第 0 帧检查点要逐字节相同");
+Console.WriteLine($"F0 bytes={start.Length} X={black.Snapshot.FirstX}/{black.Snapshot.SecondX} " +
+    $"HP={black.Snapshot.FirstHealth}/{black.Snapshot.SecondHealth}");
+```
+
+#### 第二步 等双 Ready 到点封第 1 帧
+
+550 毫秒黑方 Ready，权威在 650 毫秒仍只看到黑方到场。700 毫秒白方 Ready，`readyMask` 变成 3（黑方占 1、白方占 2）。联机权威把首次封帧（确定两席输入、算完再写入历史）的时刻定为 `700 + 50 = 750` 毫秒。749 毫秒去催也没用，裁判的表还差一格。 [双 Ready 设置首帧时间](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L235-L257) · [到点取两席输入并固定步进](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L302-L321)
+
+第 1 帧的回复是 `afterFrame=0`、`frames=[0]`，意思是「第 0 帧后有一条正式记录，黑白两席输入都是 0」。**列表的 0 是一条空输入整帧，可以推进逻辑。** 所以两人脚都没挪，能量照样各涨到 1。接着每隔 50 毫秒拉一条，直到第 110 帧。 [计算成功后写入历史](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L351-L363) · [按游标返回历史](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L267-L289)
+
+<!-- tutorial:duel111-ready -->
+```csharp
+// 单席到场后先试着推进。第二席到场后再试一次还没到点的时刻。
+DuelReply oneReady = Send(authority, blackSeat, DuelAuthority.Ready, 550);
+authority.AdvanceNetwork(650);
+Check(oneReady.readyMask == 1 && authority.Frame == 0, "单席 Ready 时停在第 0 帧");
+
+DuelReply bothReady = Send(authority, whiteSeat, DuelAuthority.Ready, bothReadyAt);
+long firstAt = bothReadyAt + DuelConfig.FrameMs;
+authority.AdvanceNetwork(firstAt - 1);
+Check(bothReady.readyMask == 3 && authority.Frame == 0, "双 Ready 后也要等到首帧时间");
+Console.WriteLine($"READY t=650 mask={oneReady.readyMask} F0 | t=749 mask={bothReady.readyMask} F0");
+
+authority.AdvanceNetwork(firstAt);
+DuelReply first = PullAndCheck(authority, black, white, firstAt);
+Check(black.Snapshot.Frame == 1 && first.afterFrame == 0 &&
+    first.frames.Length == 1 && first.frames[0] == 0, "第 1 帧有一条整帧记录，两席输入都为 0");
+Check(black.Snapshot.Hash == 1413719097, "第 1 帧哈希应与教程基线一致");
+Console.WriteLine($"F1 t={firstAt} frames=[{first.frames[0]}] y={black.Snapshot.FirstY} " +
+    $"energy={black.Snapshot.FirstEnergy}/{black.Snapshot.SecondEnergy} hash={black.Snapshot.Hash}");
+
+// 每次权威走一个固定步，两个副本只重算它刚确认的整帧。
+for (int frame = 2; frame <= 110; frame++)
+{
+    long now = bothReadyAt + frame * DuelConfig.FrameMs;
+    authority.AdvanceNetwork(now);
+    DuelReply idle = PullAndCheck(authority, black, white, now);
+    Check(idle.frames.Length == 1 && idle.frames[0] == 0, $"第 {frame} 帧应为两席空输入");
+}
+
+Check(authority.Frame == 110 && black.Snapshot.FirstY == 0, "第 110 帧封完时黑方还站在地上");
+long frame110At = bothReadyAt + 110 * DuelConfig.FrameMs;
+Console.WriteLine($"F110 t={frame110At} frames=[0] y={black.Snapshot.FirstY} hash={black.Snapshot.Hash}");
+```
+
+#### 第三步 把右跳送迟十毫秒
+
+第 110 帧在 6200 毫秒封好，第 111 帧要等到 6250 毫秒。现在把黑席的右跳送到中间的 **6210 毫秒**。方向 2 向右，跳跃位是 32，按位合起来是 `34`。这条上行的序号是 1，由权威决定它用在哪个逻辑帧。第 110 帧已进历史，有些客户端可能早就算完了。**6210 毫秒时只暂存，回执还在 `110/0`。6250 毫秒真正封进去，回执才变成 `111/1`。** `frames=[]` 表示现在无新历史，副本原地等就行。 [输入先进入本席邮箱](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L243-L257) · [按封帧后的状态返回回执](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L267-L289) · [第 111 帧右跳的收包记录](https://github.com/Yokino337088/RevGame/wiki/%E8%BE%93%E5%85%A5%E6%80%8E%E6%A0%B7%E5%B0%81%E6%88%90%E8%BF%9E%E7%BB%AD%E7%9A%84%E6%95%B4%E5%B8%A7#%E6%99%9A%E5%88%B0%E7%9A%84%E8%B7%B3%E8%B7%83%E6%80%8E%E6%A0%B7%E8%BF%9B%E5%85%A5%E7%AC%AC-111-%E5%B8%A7)
+
+<!-- tutorial:duel111-arrival -->
+```csharp
+// 方向 2 表示右，跳跃位为 32。输入序号 1 只用来认领这条上行。
+int rightJump = 2 | DuelCorePipe.Jump;
+long arrivedAt = frame110At + 10;
+DuelReply staged = Send(authority, blackSeat, DuelAuthority.Input, arrivedAt,
+    after: black.Snapshot.Frame, sequence: 1, value: rightJump);
+Check(authority.Frame == 110 && staged.frames.Length == 0 &&
+    staged.inputAckFrame == 110 && staged.inputAckSequence == 0, "右跳刚到，只进邮箱，回执还停在旧帧");
+Console.WriteLine($"ARRIVE t={arrivedAt} seq=1 value={rightJump} frames=[] " +
+    $"ack={staged.inputAckFrame}/{staged.inputAckSequence}");
+
+// 下一次封帧才让跳跃穿过 C# 和 C++ 边界。可选故障只改白方手里的副本输入。
+long frame111At = frame110At + DuelConfig.FrameMs;
+authority.AdvanceNetwork(frame111At);
+DuelReply final = PullAndCheck(authority, black, white, frame111At, badReplay);
+Check(black.Snapshot.Frame == 111 && final.frames.Length == 1 && final.frames[0] == 34 &&
+    final.inputAckFrame == 111 && final.inputAckSequence == 1, "第 111 帧确认黑席序号 1 的右跳");
+Check(black.Snapshot.FirstY == 540 && black.Snapshot.Hash == 2038915718, "第 111 帧高度及哈希应与教程基线一致");
+Console.WriteLine($"F111 t={frame111At} frames=[{final.frames[0]}] " +
+    $"ack={final.inputAckFrame}/{final.inputAckSequence} y={black.Snapshot.FirstY} hash={black.Snapshot.Hash}");
+Console.WriteLine("PASS: authority, black and white matched on F1..F111");
+```
+
+#### 第四步 各拉各的历史 到同一帧才对账
+
+🔎 这段是你自己写的客户端接收逻辑。用副本的 `Snapshot.Frame` 请求 `afterFrame`，意思是「我算到这里了，请给我后面的整帧」。检查局号和游标后，用 `afterFrame + i + 1` 还原帧号，逐条 `Append` 给 C++。正式客户端遇到重叠回复会跳过已经算过的记录，本练习每步同步拉取，要求回复刚好从本端游标开始。 [RevGame 的连续消费入口](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Services/Pvp/PvpService.Duel.cs#L610-L654) · [写整帧、读回同号快照](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L203-L223) · [第 111 帧的 C# 与 C++ 字节实跑](https://github.com/Yokino337088/RevGame/wiki/CSharp%E6%80%8E%E6%A0%B7%E6%8A%8A%E5%91%BD%E4%BB%A4%E4%BA%A4%E7%BB%99RevGameCore)
+
+每算完一帧，先让**权威、黑端副本、白端副本都报同一个帧号**，再比三份 `Snapshot.Hash`。原生哈希（把一帧的状态按固定顺序算成的指纹）还纳入了垂直速度、硬直和随机状态等画面看不全的内容。这里直接在终端取三份结果逐帧核对。正式联机通常每 40 帧上报一次哈希，进行中的 `DuelReply.finalHash` 为 0，到终局才随回复给出终局值。第 111 帧的验收要读实际的 `Snapshot.Hash`。 [内核生成同帧哈希](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L260-L296) · [线上采样间隔](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelConfig.Generated.cs#L43-L48) · [权威回执中的终局字段](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L278-L289) · [实际联机的同帧对账](https://github.com/Yokino337088/RevGame/wiki/%E4%B8%A4%E5%8F%B0%E6%9C%BA%E5%99%A8%E4%B8%8D%E5%90%8C%E6%AD%A5%EF%BC%8C%E5%85%88%E6%9F%A5%E5%93%AA%E4%B8%80%E5%B8%A7)
+
+<!-- tutorial:duel111-replay -->
+```csharp
+// 模拟一条到达权威的请求。after 是本端已算的帧，sequence 是该席输入序号。
+static DuelReply Send(DuelAuthority authority, int seat, int operation, long now, int after = 0,
+    int sequence = 0, int value = 0)
+{
+    var request = new DuelRequest
+    {
+        operation = operation,
+        fingerprint = DuelAuthority.NetworkFingerprint,
+        afterFrame = after,
+        inputFrame = sequence,
+        input = value
+    };
+    DuelReply reply = authority.Exchange(seat, request, now);
+    Check(reply.error.Length == 0, reply.error);
+    return reply;
+}
+
+// 两席分别用自己的连续帧号取历史。确认三份帧号一致，再比较原生哈希。
+static DuelReply PullAndCheck(DuelAuthority authority, DuelCorePipe black, DuelCorePipe white, long now,
+    bool badReplay = false)
+{
+    DuelReply blackHistory = Send(authority, 1, DuelAuthority.Read, now, after: black.Snapshot.Frame);
+    DuelReply whiteHistory = Send(authority, 2, DuelAuthority.Read, now, after: white.Snapshot.Frame);
+    Replay(black, blackHistory);
+    Replay(white, whiteHistory, badReplay);
+
+    DuelSnapshot expected = authority.Snapshot;
+    Check(black.Snapshot.Frame == expected.Frame && white.Snapshot.Frame == expected.Frame, "还有副本没追到同一帧");
+    Check(black.Snapshot.Hash == expected.Hash && white.Snapshot.Hash == expected.Hash,
+        $"F{expected.Frame} hash mismatch: authority={expected.Hash} black={black.Snapshot.Hash} white={white.Snapshot.Hash}");
+    return blackHistory;
+}
+
+// 只接本局从当前游标起的连续历史。每条整帧交给 C++ 计算，空列表就保持原位。
+static void Replay(DuelCorePipe replica, DuelReply reply, bool omitJump = false)
+{
+    Check(reply.id == replica.DuelId && reply.afterFrame == replica.Snapshot.Frame, "局号或历史游标对不上");
+    for (int i = 0; i < reply.frames.Length; i++)
+    {
+        int packed = reply.frames[i];
+        if (omitJump)
+        {
+            // 故障试验清掉黑席跳跃位，保留右移。只影响这份副本的局部变量。
+            packed &= ~DuelCorePipe.Jump;
+        }
+        replica.Append(reply.afterFrame + i + 1, packed);
+    }
+}
+
+// 验收条件不满足就停止，给终端返回失败，让改坏的练习无法打印 PASS。
+static void Check(bool condition, string reason)
+{
+    if (!condition)
+    {
+        throw new InvalidOperationException(reason);
+    }
+}
+```
+
+#### 跑一遍正确的 再故意算错一次
+
+✅ 保存两个文件后，在练习目录里运行。
+
+<!-- tutorial:duel111-run -->
+```powershell
+dotnet run --project Duel111.csproj -c Release "-p:RevGameRoot=$revGameSource"
+```
+
+这是用固定版本里的 **Windows x64 DLL 和真实的 `DuelAuthority`** 跑出的输出。这里的时刻都是练习传入的值，等待和迟到都可以按原样重演。`y` 是黑方高度，单位是千分格。`ack` 的两列是「确认到的逻辑帧／黑席处理到的输入序号」。
+
+<!-- tutorial:duel111-output -->
+```text
+F0 bytes=432 X=-1700/1700 HP=300/300
+READY t=650 mask=1 F0 | t=749 mask=3 F0
+F1 t=750 frames=[0] y=0 energy=1/1 hash=1413719097
+F110 t=6200 frames=[0] y=0 hash=1844864042
+ARRIVE t=6210 seq=1 value=34 frames=[] ack=110/0
+F111 t=6250 frames=[34] ack=111/1 y=540 hash=2038915718
+PASS: authority, black and white matched on F1..F111
+```
+
+验收看三件事。**第 0 帧三份检查点逐字节相同，第 1 和第 110 帧都是 `[0]`，第 111 帧才收到了 `[34]`。** 程序在第 1 到第 111 帧逐帧核对三份哈希。第 111 帧黑方高度是 **540 千分格**，哈希是 **`2038915718`**。跳早一帧、晚一帧，或者有人漏算跳跃，检查都会失败。
+
+🧪 再加一个故障开关跑同一局。白端重演第 111 帧时漏掉黑席命令 `34` 的跳跃标记，只剩向右移动的 `2`。原来的权威历史仍是 `[34]`。
+
+<!-- tutorial:duel111-fault -->
+```powershell
+dotnet run --project Duel111.csproj -c Release "-p:RevGameRoot=$revGameSource" -- --bad-replay
+```
+
+这次应看到以下报错，程序以失败退出。前 110 帧都通过，到第 111 帧白方副本才报出不同的哈希。它和裁判都翻到了第 111 页，只有它把「跳」看漏了。去掉参数复跑，就能恢复正常输出。
+
+<!-- tutorial:duel111-fault-output -->
+```text
+F111 hash mismatch: authority=2038915718 black=2038915718 white=1544764731
+```
 
 ## 05 把练习升级成 RevGame 的真实规则
 
@@ -1330,6 +1618,8 @@ print(f"{digest & 0x7FFFFFFF:#010x}")
 开发态进 Unity 时，可用 RevMCP（用来发现和调用项目实际测试接口的开发工具）先运行 `rev_discover` 选出本项目，再查看正常注册的诊断。`pvp.duel-state` 能读当前场景、准备状态和原生快照。`pvp.duel-lan-hash-check` 验证两个 UTP（Unity 的网络传输层）实例能完成局域网对账。`pvp.duel-lan-hash-mismatch-check` 把白方第一个样本的一个位改掉，验两边都报告分歧。`pvp.duel-recovery-check` 在隔离实例中核对本地人机检查点与封帧历史。正式记录应同时保存调用的场景、两席状态、预期帧和实际帧。 [项目实际注册的诊断入口](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Bootstrap/Diagnostics/Pvp/PvpAutomation.Duel.cs#L85-L109)
 
 ### 13.4 怎样在自己的电脑跑本篇同款检查
+
+要单独核对开局和晚到右跳，先跑本页两文件的练习。下面的 CMake 和 C# 命令则会重编内核，再运行项目已有的预测、回滚等检查。 [用第 111 帧右跳跑一场 RevGame 决斗](#用第-111-帧右跳跑一场-revgame-决斗)
 
 ✅ 本篇在 Windows x64 用固定源码版本新编了内核。原生 `DuelPipe` 测试 1/1 通过。C# 端用这次编好的 DLL 通过了晚到跳跃、回滚、锚点哈希、缓冲攻击、重包、追帧、锚点过期、重连及日志溢出等用例。此外，把文中 MiniDuel 和 Python 哈希练习从 Markdown 代码块取出分别执行，两份输出都与教程一致。**这组数据验证离线规则、字节接口和输入时序。** 真正的双端网络、移动端和 WebGL 插件运行各自需要对应环境的证据。
 
