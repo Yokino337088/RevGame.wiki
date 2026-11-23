@@ -1,4 +1,4 @@
-🎮 **C# 已拿到第 11 帧的黑白输入，C++ 怎么知道哪一段字节是帧号、哪一段是白方？** 桥接层把两种语言都能读懂的一包字节交给原生库，再按同一格式取回结果。按键不用认识 C++ 对象，内核也不用认识 Unity 场景中的角色对象。
+🎮 **第 111 帧，黑方右跳，白方无输入。C# 手里是整帧值 `34`，读回时却已经有黑方离地 `540`。** 这一章沿着同一帧拆开看。C# 先写 20 字节，C++ 把命令收进队列。读取驱动计算并取回 100 字节，C# 核对帧号再更新快照。收件回执先到，起跳结果还得另领。 [上一章的第 111 帧复跑](https://github.com/Yokino337088/RevGame/wiki/%E8%BE%93%E5%85%A5%E6%80%8E%E6%A0%B7%E5%B0%81%E6%88%90%E8%BF%9E%E7%BB%AD%E7%9A%84%E6%95%B4%E5%B8%A7#%E6%99%9A%E5%88%B0%E7%9A%84%E8%B7%B3%E8%B7%83%E6%80%8E%E6%A0%B7%E8%BF%9B%E5%85%A5%E7%AC%AC-111-%E5%B8%A7)
 
 [上一篇｜输入怎样封成连续的整帧](https://github.com/Yokino337088/RevGame/wiki/%E8%BE%93%E5%85%A5%E6%80%8E%E6%A0%B7%E5%B0%81%E6%88%90%E8%BF%9E%E7%BB%AD%E7%9A%84%E6%95%B4%E5%B8%A7) · [第 4 篇，共 8 篇](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A5) · [下一篇｜RevGameCore 怎样算出同一个结果](https://github.com/Yokino337088/RevGame/wiki/RevGameCore%E6%80%8E%E6%A0%B7%E7%AE%97%E5%87%BA%E5%90%8C%E4%B8%80%E4%B8%AA%E7%BB%93%E6%9E%9C)
 
@@ -6,9 +6,17 @@
 
 - **C# 宿主**是组织这局的人。它管理连接、席位、准备、帧号、场景和显示。它用 `DuelCorePipe` 建一个独立原生实例，交付两席都齐备的一帧。
 - **C++ 规则内核**负责从上一帧重复计算下一步。它维护角色位置、血量、招式、硬直和随机状态，返回读得懂的值。
-- 📦 **C ABI（两种语言共同遵守的调用和字节约定）**是交界。这里用少量 `GameCore_*` 函数和定宽整数。实例经过一个不透明句柄（对调用者来说只是一把实例钥匙），外面无法用它直接读写任意角色字段。
+- 📦 **C ABI（两种语言共同遵守的函数入口、参数类型和调用约定）**是交界。这里用少量 `GameCore_*` 函数和定宽整数。C# 用一个不透明句柄（只用来指定原生实例的值）找到这一局，输入和输出的字节布局则由桥接代码约定。
 
-C# 用 **P/Invoke（从托管代码调用原生函数）**声明这些入口，调用约定为 `Cdecl`。C++ 用 `extern "C"` 导出可约定的函数名。宿主数组由 C# 持有，C++ 只在函数调用中借用。输入入队时拷到原生自己的槽里，输出同步拷回托管缓冲，原生不会保留数组地址。 [原生导出声明](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Include/GameCoreExport.h#L14-L38) · [C# 声明与句柄](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L92-L139) · [原生按值入队](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L132-L152)
+C# 用 **P/Invoke（从 C# 等托管代码调用原生函数）**接到这两个入口。在 Windows 复跑里，`DllImport` 指向 `RevGameCore` 动态库。C# 声明用 `Cdecl` 对上 C 导出函数的调用约定，即参数与返回值该怎么交接。C++ 用 `extern "C"` 声明这些名字。20 字节、100 字节各是什么布局，由项目读写函数明确规定。 [P/Invoke 说明](https://learn.microsoft.com/en-us/dotnet/standard/native-interop/pinvoke) · [原生导出声明](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Include/GameCoreExport.h#L14-L38) · [项目中的 P/Invoke 声明](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L114-L131)
+
+| C# 调用时传什么 | C++ 这边用它做什么 |
+| --- | --- |
+| `_handle`，由 `SafeHandle` 管寿命 | 选择对应的原生 `Pipe` 实例。权威和确认副本各有自己的句柄 |
+| `_frame` 写缓冲或带 `[Out]` 的 `_output` 读缓冲 | 写入时借字节读出字段，入队时拷进原生槽。读出时把结果写到宿主提供的空间 |
+| `_frame.Length` 或 `_output.Length` | 给原生明确的字节长度或容量。C++ 拿到的是字节地址，需要用这个整数检查边界 |
+
+📌 两个字节数组都由 C# 持有。函数返回后宿主可以复用输入数组，原生队列保存的是刚才解析出的帧号和两席输入。读接口返回的是实际写了多少字节。**C++ 交回的是字节，C# 自己解码成 `DuelSnapshot`（这一步结算后的值副本）。** [缓冲与句柄](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L92-L125) · [原生按值入队](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L128-L152) · [写回实际字节](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L155-L176) · [数组的输入输出方向](https://learn.microsoft.com/en-us/dotnet/standard/native-interop/marshalling-different-types-of-arrays)
 
 | 只需要这几个入口 | 调用完成说明什么 |
 | --- | --- |
@@ -21,51 +29,25 @@ C# 用 **P/Invoke（从托管代码调用原生函数）**声明这些入口，�
 
 ## 🧱 字节格式从最简单的一帧看
 
-字段统一用 **小端（先写低位字节）32 位整数**。举例 11 存成 `0B 00 00 00`，每个空格隔开一个字节。负数保留 32 位二补码的位型。例如 `-1` 是 `FF FF FF FF`。这么做可以让不同机器按相同字节重组，不依赖 C# 字段内存布局、C++ 对齐或处理器的字节序。
+字段统一用 **小端（先写低位字节）32 位整数**，每个整数占 4 字节。比如 111 的十六进制是 `6F`，进包就写成 `6F 00 00 00`。每两个十六进制字符是一字节。C# 的 `Write` 从低位开始拆，C++ 的 `ReadWord` 按相同次序拼回来。
 
-继上一篇的例子，黑方右跳 = 34，白方左移加普攻 = 5。联机历史可以把它们合成 354。写给原生时，C# 按位拆出两份，再把它们放回五个 32 位字。这个例子用当前协议版本 9。
+权威封第 111 帧时，黑方输入是右移 2 加跳跃位 32，得到 **34**。白方是 **0**。权威把黑方放低六位，白方放高六位，所以历史里的整数仍是 34。C# 从 `packed & 63` 取出黑方 34，再用 `(packed >> 6) & 63` 取出白方 0。之后才填版本号、操作号、逻辑帧号和两席输入，一共 **5 × 4 = 20 字节**。复跑从 `Append` 实际使用的写缓冲读到了下面这组字节。 [权威的两席打包](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L351-L363) · [托管桥拆两席并填包](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L203-L223)
 
-| 包内第几个整数 | 字节偏移 | 值 | 这一格的含义 |
-| ---: | ---: | ---: | --- |
-| 0 | 0 | 9 | 协议版本。两端读法变更时用它拒绝旧布局 |
-| 1 | 4 | 2 | 操作号。2 表示完整逻辑帧 |
-| 2 | 8 | 11 | 这是决斗中的第 11 帧。内核要求相对上次接纳连续 |
-| 3 | 12 | 34 | 黑方右跳 |
-| 4 | 16 | 5 | 白方左移加普攻 |
+| 整数下标 | 字节偏移 | 十进制值 | 实际四字节 | 是什么 |
+| ---: | ---: | ---: | --- | --- |
+| 0 | 0 | 9 | `09 00 00 00` | 协议版本 |
+| 1 | 4 | 2 | `02 00 00 00` | 操作号 2，表示整帧输入 |
+| 2 | 8 | 111 | `6F 00 00 00` | 本次逻辑帧号 |
+| 3 | 12 | 34 | `22 00 00 00` | 黑方右跳 |
+| 4 | 16 | 0 | `00 00 00 00` | 白方无输入，四个字节照样要给齐 |
 
 ```text
-09 00 00 00 | 02 00 00 00 | 0B 00 00 00 | 22 00 00 00 | 05 00 00 00
+09 00 00 00 | 02 00 00 00 | 6F 00 00 00 | 22 00 00 00 | 00 00 00 00
 ```
 
 📌 这 20 字节是**C# 调 C++ 时的本机格式**。联网发送 `DuelRequest` 和历史回复还有自己的外层协议。角色输入的六位、历史元素和原生的两个 32 位整数，各是到了不同边界后的表示。开发态本机人机还有一个免伤标记，由权威写到历史元素的第 12 位，再映射到原生黑方字的第 6 位，联机确认副本会拒绝带这个测试标记的帧。
 
 [C# 写五个字](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L203-L223) · [小端读写](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Include/WireWords.h#L7-L30) · [C++ 逐字段校验](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L128-L152) · [联机拒绝本地测试帧](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Services/Pvp/PvpService.Duel.cs#L641-L654)
-
-## ⚙ 开局包和输出包用同一套清晰的布局
-
-### 开局先准备规则和种子
-
-开局用操作号 1。当前的包由 **协议版本、操作号、72 个配置字、种子的低 32 位和高 32 位**组成，共 76 个 32 位字，也就是 304 字节。种子是让伪随机序列可复现的起点。RevGame 依次读取局标识**每个 UTF-16 代码单元的小端两字节**得到一个 64 位值，之后拆开传入。两个端用同局标识才能得到同样的种子。不要用随进程变化的字符串哈希替代。
-
-C++ 读取这些字后验证长度与字段范围，按种子的低字和高字还原。 `DuelWorld.Start` 检查角色所用的数值、固定步长、技能窗口等，之后才把队列标成已开局。C# 开局成功后自己构造初始显示快照，给 Unity 一张帧 0 的图。**这个托管初始值里的 `Hash` 默认为 0。真正的内核输出要等处理一帧或读回恢复基线。** [C# 开局与种子](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L141-L189) · [原生开局解码](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L96-L127) · [原生规则初始检查](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L22-L73) · [生成的 72 个配置字](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Include/DuelProtocol.Generated.h#L8-L15)
-
-🛠 数值通过 `Duel.v1.json`、策划表和 `GenerateDuelConfig.py` 接入。生成器写出 C# 和 C++ 各自需要的布局，宿主按角色选配置。改 50 毫秒、增加一个输入字段或重排配置字时，要核对生成器、原生解包、联机握手、检查点与录像识别。两个端分别手填，最容易留下「能开局但某招距离不一致」的问题。 [配置与指纹生成](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Config/GenerateDuelConfig.py#L39-L96) · [实际 C# 帧步长和角色配置](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelConfig.Generated.cs#L44)
-
-### 怎么把 100 字节读回角色结果
-
-每个帧输出是 25 个 32 位字，即 100 字节。C# 复用读缓冲，并按照固定下标做一份值副本 `DuelSnapshot`。
-
-| 整数下标 | 内容 | 读它时要注意 |
-| --- | --- | --- |
-| 0、1 | 完成的帧号、结果 | C# 先检查帧号等于刚提交的号。结果码 0 进行中，1 黑胜，2 白胜，3 平 |
-| 2～7 | 黑方位置 X、血量、能量、招式、招式年龄、朝向 | 用固定次序读。白方的位置不从这里开始 |
-| 8～13 | 白方同样六项 | 顺序按固定黑白席位，角色可互换或相同 |
-| 14、15 | 双方在这一帧分别打出的伤害点数 | 零表示未命中。这是可用于表现的当帧输出 |
-| 16 | 世界指纹 | 对账用，同一帧才可比较 |
-| 17、18 | 双方高度 | 绘制用，恢复还需要各自的垂直速度 |
-| 19～24 | 双方下一帧招式许可、连击数与硬直 | 每类按黑白两个位置，供输入缓冲、预测和 UI 读取 |
-
-**输出字段和恢复字段的范围不同。** 保留屏幕要用的一份值，开销小也好检查。想在第 11 帧的完整世界继续执行第 12 帧，应另存原生检查点。不要反过来用 `DuelSnapshot` 拼一个原生世界。 [C# 快照解码](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L270-L297) · [C++ 快照构造](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L237-L295) · [检查点与回放](https://github.com/Yokino337088/RevGame/wiki/%E6%96%AD%E7%BA%BF%E6%80%8E%E6%A0%B7%E8%A1%A5%E5%B8%A7%EF%BC%8C%E5%BD%95%E5%83%8F%E6%80%8E%E6%A0%B7%E7%BB%AD%E8%B7%91)
 
 ## 📬 接纳、执行、发布，中间隔着什么
 
@@ -87,20 +69,71 @@ sequenceDiagram
 
 ### 写入先把整包检查完
 
-`GameCore_Write` 先查句柄、故障状态和版本。对普通帧再核对操作、长度、是否开过局、连续性和黑白两席的位布局。所有字段通过，且输入环还有空位，才复制整帧并推进 `LastSealed`（已经接纳的最后连续帧号）。**写入返回 1 只表示帧接纳成功。** 此时原生世界可能仍在上一步。
+`GameCore_Write` 先查句柄、故障状态和版本。对普通帧再核对操作、长度、是否开过局、连续性和黑白两席的位布局。所有字段通过，且输入环还有空位，才复制整帧并推进 `LastSealed`（已经接纳的最后连续帧号）。**写入返回 1 表示接纳成功。** 这条整帧的写入路径只更新输入环和接纳上界，世界仍等着下一次读取来驱动执行。
 
 `GameCore_Read` 先确保宿主给了至少 100 字节的目标缓冲，再调用 `Drain`。只要输入环还有材料且输出环有空位，就按序把一个个整帧交给 `DuelWorld.Advance`。每步的结果先进输出环；一次 `Read` 交回最早一个。输出环满了会先停在下一帧前。这叫**背压（下游接不住时，让上游放慢）**。留住等待的输入和还没领取的结果，保证需要的判定和命中不会因队列忙而丢掉。
 
-📌 C# 的 `Append` 把写、读与帧号核对做成一个同步入口。以第 11 帧为例，写后可认为 `LastSealed = 11`，读后确认输出第 11 帧，再用它替换 `Snapshot`。接着权威才加历史，客户端才加显示快照。如果写成功后发现执行失败、长度错或帧号不合，C# 的 `Append` 报错。此时不要凭着 Write 曾成功就发布历史，也不能当作原帧肯定没执行而盲重试。 [写入时推进接纳上界](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L128-L152) · [读取与 Drain](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L64-L81) · [输出读取](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L155-L176) · [宿主成功之后才发布](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L351-L363)
+### 实跑把第 111 帧的写读拆开看
+
+🧪 同一局我们跑了两份 C++ 实例。一份走正常 `DuelCorePipe.Append(111, 34)`，读出真实输入和输出的字节。另一份从已读完的第 110 帧出发，用实验代码分开调用项目原有的 P/Invoke 声明，留出平时 `Append` 一气呵成时看不到的两个断点。以下来自 Windows x64 下的 .NET 8 与项目原生库离线复跑。
+
+| 做了一次什么 | 实际返回与进度 | 这一刻能确认什么 |
+| --- | --- | --- |
+| `Write` 交第 111 帧的 20 字节 | 返回 `1`，C# 快照仍为 110。此时查询原生检查点返回 `0`，队列有待处理内容 | 111 已入队。此时用原包重写 111 返回 `-1`，因为接纳上界已经到 111 |
+| `Read` 给 99 字节容量 | 返回 `-1` | 缓冲太短，在调用 `Drain` 前就被拒绝。待算的 111 还在 |
+| `Read` 给 100 字节容量 | 返回 `100`，输出里的帧号为 111。此时原生检查点的帧号也为 111，C# 快照仍为 110 | 这次 `Read` 调 `Drain` 执行到了 111，也已经把结果交到读缓冲。宿主尚未解码 |
+| 确认长度与同号后解码 | C# 快照变为 111，高度 540，哈希 `2038915718`。再调用一次 `Read` 得到 `0` | 宿主可以发布 111。这个结果已经取走，后面等下一帧 |
+
+复跑还在 `Write` 成功返回后覆盖了原来的输入字节数组。有效读取拿到的 100 字节仍与常规 `Append` 逐字节相同。原生自己存了那条命令，宿主复用写缓冲时就能放心些。 [接纳和去重](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L128-L152) · [读取才驱动 Drain](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L155-L176) · [有积压时拒绝保存检查点](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L178-L197)
+
+📌 **常规 `Append` 会按这个顺序连续做完。** 检查 `Write == 1`、`Read == 100`、`Read(0) == 111` 三项都通过，才用 `ReadSnapshot` 替换 C# 快照。接着权威才加历史，客户端才加显示快照。若写成功后读取出错，先看返回值和实例状态。原生可能已经执行，重发也可能撞上已接纳的编号。 [C# 检查及解码](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L203-L223) · [权威成功后记历史](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L351-L363) · [客户端成功后记显示快照](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Services/Pvp/PvpService.Duel.cs#L641-L654)
 
 | 复现条件 | 底层会观察到什么 | 宿主怎样处理 |
 | --- | --- | --- |
-| 正常交第 11 帧 | `Write = 1`，`Read = 100`，结果帧号等于 11 | 解码并更新这局的已确认结果 |
-| 在第 10 帧后直接交第 12 帧 | `Write = -1`，接纳上界没进 | 从正确连续帧补齐，不能拿屏幕坐标补一个假帧 |
+| 正常交第 111 帧 | `Write = 1`，`Read = 100`，结果帧号等于 111 | 解码并更新这局的已确认结果 |
+| 接纳到第 110 帧后直接交第 112 帧 | `Write = -1`，接纳上界没进 | 先取得并接纳第 111 帧，再从这一步续跑 |
 | 底层批写把输入环占满 | `Write = 0`，本包未入队 | 对直接使用 C API 的宿主，可先读出积压再原样重试那个帧。项目常规 `Append` 遇异常报告失败 |
 | 提供不足 100 字节的输出缓冲 | `Read = -1`，原生先拒绝，队列内容保留 | 改用足量缓冲后读，避免重复提交已经在队列的帧 |
 | 没有已执行和可执行的结果 | `Read = 0` | 等待新帧。不能拿上次缓冲里的旧数据冒充输出 |
 | 内核拒绝已经入队的帧 | 实例标记故障，后续读写失败 | 停止使用这个实例，按当前局的错误路径收尾 |
+
+## ⚙ 开局包和输出包用同一套清晰的布局
+
+### 怎么把 100 字节读回角色结果
+
+每个帧输出是 **25 个 32 位整数，也就是 100 字节**。C++ 执行完一帧后，将状态与本帧命中按固定下标写进结果，输出队列按同样次序交回。下面是复跑读回的完整缓冲，每行 20 字节，偏移从 0 计。
+
+```text
+00～19  6F 00 00 00 | 00 00 00 00 | E8 F9 FF FF | 2C 01 00 00 | 64 00 00 00
+20～39  00 00 00 00 | 00 00 00 00 | 01 00 00 00 | A4 06 00 00 | 2C 01 00 00
+40～59  64 00 00 00 | 00 00 00 00 | 00 00 00 00 | FF FF FF FF | 00 00 00 00
+60～79  00 00 00 00 | 86 62 87 79 | 1C 02 00 00 | 00 00 00 00 | 0F 00 00 00
+80～99  0F 00 00 00 | 00 00 00 00 | 00 00 00 00 | 00 00 00 00 | 00 00 00 00
+```
+
+🔎 **C# 的 `Read(i)` 从偏移 `i × 4` 取四字节，再按小端拼成整数。** 在 `Append` 的检查里，`Read(0)` 取的是缓冲第一个整数 `6F 00 00 00`，确认它是刚交的第 111 帧。过了这一关，`ReadSnapshot` 才按下面的字段顺序全部解出并替换托管快照。 [原生输出字段排布](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L237-L295) · [C# 按下标解码和拼字节](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L270-L297)
+
+| 整数下标 | 内容 | 读它时要注意 |
+| --- | --- | --- |
+| 0、1 | 完成的帧号、结果 | C# 先检查帧号等于刚提交的号。结果码 0 进行中，1 黑胜，2 白胜，3 平 |
+| 2～7 | 黑方位置 X、血量、能量、招式、招式年龄、朝向 | 用固定次序读。白方的位置不从这里开始 |
+| 8～13 | 白方同样六项 | 顺序按固定黑白席位，角色可互换或相同 |
+| 14、15 | 双方在这一帧分别打出的伤害点数 | 零表示未命中。这是可用于表现的当帧输出 |
+| 16 | 世界指纹 | 对账用，同一帧才可比较 |
+| 17、18 | 双方高度 | 绘制用，恢复还需要各自的垂直速度 |
+| 19～24 | 双方下一帧招式许可、连击数与硬直 | 每类按黑白两个位置，供输入缓冲、预测和 UI 读取 |
+
+📐 拿三个位置练一次。偏移 **8** 的 `E8 F9 FF FF` 读成有符号的 **-1560**，是黑方横坐标。偏移 **64** 的 `86 62 87 79` 是指纹 **2038915718**。偏移 **68** 对应 `Read(17)`，`1C 02 00 00` 拼成 `0x021C`，即黑方高度 **540**。坐标用千分格（1000 单位是一格）。C# 此时才拿到能交给 Unity 绘制的第 111 帧。
+
+**输出字段和恢复字段的范围不同。** 保留屏幕要用的一份值，开销小也好检查。想从第 111 帧存档并继续执行第 112 帧，应另存原生检查点。不要反过来用 `DuelSnapshot` 拼一个原生世界。 [C# 快照解码](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L270-L297) · [C++ 快照构造](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L237-L295) · [检查点与回放](https://github.com/Yokino337088/RevGame/wiki/%E6%96%AD%E7%BA%BF%E6%80%8E%E6%A0%B7%E8%A1%A5%E5%B8%A7%EF%BC%8C%E5%BD%95%E5%83%8F%E6%80%8E%E6%A0%B7%E7%BB%AD%E8%B7%91)
+
+### 开局先准备规则和种子
+
+开局用操作号 1。当前的包由 **协议版本、操作号、72 个配置字、种子的低 32 位和高 32 位**组成，共 76 个 32 位字，也就是 304 字节。种子是让伪随机序列可复现的起点。RevGame 依次读取局标识**每个 UTF-16 代码单元的小端两字节**得到一个 64 位值，之后拆开传入。两个端用同局标识才能得到同样的种子。不要用随进程变化的字符串哈希替代。
+
+C++ 读取这些字后验证长度与字段范围，按种子的低字和高字还原。 `DuelWorld.Start` 检查角色所用的数值、固定步长、技能窗口等，之后才把队列标成已开局。C# 开局成功后自己构造初始显示快照，给 Unity 一张帧 0 的图。**这个托管初始值里的 `Hash` 默认为 0。真正的内核输出要等处理一帧或读回恢复基线。** [C# 开局与种子](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L141-L189) · [原生开局解码](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L96-L127) · [原生规则初始检查](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L22-L73) · [生成的 72 个配置字](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Include/DuelProtocol.Generated.h#L8-L15)
+
+🛠 数值通过 `Duel.v1.json`、策划表和 `GenerateDuelConfig.py` 接入。生成器写出 C# 和 C++ 各自需要的布局，宿主按角色选配置。改 50 毫秒、增加一个输入字段或重排配置字时，要核对生成器、原生解包、联机握手、检查点与录像识别。两个端分别手填，最容易留下「能开局但某招距离不一致」的问题。 [配置与指纹生成](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Config/GenerateDuelConfig.py#L39-L96) · [实际 C# 帧步长和角色配置](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelConfig.Generated.cs#L44)
 
 ## 🧩 放大的对战桥如何用同一原则
 
@@ -111,7 +144,7 @@ RevGame 只有两个决斗者和固定形状的消息，宿主主动在读操作
 ## 🧪 下断点和跑检查
 
 1. **先核对加载的是哪个库。** Windows Editor 或桌面使用相应的动态库。Android 使用对应 ABI（处理器与调用约定）的 `.so`。WebGL Player 走静态链接并用 `__Internal`，Editor 切到网页目标也仍使用桌面库。入口无法加载时先查制品与导出，再查命令位。
-2. 🔎 **在第 11 帧停住看两边字节。** C# 的 `_frame` 与 C++ 的 `ReadWord` 应解释出同样的版本、操作、帧号和两席。白方突然向相反方向时，先把第三、第四个数据字分别按字节读一遍。
+2. 🔎 **在第 111 帧停住看两边字节。** C# 的 `_frame` 与 C++ 的 `ReadWord` 应解释出同样的版本、操作、帧号和两席。如果画面里的方向跟按键对不上，按偏移 12 和 16 分别查黑席和白席的输入字。
 3. **在 `Write` 后、`Read` 后各记一次。** 记录已接纳上界、输出帧号和宿主快照帧号。模拟长缓冲和短缓冲可观察失败前后这三个水位。若写成功后再读失败，保留首个错误和原生状态信息。
 4. ✅ **用仓库的双实例验证。** 原生 `PipeChecks` 已覆盖跳号拒绝、环满、短读、128 帧逐帧相同与继续接收第 129 帧。托管测试还会调用真实库，核对预测、恢复和读出的快照。桌面上通过给出桌面 ABI 的证据，手机和浏览器用各自制品再验调用。
 
