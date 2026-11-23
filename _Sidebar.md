@@ -33,6 +33,7 @@
 - [攻坚](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A)
   - 🖥️ [服务端](https://github.com/Yokino337088/RevGame/wiki/%E6%9C%8D%E5%8A%A1%E7%AB%AF)
     - 🧭 [服务端总论](https://github.com/Yokino337088/RevGame/wiki/%E6%9C%8D%E5%8A%A1%E7%AB%AF%E6%80%BB%E8%AE%BA)
+    - 🖥️ [分布式服务器怎样分工](https://github.com/Yokino337088/RevGame/wiki/%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%80%8E%E6%A0%B7%E5%88%86%E5%B7%A5)
     - [01. 服务端程序从哪里启动](https://github.com/Yokino337088/RevGame/wiki/%E6%9C%8D%E5%8A%A1%E7%AB%AF01-%E6%9C%8D%E5%8A%A1%E7%AB%AF%E7%A8%8B%E5%BA%8F%E4%BB%8E%E5%93%AA%E9%87%8C%E5%90%AF%E5%8A%A8)
     - [02. Fantasy 怎样组织一局的数据和逻辑](https://github.com/Yokino337088/RevGame/wiki/%E6%9C%8D%E5%8A%A1%E7%AB%AF02-Fantasy%E6%80%8E%E6%A0%B7%E7%BB%84%E7%BB%87%E4%B8%80%E5%B1%80%E7%9A%84%E6%95%B0%E6%8D%AE%E5%92%8C%E9%80%BB%E8%BE%91)
     - [03. 两端怎样约定和处理一条消息](https://github.com/Yokino337088/RevGame/wiki/%E6%9C%8D%E5%8A%A1%E7%AB%AF03-%E4%B8%A4%E7%AB%AF%E6%80%8E%E6%A0%B7%E7%BA%A6%E5%AE%9A%E5%92%8C%E5%A4%84%E7%90%86%E4%B8%80%E6%9D%A1%E6%B6%88%E6%81%AF)
