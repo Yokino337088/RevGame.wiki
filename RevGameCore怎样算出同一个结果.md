@@ -2,6 +2,8 @@
 
 [上一篇｜CSharp 怎样把命令交给 RevGameCore](https://github.com/Yokino337088/RevGame/wiki/CSharp%E6%80%8E%E6%A0%B7%E6%8A%8A%E5%91%BD%E4%BB%A4%E4%BA%A4%E7%BB%99RevGameCore) · [第 5 篇，共 8 篇](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A5) · [下一篇｜预测错了怎么回滚](https://github.com/Yokino337088/RevGame/wiki/%E9%A2%84%E6%B5%8B%E9%94%99%E4%BA%86%E6%80%8E%E4%B9%88%E5%9B%9E%E6%BB%9A)
 
+🧭 想知道为什么要让 C++ 单独算决斗，先看 [为什么要把战斗内核单独拆出来](#为什么要把战斗内核单独拆出来)。想看一拳怎样从按键算到屏幕，直接跟下面的第 21 帧。
+
 ## 跟着实际执行的第 21 帧走一遍
 
 🧪 下面的数据来自一次 Windows x64 **离线复跑**。使用 RevGame `e0441363` 的默认规则和角色，固定局标识为 `revgame-core-wiki-frame-21`。由项目的 `DuelAuthority`（封帧并保存正式结果的权威实例）提交两席输入。另一个 `DuelCorePipe`（C# 到 C++ 的调用桥）用同样的整帧逐步复算，两份原生实例的帧指纹一致。Unity 的播放缓存也用项目类实际采样。最后怎样画角色、血条和特效，沿 Unity 源码对照这些值。 [本地权威封帧](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L156-L173) · [角色距离与开局规则](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelConfig.Generated.cs#L81-L101) · [原生步进](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L177-L241)
@@ -126,6 +128,63 @@
 | [`PipeChecks.cpp`](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Tests/PipeChecks.cpp#L455-L511) | 真正加载 C++ 库，用多个实例比对确定性和原生桥 |
 
 🔎 从 `DuelWorld::Advance` 开始读能最快看见这局如何推进。读到 `MoveAndStart` 时只关注单席，读完两席再进伤害模块。这样就能把一帧分成**各席准备、全局结算、产出结果**，对应大规模对战中常见的「先收集意图，再执行相互作用，最后统一产出」。
+
+## 为什么要把战斗内核单独拆出来
+
+🎮 **假设 A 在第 100 个逻辑帧附近遇到 GC（垃圾回收），B 到了第 110 帧才遇到。** 两台都可能卡一两张画面，但卡的时刻不同。A 看着动作突然定住，B 还在打。等 B 卡的时候，A 又在补帧。玩家只按了一次键，电脑倒是挑了个好时候搞卫生。
+
+**定点数、统一随机种子和确定性的物理规则，管的是「拿到同一帧的输入，能不能算出同一个结果」。GC 会占掉宿主处理输入、计算和画画的时间，管的是「来不来得及拿到和执行那一帧」。** RevGame 把规则内核做成独立 C++ 项目，能明确控制这部分内存什么时候申请、复用和释放，也能把这套规则拿到服务器和离线工具上跑。
+
+### Mono 和 IL2CPP 都要收垃圾
+
+**GC 会检查由脚本运行时管理的对象，回收已经用不到的内存。** 对局每帧改坐标、血量和技能计时，可以写在复用的数据里。若每步还顺手新建一批命令对象、临时列表、结果数组，托管分配就会累积。集合扩容、组包与预测重算也有各自的内存开销。两台机器的分配历史和运行负载不同，回收可能落在不同的时刻。
+
+🔎 **Unity 2022.3 的 Mono 和 IL2CPP 都使用 Boehm GC。** IL2CPP 会把脚本转换为 C++ 再编译，但转换后的脚本仍保有 C# 对象的托管内存语义。Unity 的增量模式把回收工作分摊到多张画面，每张只做一部分。大块的停顿通常能变小，回收仍会占用 CPU 时间。举例说，在 60 FPS（每秒画 60 张）的屏幕上，一两张画面的时间约为 16.7～33.3 毫秒。RevGame 的一**逻辑**帧代表 50 毫秒。两组数字描述的是不同的进度。 [Unity 2022.3 的脚本后端和 GC](https://docs.unity3d.com/cn/2022.3/Manual/overview-of-dot-net-in-unity.html) · [Unity 的增量回收说明](https://docs.unity3d.com/2022.3/Documentation/Manual/performance-incremental-garbage-collection.html) · [决斗固定步长](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelConfig.Generated.cs#L44)
+
+### GC 卡了一下，画面和结果分别会怎样
+
+| 卡在什么地方 | 能看到什么 | 游戏怎么处理 |
+| --- | --- | --- |
+| 客户端来不及处理已到的权威命令 | A 的画面和本地确认帧可能暂时落后，B 继续播。暂停时刻不同，也可能表现为一边先卡 | 主线程恢复后按编号消费历史。两台执行到**同一个帧号**再对账 |
+| 按键的采集、发出或权威接收被拖晚 | 玩家原本想赶第 100 帧，消息过了封帧时刻才交到权威。动作可能落到 101 或更晚 | 权威决定真正写在哪一帧，双方消费同一份整帧。已经封好的那帧保持原样 |
+| 工程把卡了多久拿去改战斗规则 | 一端按 50 毫秒算，另一端直接按 83 毫秒算。也可能有一端跳帧或偷偷补一帧空输入 | 这样才会让两份模拟真的分歧。应按原帧编号、原输入、原步长补算 |
+
+📬 **卡的是应用处理命令的时间。** 例如客户端 `PvpService.Poll` 晚被调用，网络事件就晚被业务处理，随后要交给内核的整帧也晚了。底层可能仍在收包，卡顿本身没有证明丢包。查现场时先记三列：权威封到哪、本机算到哪、画面播到哪。同一刻的画面各慢半拍，和同号帧算出两个血量，是两种现象。 [业务轮询与传输](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Services/Pvp/PvpService.cs#L950-L980) · [补帧与确认快照](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Services/Pvp/PvpService.Duel.cs#L610-L654) · [迟到的按键如何落到后续帧](https://github.com/Yokino337088/RevGame/wiki/%E9%A2%84%E6%B5%8B%E9%94%99%E4%BA%86%E6%80%8E%E4%B9%88%E5%9B%9E%E6%BB%9A) · [逻辑和表现的不同进度](https://github.com/Yokino337088/RevGame/wiki/%E9%80%BB%E8%BE%91%E5%B8%A7%E5%92%8C%E8%A1%A8%E7%8E%B0%E5%B8%A7%E6%80%8E%E4%B9%88%E5%88%86%E5%BC%80%E8%B7%91#%E9%80%BB%E8%BE%91%E5%B8%A7%E5%88%B0%E5%BA%95%E6%98%AF%E8%B0%81%E6%8E%A8%E8%BF%9B%E7%9A%84)
+
+### 一个大型对战项目为什么这样拆
+
+公开的开发团队技术复盘记录了这个次序。**先把规则计算与画面表现分开，再把规则抽成独立的 C++ GameCore。** 团队自己管理对象、内存和容器，迁移后原先战斗逻辑那部分的托管 GC 开销消失。脱离引擎的同一套规则还能用于服务端运行与分析，线程调度也有了扩展空间。复盘也把计算效率与整场帧率分开看，平均帧率收益还要看渲染和宿主调度花了多少时间。 [开发团队的原生内核技术复盘（2017 年公开演讲）](https://cloud.tencent.com/developer/article/1184066)
+
+🧩 从能核对到的宿主调用看，命令先按帧处理完，再公布原生内核允许执行到哪一帧。这个边界让规则与 Unity 的场景、动画和脚本对象分开。**独立项目的价值是把「算这场战斗」这件事做成可单独构建、调用和验证的模块。** RevGame 的版本由 CMake 单独构建 C++ 库。Windows 服务端工程也引用同一套决斗桥接源码并带上对应 DLL，离线检查同样可调用它。 [RevGameCore 构建目标](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/CMakeLists.txt#L1-L27) · [Windows 服务端引用同一决斗库](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Server/RevGame.Server/Server/Entity/Entity.csproj#L16-L20)
+
+### RevGameCore 怎么控制这一帧的内存
+
+| 什么时候 | 源码里怎么做 | 这一招省在哪里 |
+| --- | --- | --- |
+| 创建内核实例 | `GameCore_Create` 创建一个独立的 `Pipe`，里面装规则状态和两块定长数组。输入和输出各有 128 个槽位 | 一次备好空间，后续按帧复用。一个实例只管自己的状态 |
+| 执行下一帧 | 经过完整帧校验后拷入已有槽位，输出也写到已有槽位。队列满会返回背压（空间不足，等消费后再处理）或暂停内部推进 | 管住容量，减少执行时临时申请。还没交出的结果保留在队列里 |
+| 跨 C# 和 C++ | `DuelCorePipe` 备好 20 字节的普通帧写缓冲和 100 字节的读缓冲，反复使用。预测也复用检查点和轨迹缓冲 | 每帧在固定格式的缓冲间交接，减少托管临时对象 |
+| 实例退出 | 宿主 `Dispose`（按生命周期归还资源），由 `SafeHandle` 调 `GameCore_Destroy` 回收原生实例 | 明确谁拥有、谁释放，配得上开局时的创建 |
+
+[定长的原生槽位与生命周期](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L14-L94) · [队列满的处理](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L128-L176) · [桥接缓冲与原生句柄](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L92-L112) · [预测复用缓冲](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelPrediction.cs#L8-L19) · [托管端退出释放](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L298-L303)
+
+📌 **这里移走的是 C++ 规则运行那部分的托管 GC 负担。** Unity 的 UI、表现、网络封装和宿主对象仍会分配。当前 RevGame 的 `Append` 也是由宿主同步写入、读取并驱动原生步进。宿主主线程一忙，照样可能晚送命令、晚调用内核、晚画出结果。C++ 自己的堆分配、扩容、锁和 I/O 也会花时间。把内存寿命安排清楚、把每步的工作控制在预算里，这些才是拆出来后能继续优化的地方。贴图、声音等 Unity 资产继续由宿主管理，和原生战斗实例的释放各有入口。 [宿主同步调用](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L203-L223) · [原生读回驱动执行](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L155-L176) · [联机回复仍会构造对象与数组](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L268-L289)
+
+### 让两份副本在不同帧停一下，再对账
+
+🧪 本轮在 Windows x64 的 .NET 8 离线程序里，用预先规定的 120 帧命令驱动真实的 RevGameCore。A 暂停消费 100、101，B 暂停消费 110、111，恢复时都从自己最后算完的帧往后补。命令流包含第 21 帧的真实命中，以及第 100 帧的起跳。这里人为停的是消费，专门验证追帧和同帧规则。
+
+| 权威已经到 | A 已算到 | B 已算到 |
+| ---: | ---: | ---: |
+| 100 | 99 | 100 |
+| 102 | 102 | 102 |
+| 110 | 110 | 109 |
+| 112 | 112 | 112 |
+| 120 | 120 | 120 |
+
+**两份副本最终各执行了 120 帧，每次到同号帧都与权威的指纹一致。** 这张表证明的是在同一份已封口历史下，不同的消费时机可以追平。真实 Unity Player 的回收时长、端到端输入延迟和长帧分布，要在目标设备看 Profiler（性能分析器）的分配和回收时间线，并对齐命令到达、封帧、消费和显示。 [怎样查同一逻辑帧](https://github.com/Yokino337088/RevGame/wiki/%E4%B8%A4%E5%8F%B0%E6%9C%BA%E5%99%A8%E4%B8%8D%E5%90%8C%E6%AD%A5%EF%BC%8C%E5%85%88%E6%9F%A5%E5%93%AA%E4%B8%80%E5%B8%A7) · [内存与回收的检查方法](https://github.com/Yokino337088/RevGame/wiki/%E5%86%85%E5%AD%98-%E6%9F%A5%E6%B8%85%E8%B0%81%E5%80%9F%E8%B0%81%E8%BF%98)
+
+✅ 现有回归还有一个更直接的内存对比。同一个原生内核，预热后以相同空输入跑 400 帧，本次 .NET 8 当前线程的托管分配量，逐席构造请求与回复的路径为 **128,096 字节**，本地直接提交完整帧的路径为 **0 字节**，末帧指纹一致。这个数值只覆盖那段循环内当前线程的新托管分配。回收停顿和原生内存要另量。**托管代码也可以做确定性帧同步，用预分配给 GC 减负。** RevGame 选择把规则做成独立 C++ 库，以便明确控制规则数据的内存寿命，并让不同宿主共用同一套计算。 [400 帧分配对比与断言](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/tools/DuelPredictionChecks/Program.cs#L281-L319)
 
 ## 📋 帧 0 确定起跑线
 
