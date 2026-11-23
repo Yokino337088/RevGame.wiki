@@ -1,6 +1,94 @@
-🎮 **两个人同时挥拳，双方都只剩一滴血。如果先扣白方的血，再问白方还能不能打，先遍历的黑方就白赚一场。** RevGameCore 先让两席走完这一帧的动作，再把两份命中都算出来，最后统一扣血和判胜。这个顺序和输入一样，都是规则。
+🎮 **第 21 帧，黑方没有再按技能，白方按了左移。等这一步结算完，黑方往前冲了 66 个坐标单位，白方走了 140 个单位，血量从 300 掉到 285。** 黑方这一击是第 17 帧就起手的招式。先跟着这帧走一遍，就能看懂 RevGameCore 怎样把输入变成画面。
 
 [上一篇｜CSharp 怎样把命令交给 RevGameCore](https://github.com/Yokino337088/RevGame/wiki/CSharp%E6%80%8E%E6%A0%B7%E6%8A%8A%E5%91%BD%E4%BB%A4%E4%BA%A4%E7%BB%99RevGameCore) · [第 5 篇，共 8 篇](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A5) · [下一篇｜预测错了怎么回滚](https://github.com/Yokino337088/RevGame/wiki/%E9%A2%84%E6%B5%8B%E9%94%99%E4%BA%86%E6%80%8E%E4%B9%88%E5%9B%9E%E6%BB%9A)
+
+## 跟着实际执行的第 21 帧走一遍
+
+🧪 下面的数据来自一次 Windows x64 **离线复跑**。使用 RevGame `e0441363` 的默认规则和角色，固定局标识为 `revgame-core-wiki-frame-21`。由项目的 `DuelAuthority`（封帧并保存正式结果的权威实例）提交两席输入。另一个 `DuelCorePipe`（C# 到 C++ 的调用桥）用同样的整帧逐步复算，两份原生实例的帧指纹一致。Unity 的播放缓存也用项目类实际采样。最后怎样画角色、血条和特效，沿 Unity 源码对照这些值。 [本地权威封帧](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L156-L173) · [角色距离与开局规则](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelConfig.Generated.cs#L81-L101) · [原生步进](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L177-L241)
+
+### 先知道第 20 帧留下了什么
+
+**逻辑帧是内核按规则算的一步。** 本局固定每步 50 毫秒。横向位置 `X` 和离地高度 `Y` 都用**千分格**记账，1000 个单位是一格。开局黑方绯焰在 `X=-1700`，白方鸦鸦在 `X=1700`。输入字 `2` 表示右移，`1` 表示左移，`8` 表示只按技能一（招式槽 2 左移两位），`0` 表示这席没有新方向、招式或跳跃指令。
+
+| 逻辑帧 | 黑方、白方输入字 | 原生实际读回的状态 |
+| --- | --- | --- |
+| 1～2 | 第 1 帧 `2、1`。第 2 帧 `2、0` | 黑右移两步，白左移一步，坐标成为 `-1420、1560` |
+| 3～16 | `0、0` | 两席停在原位。第 16 帧末，黑方能量到 16 |
+| 17 | `8、0` | 黑方开始技能一，`Action=2`，`Age=0`，原地起手 |
+| 18～20 | `0、0` | 招式每帧变老一格。黑方 `X` 依次是 `-1355、-1210、-1066`，年龄依次是 `1、2、3` |
+| **21** | **`0、1`** | **黑方前冲到 `-1000`，白方左移到 `1420`，黑方年龄到 4，白方血量变为 285** |
+| 22 | `0、0` | 黑方年龄到 5，双方位置保持。两席本帧命中均为 0，白方血量仍是 285 |
+
+📌 **招式年龄 `Age` 从起手那帧的 0 开始，表示这招已经推进了几步。** 第 17 帧只把技能启动。第 21 帧虽然黑方输入为 0，C++ 实例里仍存着上一帧的 `Action=2、Age=3`。内核用自己的已有状态接着算。表里的第 20 帧是观察这份状态的记录。 [开局位置与血量](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L61-L73) · [六位输入和动作槽](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Include/DuelTypes.h#L32-L50) · [默认规则和技能一配置](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Config/Duel.v1.json#L5-L12)
+
+### 📦 第 21 帧怎样进 C++
+
+权威的 `Seal` 用低六位放黑方意图、接下来的六位放白方意图。这帧是 `0 | (1 << 6) = 64`。它叫**整帧**，因为两席的输入都明确给了，即使黑方填的是 0。C# 的 `DuelCorePipe.Append(21, 64)` 将两席再拆开，写成五个 32 位整数，依次是协议版本 9、操作号 2（执行帧）、帧号 21、黑方 0、白方 1。
+
+```text
+09 00 00 00 | 02 00 00 00 | 15 00 00 00 | 00 00 00 00 | 01 00 00 00
+     版本         操作号         帧号          黑方          白方
+```
+
+`15` 是十六进制的 21。这是本次从生产 C# 调用桥读回的 20 字节。每个整数按**小端**排列，也就是最低位字节在前。原生的 `GameCore_Write` 核对帧长、连续帧号和两席意图，全部通过才把 `21、0、1` 放进输入队列。紧接着宿主调用 `GameCore_Read`，其中的 `Drain` 才按队列顺序调用 `DuelWorld::Advance(21, 0, 1, ...)`。**写入成功表示这帧已接纳，读回同号结果才表示它已执行。** [权威打包和保存历史](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelFrames.cs#L351-L363) · [C# 写入和读回](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L203-L223) · [C++ 校验与入队](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L128-L152) · [读取与执行队列](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L64-L81) · [原生读回](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L155-L176)
+
+### 🏃 两席先把本帧的位置走完
+
+`Advance` 通过连续帧校验后，对黑白各调用一次 `MoveAndStart`。这一步先算跳跃与重力，再看旧的受击硬直（受击后暂时无法移动或出招的逻辑步数）。两席都在地面，`Y=0`，旧硬直均为 0，因此可以各走下面的分支。 [校验和两席推进](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L177-L203) · [跳跃和受击硬直](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L97-L116)
+
+1. **黑方继续第 17 帧开始的技能。** 进入时技能一还在执行期间（`3 < 12`），这帧没有新的招式请求。代码走 `recovering && !starts`，先把年龄加到 4。技能前冲总长为 420，命中年龄为 4。`AdvanceAt` 用同一个整数公式算截至各年龄的累计前冲距离。例如把年龄 3 代入公式得到 354.375，整数除法截掉小数后是 354。年龄 4 时正好走满 420，所以这一步只走 `420 - 354 = 66`。黑方面向右，`X=-1066+66=-1000`。加的是这一帧的增量，前面已经走过的 354 不会重复加入。
+2. **白方执行这帧的左移。** 白方没有正在执行的招式，输入字 1 解析出方向 `-1`。默认步长为 140，`X=1560-140=1420`，动作和年龄还是 0。白方此时还没受到这帧的伤害，所以这一步会先走完。
+3. 🔎 **两席走完才统一定朝向。** 黑仍在白左侧，朝向还是黑 `+1`、白 `-1`。这时才有一组同帧的最终位置供命中判断读取。黑方和白方在结算前的间距是 `1560 - (-1066) = 2626`。两次位移后间距成为 **`1420 - (-1000) = 2420`**。
+
+[技能累计位移公式](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L13-L19) · [黑方继续出招的分支](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L118-L145) · [白方按方向移动的分支](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L146-L174) · [两席走完后定朝向](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L190-L202)
+
+### 💥 用新的 2420 判命中，再扣血
+
+进入 `ResolveDuelDamage` 时，双方血量还都是 300。代码先对黑白分别调用 `EvaluateHit`，把命中伤害放进临时数组 `hits`。黑方这一击逐项通过：
+
+| 判断 | 第 21 帧的实际值 | 结论 |
+| --- | --- | --- |
+| 有没有招式正在执行 | 黑方 `Action=2` | 按绯焰技能一查规则 |
+| 是否到了命中年龄 | 当前年龄 `4`，配置命中年龄 `4` | 这一帧触发技能的命中检查 |
+| 对方是否在身前且够近 | 朝向乘上横向位置差，`+1 × 2420 = 2420`，落在 `0～2520` | 用的是移动后的 2420 |
+| 高度是否够近 | 两席 `Y=0`，高度差 `0 ≤ 480` | 在垂直范围内 |
+| 白方是否打出一击 | 白方 `Action=0` | 白方本帧打出 0 |
+
+**先得到 `hits = [15, 0]`，再一起改血量。** 数组下标是出招方。黑方减去白方打出的 0，剩 300。白方减去黑方打出的 15，剩 **285**。这里没有开启开发用的免伤标记。若误用第 20 帧的间距 2626，反而会错判为打不到。 [命中条件](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelDamage.cpp#L8-L25) · [先收集后扣血](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelDamage.cpp#L28-L45) · [技能数值](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Config/Duel.v1.json#L5-L12)
+
+随后 `Advance` 给黑方记一次连击，设定白方受击硬直为 12。能量按每步回 1、打中再回 12 结算，因此黑方 `4 → 17`，白方 `20 → 21`。受击分支把白方动作和年龄设为 0，这一帧它们本来就是 0。白方已做完的左移保留。两人都没倒下，`Result=0`，这局继续。**下一帧白方才带着这 12 步硬直进入移动逻辑。** 实跑的第 22 帧白方硬直减到 11，血量仍是 285，黑方招式年龄已越过命中年龄 4，本帧命中值回到 0。 [记连击、能量，最后实施受击与判胜](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L203-L241)
+
+### 📸 C++ 把第 21 帧交还给 C#
+
+`Produce`（把结算结果复制成快照的函数）写好双方的位置、血量、招式年龄等值，再计算世界指纹。`Advance` 把这一帧的两席命中填到快照下标 14、15。**位置和血量是截至这一帧的状态，15 和 0 是这一帧各自打出的伤害。** 下一帧仍可读到 285，但不能把第 21 帧的命中再播放一次。
+
+原生把快照的 25 个整数依序写成 100 字节。C# 读回后先用第 0 个整数核对确实是第 21 帧，再解码成 `DuelSnapshot`（一份可独立读取的结算结果）。下面列的是实际字节中的几个字段，偏移从 0 开始。
+
+| 读取位置 | 实际字节或数值 | C# 接住的字段 |
+| --- | --- | --- |
+| 第 0 项，偏移 0 | `15 00 00 00`，即 21 | `Frame` |
+| 第 2 项，偏移 8 | `18 FC FF FF`，按有符号数读为 -1000 | `FirstX` |
+| 第 5、6 项，偏移 20、24 | `2、4` | `FirstAction`、`FirstAge` |
+| 第 8、9 项，偏移 32、36 | `1420、285`。285 的字节是 `1D 01 00 00` | `SecondX`、`SecondHealth` |
+| 第 14、15 项，偏移 56、60 | `15、0` | `FirstHit`、`SecondHit` |
+| 第 16 项，偏移 64 | `1234417769` | `Hash`（本实例用的固定局标识下的状态校验值） |
+| 第 24 项，偏移 96 | `12` | `SecondStun` |
+
+[原生快照与当帧命中](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L237-L259) · [指纹和余下字段](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L260-L295) · [原生逐字节写出](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L55-L62) · [C# 按相同下标解码](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L270-L296)
+
+### 🎬 Unity 怎么把这一帧画出来
+
+游戏里，`PvpService.AcceptDuelFrame` 在 `Append` 成功后，将新快照放进 `DuelPlayback`（按帧号暂存最近结果的播放缓存）。渲染入口 `PvpDuelView.LateUpdate` 读的是缓存当前播到的两张快照。**逻辑算完第 21 帧，与屏幕播到第 21 帧，是两个时刻。** 缓存采样会随本地时间推进，落后或接近上界时小幅调速。
+
+| 本地播放游标 | 这一张画面读什么 |
+| --- | --- |
+| **20.5**（第 20 与 21 帧之间，插值比例 0.5） | 在两帧的坐标中取中间位置，黑方 `(-1066-1000)/2=-1033`，白方 `(1560+1420)/2=1490`。血量仍取当前的第 20 帧，白方显示 300 |
+| **21.0**（播放到第 21 帧） | 用黑 `-1000`、白 `1420` 作位置。白方血量读 285，血条填充 `285/300=95%`。黑方动画读 `Action=2、Age=4`，白方因 `Stun=12` 进入受击姿态 |
+| **首次跨到 21** | `PaintDuelEvents` 看到 `FirstHit=15`，用黑方技能一对第二席播命中特效和受击闪光，并触发镜头冲击。后续画面仍在第 21 帧时，`_seenFrame` 防止重复播放 |
+
+📐 **插值只负责把人物画在两个已知位置之间。** `ActorPosition` 把插值后的横坐标乘上 `ArenaScale=0.195`，交给 `PaintActor` 更新 UI 角色的位置。例如 21.0 时黑方的横向绘制坐标是 `-195`，白方约为 `276.9`。血条和受击用第 21 帧的结算值。动画以 `21 - 4 = 17` 找到这次招式的起手帧，按播放小数继续采样。角色画到哪里、动画播到哪里，都不会进入下一帧的命中公式。 [服务记录快照](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Services/Pvp/PvpService.Duel.cs#L641-L654) · [播放游标](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelPlayback.cs#L44-L74) · [视图消费与防重播](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pvp/PvpDuelView.cs#L223-L295) · [位置换算系数](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pvp/PvpDuelView.cs#L47-L50) · [命中特效和位置落屏](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pvp/PvpDuelView.cs#L410-L460) · [动作姿态和起手帧](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pvp/DuelActorAnimator.cs#L205-L233) · [血条与数值](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/UI/Panels/Pvp/DuelHud/DuelHudPanel.cs#L103-L121)
+
+✅ **可以用这张表回查任何一个环节。** 调试时先拿帧 20 的 `X=-1066/1560`、黑方年龄 3，对照帧 21 的输入 `0/1`。然后查移动后间距 2420、`hits=15/0`、白方血量 285，最后确认视图的播放游标已走到 21。本轮离线复跑用真实播放缓存取到了 `20/21、fraction=0.5`，继续推进后读到 `view.Frame=21、SecondHealth=285`。屏幕绘制的部分以上面链接的 Unity 调用为依据。
 
 ## 🧭 RevGameCore 是什么，打开哪些文件
 
