@@ -58,6 +58,24 @@
 
 随后 `Advance` 给黑方记一次连击，设定白方受击硬直为 12。能量按每步回 1、打中再回 12 结算，因此黑方 `4 → 17`，白方 `20 → 21`。受击分支把白方动作和年龄设为 0，这一帧它们本来就是 0。白方已做完的左移保留。两人都没倒下，`Result=0`，这局继续。**下一帧白方才带着这 12 步硬直进入移动逻辑。** 实跑的第 22 帧白方硬直减到 11，血量仍是 285，黑方招式年龄已越过命中年龄 4，本帧命中值回到 0。 [记连击、能量，最后实施受击与判胜](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L203-L241)
 
+### 为什么要等两拳都算完才扣血
+
+🥊 **两个人都只剩 1 滴血，同一帧各打中对方 9 点，应该一起倒下。** 如果程序先算黑方、马上扣白方的血并清掉白方的招式，再去问白方打中没有，就会算成黑方赢。把循环倒过来，又变成白方赢。黑方只是排在数组第一个，居然还有「先算先赢」会员？
+
+**RevGameCore 把战斗扣血集中在 `ResolveDuelDamage`。两边的命中都算齐了，它才动血量。** 用一场双方初始血量为 1 的原生离线复跑，看第 14 帧怎样结账：
+
+| 做到哪一步 | 这一步算了什么 | 黑方、白方血量 |
+| --- | --- | --- |
+| 先判两拳 | 用双方移动完的位置查命中，记下黑打白 9、白打黑 9 | `1、1` |
+| 再统一扣血 | 两边各减 9，扣到 0 为止 | `0、0` |
+| 最后看胜负 | 两边都倒下，判平局（`Result=3`） | `0、0` |
+
+🧾 **一个出口管谁能扣血，两趟计算管什么时候扣。** `EvaluateHit` 只算「这一拳中了没有、打几点」。`ResolveDuelDamage` 先把双方打出的数字放进 `hits`，第二趟才写双方血量。之后 `Advance` 根据这份结果算连击、回能量、打断和胜负。黑白都按同一个时点的状态出拳，循环先读谁就不会决定谁赢。 [只读判命中](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelDamage.cpp#L8-L25) · [两趟循环](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelDamage.cpp#L28-L45) · [处理受击和胜负](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L203-L241)
+
+🔎 **所有招式共用扣血规则，修规则只需要查一处。** 第 21 帧的技能一报 `[15, 0]`，互击的两次普攻报 `[9, 9]`，两种情况都从同一个出口扣血，最低扣到 0。在仓库的另一场回归里，开启免伤的第 14 帧两拳各报 9，双方血量仍是 300。恢复正常扣血后，第 23 帧同样各报 9，双方血量降到 291。快照因此分开记录「打出了多少」和「还剩多少血」。 [免伤与正常扣血的互击回归](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Tests/PipeChecks.cpp#L513-L544)
+
+**动画只按结算结果播受击，血条只读结算后的血量。** 观众看到谁先闪白，取决于表现怎么播。两端按同一组输入重算，能对上哪一帧各打几点、各剩多少血。查第 21 帧的 15 点去了哪里，也只需顺着 `hits` 和那一处写血量的代码看。 [快照中的当帧命中](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L232-L241) · [Unity 读取命中播放反馈](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pvp/PvpDuelView.cs#L410-L439)
+
 ### 📸 C++ 把第 21 帧交还给 C#
 
 `Produce`（把结算结果复制成快照的函数）写好双方的位置、血量、招式年龄等值，再计算世界指纹。`Advance` 把这一帧的两席命中填到快照下标 14、15。**位置和血量是截至这一帧的状态，15 和 0 是这一帧各自打出的伤害。** 下一帧仍可读到 285，但不能把第 21 帧的命中再播放一次。
@@ -178,7 +196,7 @@ flowchart TD
 
 `EvaluateHit` 要求招式已到**恰好该判定的年龄**。横向距离以攻方朝向计算，负数代表对手在背后。非负且未超过角色所用的横向范围，双方的高度差也未超过配置阈值，才取招式伤害。横向和高度的上边界都用包含等号的比较。把这段判断接到动画播到某一帧的回调上，会让命中随渲染或资源状态变化。 [实际命中条件](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelDamage.cpp#L8-L25)
 
-💥 设两席都只有 1 点生命，这一步都满足命中条件。第一趟循环只得到「黑打白 9，白打黑 9」两个结果。第二趟将双方生命夹到 0。之后才统一做硬直和判胜，结果为平局。如果改成计算一方后立即扣血、清招，就把遍历优先级偷塞进了互击规则。这个例子用的是手算生命值，源代码的收集与提交顺序可直接核对。 [双方统一扣血](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelDamage.cpp#L28-L45) · [终局判断](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L203-L241)
+💥 两席的位置都更新后才判命中，两席的命中都记好后才扣血。双方只剩 1 滴血的互击复跑演示了这个顺序为什么影响胜负。 [为什么要等两拳都算完才扣血](#为什么要等两拳都算完才扣血)
 
 ## 🎲 随机和隐藏状态也属于战斗事实
 
