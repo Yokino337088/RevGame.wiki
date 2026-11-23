@@ -14,4 +14,6 @@
 
 分帧（把一串可以拆开的工作分到几张画面里做）适合伤害数字等已经算完的显示任务。扣血、占格和计分要按规则顺序完成。测试时既量每帧省了多少，也量玩家多等多久。RevGame 就遇到过画面稳了，伤害数字却晚了快半秒。 [伤害数字晚出来的复盘](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-WebGL%E7%AC%AC4%E7%AB%A081%E6%A3%8B%E9%A3%98%E5%AD%97%E7%AD%89%E5%BE%85%E4%BC%98%E5%8C%96)
 
+🎮 棋子外观、技能队列和界面文字是三条实际的少做重复工作的路径。 [战斗表现与界面](https://github.com/Yokino337088/RevGame/wiki/%E6%88%98%E6%96%97%E8%A1%A8%E7%8E%B0%E4%B8%8E%E7%95%8C%E9%9D%A2)
+
 [回《通用》](https://github.com/Yokino337088/RevGame/wiki/%E9%80%9A%E7%94%A8%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
