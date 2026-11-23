@@ -82,6 +82,7 @@
         - 🧩 [战斗表现与界面](https://github.com/Yokino337088/RevGame/wiki/%E6%88%98%E6%96%97%E8%A1%A8%E7%8E%B0%E4%B8%8E%E7%95%8C%E9%9D%A2)
           - [棋子外观变了再刷新](https://github.com/Yokino337088/RevGame/wiki/%E6%A3%8B%E5%AD%90%E5%A4%96%E8%A7%82%E5%8F%98%E4%BA%86%E5%86%8D%E5%88%B7%E6%96%B0)
           - [技能格没请求就跳过](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E8%83%BD%E6%A0%BC%E6%B2%A1%E8%AF%B7%E6%B1%82%E5%B0%B1%E8%B7%B3%E8%BF%87)
+          - [盾牌和护盾按名单绘制](https://github.com/Yokino337088/RevGame/wiki/%E7%9B%BE%E7%89%8C%E5%92%8C%E6%8A%A4%E7%9B%BE%E6%8C%89%E5%90%8D%E5%8D%95%E7%BB%98%E5%88%B6)
           - [数字变了再刷新界面文字](https://github.com/Yokino337088/RevGame/wiki/%E6%95%B0%E5%AD%97%E5%8F%98%E4%BA%86%E5%86%8D%E5%88%B7%E6%96%B0%E7%95%8C%E9%9D%A2%E6%96%87%E5%AD%97)
       - [GPU](https://github.com/Yokino337088/RevGame/wiki/GPU-%E5%B0%91%E7%94%BB%E7%9C%8B%E4%B8%8D%E5%88%B0%E7%9A%84%E4%B8%9C%E8%A5%BF)
         - [棋盘盖住的背景能少画多少？](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%A3%8B%E7%9B%98%E9%81%AE%E6%8C%A1%E8%83%8C%E6%99%AFGPU%E4%BC%98%E5%8C%96%E5%AE%9E%E8%B7%B5)
