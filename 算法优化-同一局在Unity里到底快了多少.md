@@ -84,6 +84,8 @@
 
 ## 自己重跑时用哪些入口
 
+这一轮远征记下的 50.91 毫秒只有整帧数据。后续用同阵容把新采到的慢帧拆开，并独立量了首笔扣血与伤害字。 [远征 81 棋的长帧和首条伤害字](https://github.com/Yokino337088/RevGame/wiki/%E7%AE%97%E6%B3%95%E4%BC%98%E5%8C%96-%E8%BF%9C%E5%BE%8181%E6%A3%8B%E7%9A%84%E9%95%BF%E5%B8%A7%E5%92%8C%E9%A6%96%E6%9D%A1%E4%BC%A4%E5%AE%B3%E5%AD%97)
+
 在隔离的编辑器 Play 中发现 `mathab.start`、`mathab.state` 与 `mathab.cancel`。九路先关闭本次会话的云对手，通过 `pvp.duel-enter-computer` 开空盘，并等 `pvp.presentation.battleReady`。无尽用 `endless.enter` 选 `formation=1` 并等布阵画面。远征的工单可以从大厅自行走到第三章。然后调用 `mathab.start`，给 `mode` 填 `pvp`、`campaign` 或 `endless`，`variant` 填 `before` 或 `after`。版本标签要和实际编译的源码一致。完成后读 `mathab.state` 的 `frame`、`feedback`、`rules` 与 `environment`。失败时用 `mathab.cancel` 停止采样，再通过正式返回动作收尾。 [测试动作及输出字段](https://github.com/Yokino337088/RevGame/blob/5aeb3524f41207910c0a7fbadb80407abf533347/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Bootstrap/Diagnostics/MathAbRun.cs)
 
 [回《算法优化》](https://github.com/Yokino337088/RevGame/wiki/%E7%AE%97%E6%B3%95%E4%BC%98%E5%8C%96) · [九路局部计时](https://github.com/Yokino337088/RevGame/wiki/%E7%AE%97%E6%B3%95%E4%BC%98%E5%8C%96-%E6%A3%8B%E7%9B%98%E7%9A%84%E9%82%BB%E5%B1%85%E5%92%8C%E6%8C%87%E7%BA%B9%E6%80%8E%E6%A0%B7%E5%B0%91%E7%AE%97) · [倍率查表计时](https://github.com/Yokino337088/RevGame/wiki/%E7%AE%97%E6%B3%95%E4%BC%98%E5%8C%96-%E6%B4%BB%E6%A3%8B%E7%81%AB%E5%8A%9B%E6%80%8E%E6%A0%B7%E6%9F%A5%E8%A1%A8) · [无尽选区局部计时](https://github.com/Yokino337088/RevGame/wiki/%E7%AE%97%E6%B3%95%E4%BC%98%E5%8C%96-%E6%97%A0%E5%B0%BD%E5%AE%88%E5%86%9B%E9%80%89%E5%8C%BA%E6%80%8E%E6%A0%B7%E6%9F%A5%E8%A1%A8)

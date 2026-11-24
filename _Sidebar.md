@@ -64,6 +64,7 @@
     - [无尽守军选区怎样查表](https://github.com/Yokino337088/RevGame/wiki/%E7%AE%97%E6%B3%95%E4%BC%98%E5%8C%96-%E6%97%A0%E5%B0%BD%E5%AE%88%E5%86%9B%E9%80%89%E5%8C%BA%E6%80%8E%E6%A0%B7%E6%9F%A5%E8%A1%A8)
     - [先缩候选再选计算方法](https://github.com/Yokino337088/RevGame/wiki/%E7%AE%97%E6%B3%95%E4%BC%98%E5%8C%96-%E5%85%88%E7%BC%A9%E5%80%99%E9%80%89%E5%86%8D%E9%80%89%E8%AE%A1%E7%AE%97%E6%96%B9%E6%B3%95)
     - [同一局在 Unity 里到底快了多少](https://github.com/Yokino337088/RevGame/wiki/%E7%AE%97%E6%B3%95%E4%BC%98%E5%8C%96-%E5%90%8C%E4%B8%80%E5%B1%80%E5%9C%A8Unity%E9%87%8C%E5%88%B0%E5%BA%95%E5%BF%AB%E4%BA%86%E5%A4%9A%E5%B0%91)
+    - [远征 81 棋的长帧和首条伤害字](https://github.com/Yokino337088/RevGame/wiki/%E7%AE%97%E6%B3%95%E4%BC%98%E5%8C%96-%E8%BF%9C%E5%BE%8181%E6%A3%8B%E7%9A%84%E9%95%BF%E5%B8%A7%E5%92%8C%E9%A6%96%E6%9D%A1%E4%BC%A4%E5%AE%B3%E5%AD%97)
     - 🧪 [算法优化总结](https://github.com/Yokino337088/RevGame/wiki/%E7%AE%97%E6%B3%95%E4%BC%98%E5%8C%96%E6%80%BB%E7%BB%93)
 - [攻坚](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A)
   - 🖥️ [服务端](https://github.com/Yokino337088/RevGame/wiki/%E6%9C%8D%E5%8A%A1%E7%AB%AF)
