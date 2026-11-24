@@ -16,4 +16,6 @@
 
 🎮 棋子外观、技能队列和界面文字是三条实际的少做重复工作的路径。 [战斗表现与界面](https://github.com/Yokino337088/RevGame/wiki/%E6%88%98%E6%96%97%E8%A1%A8%E7%8E%B0%E4%B8%8E%E7%95%8C%E9%9D%A2)
 
+🧪 九路人机的候选互相独立，达到工作量门槛后可以分给多个核心。实测少了多少等待、哪些盘面直接算更快，都有同盘对照。 [九路人机怎样把试算分给多个核心](https://github.com/Yokino337088/RevGame/wiki/%E4%B9%9D%E8%B7%AF%E4%BA%BA%E6%9C%BA%E6%80%8E%E6%A0%B7%E6%8A%8A%E8%AF%95%E7%AE%97%E5%88%86%E7%BB%99%E5%A4%9A%E4%B8%AA%E6%A0%B8%E5%BF%83)
+
 [回《通用》](https://github.com/Yokino337088/RevGame/wiki/%E9%80%9A%E7%94%A8%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
