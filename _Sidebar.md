@@ -123,6 +123,7 @@
     - 📱 [安卓优化](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96-%E5%AE%89%E5%8D%93%E4%BC%98%E5%8C%96)
       - [开测前先验包](https://github.com/Yokino337088/RevGame/wiki/%E5%AE%89%E5%8D%93%E5%BC%80%E6%B5%8B%E5%89%8D%E5%85%88%E9%AA%8C%E5%8C%85)
       - 🔌 [手机插线后怎么接进性能压测](https://github.com/Yokino337088/RevGame/wiki/%E6%89%8B%E6%9C%BA%E6%8F%92%E7%BA%BF%E5%90%8E%E6%80%8E%E4%B9%88%E6%8E%A5%E8%BF%9B%E6%80%A7%E8%83%BD%E5%8E%8B%E6%B5%8B)
+      - [电脑怎么通过无线网络测试手机游戏](https://github.com/Yokino337088/RevGame/wiki/%E7%94%B5%E8%84%91%E6%80%8E%E4%B9%88%E9%80%9A%E8%BF%87%E6%97%A0%E7%BA%BF%E7%BD%91%E7%BB%9C%E6%B5%8B%E8%AF%95%E6%89%8B%E6%9C%BA%E6%B8%B8%E6%88%8F)
       - [帧率与发热](https://github.com/Yokino337088/RevGame/wiki/%E5%AE%89%E5%8D%93%E5%B8%A7%E7%8E%87%E4%B8%8E%E5%8F%91%E7%83%AD)
       - [退场后怎么查内存](https://github.com/Yokino337088/RevGame/wiki/%E5%AE%89%E5%8D%93%E9%80%80%E5%9C%BA%E5%90%8E%E5%86%85%E5%AD%98%E6%80%8E%E4%B9%88%E6%9F%A5)
     - 🌐 [Web 端优化](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96-web%E7%AB%AF%E4%BC%98%E5%8C%96)
