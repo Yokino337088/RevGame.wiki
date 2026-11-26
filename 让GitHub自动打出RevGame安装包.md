@@ -77,6 +77,14 @@
 
 💡 **固定环境能减少本地差异，也能让失败更容易复现。** Unity 授权、项目编译、资源和签名仍需各自通过，镜像和依赖下载也可能受网络影响。RevGame 这次使用标准 GitHub 托管 runner。按 GitHub 的规则，公开仓库使用这类 runner 的计算用量免费。私有仓库用量、较大型 runner 和存储有各自的计费规则。 [GitHub Actions 计费说明](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 
+## ⏱️ 已经有 AB，为什么还会在这里等
+
+🧩 预生成 AB 省下的是再次制作资源包的时间。GitHub 新机器第一次打开项目时，Unity 还要为 Player 导入工程里的源图集、纹理、脚本及内置场景。日志出现 `Start importing`、`Processing Atlas` 和 `Packing completed`，就是 Unity 在做资源导入。Android 这次慢在这个阶段。截图中 `TownMarketAtlas` 单是生成纹理和渲染数据就用了约 39.3 秒。 [Android 冷构建记录](https://github.com/Yokino337088/RevGame/actions/runs/45841049182) · [Unity 资源导入缓存](https://docs.unity3d.com/2022.3/Documentation/Manual/AssetDatabaseCustomizingWorkflow.html)
+
+🔍 同一段日志的 `Source Texture ... is using compressed format` 是图集源图片已经压缩过的提示。图集处理的耗时看 `took ... sec`，出包成败继续看 Unity BuildReport 和包内校验结果。
+
+⚡ 后续手动出包按平台保存资源导入缓存。Windows 与 Android 的缓存各用各的。缓存只保存 Unity 的导入产物和索引，签名、Gradle 工作区和成品留在本次任务的机器上。第一次成功出包会建立缓存，后续使用相同工具链和项目设置时，Unity 可复用已导入的资源。缓存失效时会重新导入，再按原有门禁验包。 [缓存配置](https://github.com/Yokino337088/RevGame/blob/main/.github/workflows/revgame-gameci-personal-release.yml)
+
 ## ✅ 这次实测到哪一步
 
 - 🖥️ **Windows 已从云端构建、验包并上传。** 提交 `1a62d96b` 用时约 15 分钟，验包核对了 IL2CPP、决斗原生库和 241 个 PC AB 清单文件。这里验的是出包流程和包内容，游戏运行表现要用单独的玩法验收确认。 [成功的 Windows 运行](https://github.com/Yokino337088/RevGame/actions/runs/45821961606)
