@@ -21,3 +21,9 @@
 🧩 GameCI（在 CI 机器上启动 Unity 的工具）用固定的编辑器镜像，只在 runner 本次检出里准备国际版工程。出包任务按目标重建 AB（游戏资源包），再以 IL2CPP（把 C# 编译成本机代码的方式）构建 Player（玩家运行的游戏）。 [出包流程](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-release.yml)
 
 📱 Android 正式包沿用原发布签名。四个签名机密和 Unity 激活机密各有用途，仓库的构建说明列明了对应字段。 [配置与产物核对说明](https://github.com/Yokino337088/RevGame/blob/main/tools/UnityCI/README.md)
+
+## 🛠️ Windows 出包第一轮还会看到哪些错误
+
+- 🧩 如果报找不到 `RevAutomationActions`，检查出包脚本放在哪个编辑器程序集。GameCI 暂时把它复制进 `RevGame.ResourceBuild.Editor`，这个程序集已经引用 Revolution 的编辑器接口。同一轮暴露的 Android API 33 枚举名也改成了 Unity 接受的 API 数值。 [首次 Windows 编译](https://github.com/Yokino337088/RevGame/actions/runs/45817428539) · [修复提交](https://github.com/Yokino337088/RevGame/commit/08a9f1b770f2c801d20780c32fcbcabdabca6731)
+- 🔤 如果报「字库输入变更」，先用 `python tools/font-subset.py --check` 验证对应提交。九路教学剧情更新后，`StoryBook.asset` 与精简字库清单的内容指纹不同。用仓库规定版本的 FontTools 在干净检出中重新生成，拿到对齐的字库和清单，再重跑。 [资源构建日志](https://github.com/Yokino337088/RevGame/actions/runs/45819150524) · [重新生成的字库](https://github.com/Yokino337088/RevGame/commit/18dce4fa62e30d153087b1ab5c87ecfa583d8db0)
+- 🔌 如果看见 `docker_engine` 管道连接不上，任务卡在 runner 上的 Docker（用来启动 Unity 环境的容器工具）。Windows 出包步骤会启动已停止的服务，并等待服务端返回 Windows 类型，再启动 GameCI。 [对应运行](https://github.com/Yokino337088/RevGame/actions/runs/45821533787) · [GitHub Runner 已知问题](https://github.com/actions/runner-images/issues/13729)
