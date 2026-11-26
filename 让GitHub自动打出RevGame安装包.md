@@ -79,7 +79,7 @@
 
 ## ⏱️ 已经有 AB，为什么还会在这里等
 
-🧩 预生成 AB 省下的是再次制作资源包的时间。GitHub 新机器第一次打开项目时，Unity 还要为 Player 导入工程里的源图集、纹理、脚本及内置场景。日志出现 `Start importing`、`Processing Atlas` 和 `Packing completed`，就是 Unity 在做资源导入。Android 这次慢在这个阶段。截图中 `TownMarketAtlas` 单是生成纹理和渲染数据就用了约 39.3 秒。 [Android 冷构建记录](https://github.com/Yokino337088/RevGame/actions/runs/45841049182) · [Unity 资源导入缓存](https://docs.unity3d.com/2022.3/Documentation/Manual/AssetDatabaseCustomizingWorkflow.html)
+🧩 预生成 AB 省下的是再次制作资源包的时间。GitHub 新机器第一次打开项目时，Unity 还要为 Player 导入工程里的源图集、纹理、脚本及内置场景。日志出现 `Start importing`、`Processing Atlas` 和 `Packing completed`，就是 Unity 在做资源导入。Android 这次慢在这个阶段。截图中 `TownMarketAtlas` 单是生成纹理和渲染数据就用了约 39.3 秒。 这轮完成后的 Unity 日志记录首次工程导入用了 35 分 31 秒。52 次图集纹理与渲染数据生成的记录耗时合计约 21 分 35 秒。之后 ARM64 IL2CPP 原生阶段用了 7 分 17 秒，Gradle 组装用了约 1 分 08 秒。 [Android 冷构建记录](https://github.com/Yokino337088/RevGame/actions/runs/45841049182) · [Unity 资源导入缓存](https://docs.unity3d.com/2022.3/Documentation/Manual/AssetDatabaseCustomizingWorkflow.html)
 
 🔍 同一段日志的 `Source Texture ... is using compressed format` 是图集源图片已经压缩过的提示。图集处理的耗时看 `took ... sec`，出包成败继续看 Unity BuildReport 和包内校验结果。
 
@@ -90,5 +90,7 @@
 - 🖥️ **Windows 已从云端构建、验包并上传。** 提交 `1a62d96b` 用时约 15 分钟，验包核对了 IL2CPP、决斗原生库和 241 个 PC AB 清单文件。这里验的是出包流程和包内容，游戏运行表现要用单独的玩法验收确认。 [成功的 Windows 运行](https://github.com/Yokino337088/RevGame/actions/runs/45821961606)
 - 🔄 **普通推送已验证。** 改完触发规则后，提交 `ec4b721e` 自动完成了 RevGame 规范、远征与围棋规则、原生决斗预测三组检查。Windows、Android 和导入验证的入口等待手动触发。两端已提交的 AB 各通过 241 个清单文件的校验。 [规范检查记录](https://github.com/Yokino337088/RevGame/actions/runs/45840941383)
 - 📱 **Android 已切换到手动入口。** 旧流程从进入 GameCI 步骤到 AB 发布完成用了约 54 分钟，包含镜像启动、Unity 导入与资源重建。日志记录发布了 119 个 AB，随后进入 Android Gradle 工程生成和 IL2CPP。约第 59 分钟，随着出包规则切换，我们主动取消了旧任务。新入口直接使用已提交 AB，并在上传前核对「围棋大作战」及 `com.Tangmen.RevGame`。 [旧 Android 运行](https://github.com/Yokino337088/RevGame/actions/runs/45831242004) · [本次 Android 运行](https://github.com/Yokino337088/RevGame/actions/runs/45841049182)
+
+- 📱 **新 Android 入口实际出包通过。** 手动运行 `ec4b721e` 直接使用检出里的 Android AB，验过 241 个清单文件、ARM64 IL2CPP 原生库和 APK 签名。成品显示「围棋大作战」，应用 ID 为 `com.Tangmen.RevGame`，证书与此前的测试 APK 一致。记录中的冷构建还未启用后续新增的导入缓存，本次用时可作为之后观察缓存命中的基线。 [成功的 Android 运行](https://github.com/Yokino337088/RevGame/actions/runs/45841049182)
 
 [返回《云端自动出包》](https://github.com/Yokino337088/RevGame/wiki/%E4%BA%91%E7%AB%AF%E8%87%AA%E5%8A%A8%E5%87%BA%E5%8C%85) · [返回《构建》](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
