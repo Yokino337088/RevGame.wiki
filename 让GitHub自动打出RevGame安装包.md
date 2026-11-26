@@ -85,6 +85,20 @@
 
 ⚡ 后续手动出包按平台保存资源导入缓存。Windows 与 Android 的缓存各用各的。缓存只保存 Unity 的导入产物和索引，签名、Gradle 工作区和成品留在本次任务的机器上。第一次成功出包会建立缓存，后续使用相同工具链和项目设置时，Unity 可复用已导入的资源。缓存失效时会重新导入，再按原有门禁验包。 [缓存配置](https://github.com/Yokino337088/RevGame/blob/main/.github/workflows/revgame-gameci-personal-release.yml)
 
+## 🚀 提前填好 Android 的导入缓存
+
+🧪 在 **RevGame GameCI 个人版导入验证** 手动选择 `android-cache`，就能提前准备 Android 出包用的缓存。它采用正式 Android 任务的同一镜像、版本、目标平台和工程输入，只核对脚本编译与启动场景导入。这一步只需 Unity 授权。 [手动导入入口](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-smoke.yml)
+
+⏱️ **实测同一提交从 38 分 57 秒缩到 5 分 19 秒。** 两次都在 GitHub 标准 Ubuntu runner 上导入 `47d3b06e`。首次写入约 176 MB 的缓存，第二次日志确认精确命中。Unity 首次刷新从约 34 分 46 秒缩到 42 秒，图集纹理与渲染数据生成从 52 次降到 0 次。上述时间是导入验证，同样导入的耗时节省可用于分析后续出包，完整 APK 仍需经过编译、Gradle、签名和验包。 [首次导入](https://github.com/Yokino337088/RevGame/actions/runs/45850603409) · [命中缓存](https://github.com/Yokino337088/RevGame/actions/runs/45856926165)
+
+🧩 缓存按系统、架构、目标平台、镜像、依赖和项目设置隔离。普通资源或 CI 入口代码修改后，任务还能从兼容缓存起跑，由 Unity 更新改动项。构建流程的文字或步骤调整本身也可以继续使用相同导入数据。
+
+## 🧰 给自动化和性能压测准备测试包
+
+🎮 按需手动选择 **RevGame GameCI Windows 测试包** 或 **RevGame GameCI Android 测试包**。产品名为「围棋大作战test」，应用 ID 为 `com.Tangmen.RevGameTest`。测试包沿用 IL2CPP，按平台读取已提交资源。测试包开启 Revolution 自动化和帧时采样，验包会核对 BuildReport 的实际能力标志和成品名称。 [Windows 测试包](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-test-windows.yml) · [Android 测试包](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-test-android.yml)
+
+🔌 Windows 用 `-revAutomation` 显式启动测试桥，Android 用 Revolution.Android 选中测试应用并通过 ADB 启动。连接后用 `rev_discover` 确认实际注册的测试与采样接口。 [项目构建说明](https://github.com/Yokino337088/RevGame/blob/main/tools/UnityCI/README.md)
+
 ## ✅ 这次实测到哪一步
 
 - 🖥️ **Windows 已从云端构建、验包并上传。** 提交 `1a62d96b` 用时约 15 分钟，验包核对了 IL2CPP、决斗原生库和 241 个 PC AB 清单文件。这里验的是出包流程和包内容，游戏运行表现要用单独的玩法验收确认。 [成功的 Windows 运行](https://github.com/Yokino337088/RevGame/actions/runs/45821961606)
