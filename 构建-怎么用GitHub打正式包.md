@@ -2,7 +2,7 @@
 
 ## 🖱️ 在哪里点出包
 
-☁️ 使用 Unity 个人版时，可以先试国际版 GameCI 工作流，确认激活和工程导入都通过。 [Unity 个人版怎样在 GitHub 通过授权](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-Unity%E4%B8%AA%E4%BA%BA%E7%89%88%E6%80%8E%E6%A0%B7%E5%9C%A8GitHub%E9%80%9A%E8%BF%87%E6%8E%88%E6%9D%83)
+☁️ 使用国际版 Unity 个人版时，可以从《云端自动出包》按顺序完成授权、导入和出包。 [云端自动出包](https://github.com/Yokino337088/RevGame/wiki/%E4%BA%91%E7%AB%AF%E8%87%AA%E5%8A%A8%E5%87%BA%E5%8C%85)
 
 1. 🧰 仓库的发布管理员先按说明配置 Unity 构建授权。出 Android 正式包时同时配置已有发布签名。签名是 Android 核对应用发布身份的凭据，覆盖安装必须沿用它。 [授权和签名配置](https://github.com/Yokino337088/RevGame/blob/main/tools/UnityCI/README.md)
 2. ▶ 在 Actions 打开「RevGame IL2CPP 正式出包」，从 `main` 点 **Run workflow**。`windows` 只打 Windows，`android` 只打 Android，`both` 依次打两端。
