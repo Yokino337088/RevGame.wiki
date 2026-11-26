@@ -2,6 +2,8 @@
 
 ## 🖱️ 在哪里点出包
 
+☁️ 使用 Unity 个人版时，可以先试国际版 GameCI 工作流，确认激活和工程导入都通过。 [Unity 个人版怎样在 GitHub 通过授权](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-Unity%E4%B8%AA%E4%BA%BA%E7%89%88%E6%80%8E%E6%A0%B7%E5%9C%A8GitHub%E9%80%9A%E8%BF%87%E6%8E%88%E6%9D%83)
+
 1. 🧰 仓库的发布管理员先按说明配置 Unity 构建授权。出 Android 正式包时同时配置已有发布签名。签名是 Android 核对应用发布身份的凭据，覆盖安装必须沿用它。 [授权和签名配置](https://github.com/Yokino337088/RevGame/blob/main/tools/UnityCI/README.md)
 2. ▶ 在 Actions 打开「RevGame IL2CPP 正式出包」，从 `main` 点 **Run workflow**。`windows` 只打 Windows，`android` 只打 Android，`both` 依次打两端。
 3. 📥 构建和验包都通过后，从本次运行的 **Artifacts** 下载文件。Windows 解压完整目录再启动 `RevGame.exe`，Android 下载 `RevGame.apk`。

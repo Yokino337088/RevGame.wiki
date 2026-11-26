@@ -142,6 +142,7 @@
       - [飘字快了，怎么还多了几次卡顿？](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-WebGL%E7%AC%AC4%E7%AB%A081%E6%A3%8B%E9%A3%98%E5%AD%97%E9%95%BF%E5%B8%A7%E5%BD%92%E5%9B%A0)
 - 📦 [构建](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
   - ☁️ [怎么用 GitHub 打正式包](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-%E6%80%8E%E4%B9%88%E7%94%A8GitHub%E6%89%93%E6%AD%A3%E5%BC%8F%E5%8C%85)
+  - 🔐 [Unity 个人版怎样在 GitHub 通过授权](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-Unity%E4%B8%AA%E4%BA%BA%E7%89%88%E6%80%8E%E6%A0%B7%E5%9C%A8GitHub%E9%80%9A%E8%BF%87%E6%8E%88%E6%9D%83)
   - 📱 [安卓构建踩坑](https://github.com/Yokino337088/RevGame/wiki/%E5%AE%89%E5%8D%93%E6%9E%84%E5%BB%BA%E8%B8%A9%E5%9D%91)
     - [安卓64位包为什么卡在最后两步](https://github.com/Yokino337088/RevGame/wiki/%E5%AE%89%E5%8D%9364%E4%BD%8D%E5%8C%85%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8D%A1%E5%9C%A8%E6%9C%80%E5%90%8E%E4%B8%A4%E6%AD%A5)
     - [工程路径有中文，安卓包怎么就打不出来](https://github.com/Yokino337088/RevGame/wiki/%E5%B7%A5%E7%A8%8B%E8%B7%AF%E5%BE%84%E6%9C%89%E4%B8%AD%E6%96%87%EF%BC%8C%E5%AE%89%E5%8D%93%E5%8C%85%E6%80%8E%E4%B9%88%E5%B0%B1%E6%89%93%E4%B8%8D%E5%87%BA%E6%9D%A5)

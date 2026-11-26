@@ -1,0 +1,23 @@
+☁️ GitHub 托管 runner（GitHub 临时提供的构建机器）已经用国际版 Unity `2022.3.15f1` 激活个人版、编译 RevGame 脚本并导入启动场景。第一次看到红叉时，任务停在凭据检查，连工程都还没下载。 [通过的运行](https://github.com/Yokino337088/RevGame/actions/runs/45815582082)
+
+## 🔎 先看哪个步骤变红
+
+| 日志看到什么 | 发生了什么 |
+| --- | --- |
+| 「检查 GameCI 个人版凭据」提示 `UNITY_EMAIL UNITY_PASSWORD` | 这次任务没有拿到这两个值。`UNITY_LICENSE: ***` 表示 GitHub 已把许可证内容遮盖。后面的检出、导入都还没开始。 |
+| 凭据检查通过，激活时提示 `UnityConnectLoginRequest: Failed to login` 和 HTTP `401` | GitHub 拿到了凭据，Unity 国际站拒绝了这次登录。先核对激活个人版的 Unity 账号和当前密码。 |
+| 编辑器启动后出现 `error CS...` | Unity 已进入 C# 编译。用第一条错误里的文件、行号和错误码定位代码。 |
+
+🧪 实际跑了三次。第一次缺两个仓库机密，第二次进入 Unity 激活后收到 401。更新密码后重新触发，第三次通过。 [第 1 次](https://github.com/Yokino337088/RevGame/actions/runs/45813527617) · [第 2 次](https://github.com/Yokino337088/RevGame/actions/runs/45813689030) · [第 3 次](https://github.com/Yokino337088/RevGame/actions/runs/45815582082)
+
+## 🧰 怎样从头验证一次
+
+1. 🔐 打开仓库的 Actions Secrets（供构建任务使用的机密配置）。`UNITY_LICENSE` 填个人版 `.ulf` 许可证全文，`UNITY_EMAIL` 和 `UNITY_PASSWORD` 填同一个 Unity 账号的邮箱与当前密码。 [RevGame Actions Secrets](https://github.com/Yokino337088/RevGame/settings/secrets/actions)
+2. ▶️ 从 `main` 手动触发「RevGame GameCI 个人版导入验证」。使用新的一次运行核对最新凭据。 [授权与导入流程](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-smoke.yml)
+3. ✅ 找到最后的「核对 Unity 导入证据」。编辑器必须报告 `2022.3.15f1`，加载项目实际使用的 GameFlow 类型，并从 AssetDatabase（Unity 的资源索引）找到启动场景，流程才会变绿。 [导入验证代码](https://github.com/Yokino337088/RevGame/blob/main/tools/UnityCI/RevGameGameCiImportProbe.cs)
+
+## 📦 导入通过后怎样接出包
+
+🧩 GameCI（在 CI 机器上启动 Unity 的工具）用固定的编辑器镜像，只在 runner 本次检出里准备国际版工程。出包任务按目标重建 AB（游戏资源包），再以 IL2CPP（把 C# 编译成本机代码的方式）构建 Player（玩家运行的游戏）。 [出包流程](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-release.yml)
+
+📱 Android 正式包沿用原发布签名。四个签名机密和 Unity 激活机密各有用途，仓库的构建说明列明了对应字段。 [配置与产物核对说明](https://github.com/Yokino337088/RevGame/blob/main/tools/UnityCI/README.md)
