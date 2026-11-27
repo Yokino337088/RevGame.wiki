@@ -22,4 +22,14 @@
 
 ☁️ 修正 Windows 日志编码后，GitHub 托管 runner 已通过两端的资源隔离预检。正式 Player 任务还需要通过 Unity 授权和目标平台签名检查。 [实际运行](https://github.com/Yokino337088/RevGame/actions/runs/45791970313)
 
+## 🔍 提交 PR 时先看脚本能不能编译
+
+🧪 PR 是请求把某个分支的改动合进主线。提交到 `main` 的同仓 PR 会自动跑 **Unity 脚本编译**。GitHub 先拼好合并候选提交，GameCI 再用 `2022.3.15f1` 编译游戏运行时与编辑器脚本，并核对启动场景。错误可以在 PR 的 Checks 里打开对应运行，查 Unity 报出的文件、行号和错误码。
+
+🔒 外部 fork 的改动需要维护者审核后放到仓库内的分支送检。Unity 授权凭据仅进入可编译的仓库内分支。将 **Unity 脚本编译** 配为 `main` 的必过状态检查后，编译失败的 PR 就无法合并。 [GitHub 分支保护说明](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
+
+✅ 用同一个验收 PR 加入一条 C# 编译错误、再撤回。第一轮命中 `CS1029`，撤回后编译和场景探针通过。 [故障回归](https://github.com/Yokino337088/RevGame/actions/runs/45963369495) · [修复复测](https://github.com/Yokino337088/RevGame/actions/runs/45964089140)
+
+⚙️ 检查已部署到 RevGame 的主分支。仓库管理员在 **Settings → Branches** 编辑主分支保护，勾选必过状态检查并加入 **Unity 脚本编译**。本次写入保护设置的账号只有仓库写权限，规则仍待管理员启用。 [编译工作流](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-smoke.yml)
+
 [返回构建目录](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
