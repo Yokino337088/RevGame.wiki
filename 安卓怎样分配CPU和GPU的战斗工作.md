@@ -128,6 +128,6 @@
 
 📲 **40／100 FPS 是下一次安卓真机的验收线。** 本地读数验证新入口和模型运行。不同设备的帧率、自动调档时机与热态长帧要在自己的安卓 APK 上记录。
 
-📦 普通负载和新预算代码已推到 `main` 的 `a2dff9e7`，Android 测试包构建使用这个提交。流水线回执里的 Artifacts 提供下载。 [本次 APK 构建](https://github.com/Yokino337088/RevGame/actions/runs/46039628140#artifacts)
+📦 普通负载和新预算代码已推到 `main` 的 `a2dff9e7`。安卓测试包流水线成功，IL2CPP、原生库和 Android AB 校验均通过。 [下载本次测试包](https://github.com/Yokino337088/RevGame/actions/runs/46039628140/artifacts/15221050314) · [构建回执](https://github.com/Yokino337088/RevGame/actions/runs/46039628140)
 
 [回《安卓优化》](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96-%E5%AE%89%E5%8D%93%E4%BC%98%E5%8C%96)
