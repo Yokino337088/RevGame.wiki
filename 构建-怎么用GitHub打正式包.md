@@ -32,4 +32,16 @@
 
 ⚙️ 检查已部署到 RevGame 的主分支。仓库管理员在 **Settings → Branches** 编辑主分支保护，勾选必过状态检查并加入 **Unity 脚本编译**。本次写入保护设置的账号只有仓库写权限，规则仍待管理员启用。 [编译工作流](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-smoke.yml)
 
+## 🧭 资源和代码放对位置再提 PR
+
+📂 编辑器脚本放 `Assets/Editor`，游戏脚本放 `Assets/GameScripts`，Shader、计算着色器和 include 放 `Assets/GameShader`。运行时程序集里的编辑器诊断受 `UNITY_EDITOR` 保护。原生决斗库按已入库的平台和架构路径放置。
+
+🧩 `StreamingAssets` 按平台分别发布。检查会用 `BuildManifest.json` 对照实际文件、配对元数据和 SHA-256（文件内容的指纹）。夹带的文档、缺文件、放错的平台清单、包内容变化都会报错。
+
+🔒 第三方插件文件与包依赖以 `main` 的基线为准。CI 从 GitHub 提供的目标提交读取检查器和配置，PR 改自己的规则也要按这套基线受检。
+
+🧪 云端验收故意提交错目录脚本和 Shader、错平台 DLL、额外流式资源以及新的 UPM 依赖。`REV120` 至 `REV124` 五类检查全部返回，探针未合并。 [验收作业](https://github.com/Yokino337088/RevGame/actions/runs/45970267901/job/140408689454)
+
+⚙️ 管理员在 `main` 的必过状态检查中同时选择 **revgame-policy** 和 **Unity 脚本编译**，这样规范或编译失败都会阻止合并。 [分支设置](https://github.com/Yokino337088/RevGame/settings/branches)
+
 [返回构建目录](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
