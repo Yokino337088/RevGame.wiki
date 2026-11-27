@@ -127,6 +127,7 @@
       - [正式游戏包怎么测](https://github.com/Yokino337088/RevGame/wiki/Windows%E6%AD%A3%E5%BC%8F%E6%B8%B8%E6%88%8F%E5%8C%85%E6%80%8E%E4%B9%88%E6%B5%8B)
       - [编辑器里怎么查卡顿](https://github.com/Yokino337088/RevGame/wiki/Windows%E7%BC%96%E8%BE%91%E5%99%A8%E9%87%8C%E6%80%8E%E4%B9%88%E6%9F%A5%E5%8D%A1%E9%A1%BF)
     - 📱 [安卓优化](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96-%E5%AE%89%E5%8D%93%E4%BC%98%E5%8C%96)
+      - ⚙️ [安卓怎样分配CPU和GPU的战斗工作](https://github.com/Yokino337088/RevGame/wiki/%E5%AE%89%E5%8D%93%E6%80%8E%E6%A0%B7%E5%88%86%E9%85%8DCPU%E5%92%8CGPU%E7%9A%84%E6%88%98%E6%96%97%E5%B7%A5%E4%BD%9C)
       - 🧪 [安卓远征81棋为什么会慢](https://github.com/Yokino337088/RevGame/wiki/%E5%AE%89%E5%8D%93%E8%BF%9C%E5%BE%8181%E6%A3%8B%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E6%85%A2)
       - [开测前先验包](https://github.com/Yokino337088/RevGame/wiki/%E5%AE%89%E5%8D%93%E5%BC%80%E6%B5%8B%E5%89%8D%E5%85%88%E9%AA%8C%E5%8C%85)
       - 🔌 [手机插线后怎么接进性能压测](https://github.com/Yokino337088/RevGame/wiki/%E6%89%8B%E6%9C%BA%E6%8F%92%E7%BA%BF%E5%90%8E%E6%80%8E%E4%B9%88%E6%8E%A5%E8%BF%9B%E6%80%A7%E8%83%BD%E5%8E%8B%E6%B5%8B)
