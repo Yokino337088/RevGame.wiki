@@ -147,6 +147,7 @@
 - 📦 [构建](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
   - ☁️ [怎么用 GitHub 打正式包](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-%E6%80%8E%E4%B9%88%E7%94%A8GitHub%E6%89%93%E6%AD%A3%E5%BC%8F%E5%8C%85)
   - ☁️ [云端自动出包](https://github.com/Yokino337088/RevGame/wiki/%E4%BA%91%E7%AB%AF%E8%87%AA%E5%8A%A8%E5%87%BA%E5%8C%85)
+    - [GitHub 云端怎样把 RevGame 打成游戏包](https://github.com/Yokino337088/RevGame/wiki/GitHub%E4%BA%91%E7%AB%AF%E6%80%8E%E6%A0%B7%E6%8A%8ARevGame%E6%89%93%E6%88%90%E6%B8%B8%E6%88%8F%E5%8C%85)
     - [让 GitHub 自动打出 RevGame 安装包](https://github.com/Yokino337088/RevGame/wiki/%E8%AE%A9GitHub%E8%87%AA%E5%8A%A8%E6%89%93%E5%87%BARevGame%E5%AE%89%E8%A3%85%E5%8C%85)
   - 📱 [安卓构建踩坑](https://github.com/Yokino337088/RevGame/wiki/%E5%AE%89%E5%8D%93%E6%9E%84%E5%BB%BA%E8%B8%A9%E5%9D%91)
     - [安卓64位包为什么卡在最后两步](https://github.com/Yokino337088/RevGame/wiki/%E5%AE%89%E5%8D%9364%E4%BD%8D%E5%8C%85%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8D%A1%E5%9C%A8%E6%9C%80%E5%90%8E%E4%B8%A4%E6%AD%A5)
