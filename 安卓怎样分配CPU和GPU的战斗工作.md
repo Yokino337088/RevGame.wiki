@@ -1,3 +1,5 @@
+📱 **11 月 28 日补测普通交火。第一章停绘能减掉约 1.1–1.2 ms 的 GPU P95，整帧慢顿还需追同一帧里的 CPU、GPU 和送屏。** 六章普通局的新目标是低端安卓平均约 50 FPS、P95 < 30 ms。 [查看本轮对照与验收方法](#-11-月-28-日追查第一章的掉帧)
+
 📱 **2026 年 11 月 28 日云包复测。第 1、4 章把世界相机切到 0.75 倍后，两个方向的 81 棋对照都达到平均约 30 FPS。** 1,024 敌开局仍出现 90 ms 以上的尾部慢帧。普通落子、高刷节奏和后台内存档已有新的复测入口。
 
 📱 **同一台手机，第 1、4 章一交火就慢；无尽平均接近 30 FPS，却会突然卡一下。** 这两种慢法需要分开处理。远征先给画面的 GPU（负责画图的处理器）减负。无尽先减少 CPU（负责规则和准备画面的处理器）反复查棋，再让有余力的 GPU 接手大量敌人的插值（在两次确认位置之间画出平滑移动）。
@@ -129,5 +131,69 @@
 📲 **40／100 FPS 是下一次安卓真机的验收线。** 本地读数验证新入口和模型运行。不同设备的帧率、自动调档时机与热态长帧要在自己的安卓 APK 上记录。
 
 📦 普通负载和新预算代码已推到 `main` 的 `a2dff9e7`。安卓测试包流水线成功，IL2CPP、原生库和 Android AB 校验均通过。 [下载本次测试包](https://github.com/Yokino337088/RevGame/actions/runs/46039628140/artifacts/15221050314) · [构建回执](https://github.com/Yokino337088/RevGame/actions/runs/46039628140)
+
+## 🔎 11 月 28 日追查第一章的掉帧
+
+🎯 上次普通布阵的 Editor 数据里，第 1、2、4 章平均为 43.81、54.41、49.33 FPS，同批 GPU P95 分别是 4.23、3.86、4.15 ms。**这一组 GPU 分位数的差很小，整帧尾部的差却很明显。** 各章推进时收到的攻击和反馈也不同，先做同章停绘再判断来源。
+
+🖼️ 第 1 章原始图片是 1080 × 2160，第 2、4 章都是 1408 × 792。第 1 章源图像素约为后两章的 2.09 倍。三者都铺满当前相机，屏幕绘制面积主要由输出分辨率决定。第 1 章的原画液态扭曲还要做五轮三角函数迭代，值得在 Mali 上看片元耗时（给覆盖像素算颜色的成本）。源 PNG 大小、运行时图集占用和着色成本需要分别记录。 [第一章背景着色器](https://github.com/Yokino337088/RevGame/blob/a2dff9e728c77eb55580b4c10e278dbb2f857fa8/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameShader/Background/Chapter01_Tutorial_Shader.shader) · [Arm Mali 片元、纹理与过绘分析](https://developer.arm.com/community/arm-community-blogs/b/mobile-graphics-and-gaming-blog/posts/accelerating-mali-gpu-analysis-using-arm-mobile-studio)
+
+🧪 本地先复用既有固定 48 棋夹具。i7-12700H 与 Intel Iris Xe，Unity 2022.3.15f1c1 Editor，D3D11，实际资源包，1124 × 632。每窗预热 2.5 秒，测 10 秒，测试临时关闭同步上限。停绘只用来定位背景贡献，棋子、战斗、界面和背景纹理仍在原会话中。各窗保持 48 棋，全部回收且新增错误为 0。
+
+| 章 | 背景 | 攻击 | FPS | 帧 P95 ms | 帧 P99 ms | 最长 ms | 超 33.3 ms 帧数 | GPU P50 ms | GPU P95 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 开启 | 198 | 19.57 | 105.65 | 413.47 | 565.79 | 104/196 | 3.84 | 9.53 |
+| 1 | 停绘 | 212 | 42.59 | 51.36 | 74.49 | 292.87 | 42/426 | 2.58 | 8.30 |
+| 2 | 开启 | 212 | 32.33 | 57.54 | 130.86 | 371.73 | 73/324 | 3.29 | 16.19 |
+| 2 | 停绘 | 212 | 42.81 | 54.72 | 91.17 | 334.21 | 55/429 | 2.62 | 5.56 |
+| 4 | 开启 | 222 | 55.44 | 35.51 | 63.83 | 366.58 | 32/555 | 2.28 | 5.23 |
+| 4 | 停绘 | 222 | 38.32 | 53.94 | 120.21 | 254.79 | 58/384 | 2.59 | 8.26 |
+| 1 | 停绘 | 212 | 42.24 | 51.04 | 93.59 | 273.94 | 49/423 | 2.64 | 17.89 |
+| 1 | 开启复跑 | 212 | 46.67 | 54.56 | 111.73 | 300.75 | 51/467 | 2.03 | 7.40 |
+
+📉 原生第 1 章两次相差 27 FPS，开启复跑超过两次停绘。第 4 章也出现停绘后整帧更慢的负样本。**这轮对照证实本机时序容易波动，无法用单次停绘差额给图片定罪。** 现有安卓 0.75 倍画布试验已经说明第 1、4 章对绘制像素数敏感，下一步要在同一部安卓上把背景 pass 与其它绘制分开，再决定改纹理采样、片元数学或早期深度遮挡。 [安卓帧级 GPU 调试](https://developer.android.com/agi/frame-trace/frame-profiler)
+
+⏱️ 尾部慢帧归因时对齐同一帧的 GPU、主线程有效时间、渲染线程及 Present 等待。Unity 帧时间数据会延后回传，两个不同序列的 P95 不能直接相减。安卓帧节奏功能已启用，实测仍要核对活跃刷新率与过热降档。 [Unity 原生帧计时](https://docs.unity3d.com/2022.3/Documentation/Manual/frame-timing-manager.html) · [Android Frame Pacing](https://developer.android.com/games/sdk/frame-pacing)
+
+🧵 多核值得继续测的部分是独立的大批读计算，例如已经采样确认的顶点准备或独立目标评分。用只读快照与预分配数组，把排程、主线程等待和确定性提交都计进收益。普通局只有十几枚棋，对这种规模直接按棋拆任务会增加调度成本，先用真机数据找到需要并行的段。保留已有后台存档与高密度 GPU 插值，按相同战斗输入对比分位数。 [Unity 2022.3 IJobParallelFor](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Unity.Jobs.IJobParallelFor.html) · [Unity 官方 Jobs 示例](https://github.com/Unity-Technologies/EntityComponentSystemSamples#the-job-system-101)
+
+### ♟️ 六章普通交火和第一章背景正反序
+
+🧪 用实际发到的 4 张手牌布阵，初始均为己方 4 枚、敌方 6 枚。保持 Editor 的常规同步设置，设备、实际资源包和 1124 × 632 窗口与上段相同。第 1、2、4 章在同一场切过背景，A 是开启，B 是停绘。第 3、5、6 章保持背景开启。各窗先预热 1 秒。采样前后均在交火，回执与本窗编号匹配，全部无失焦和新增错误。第一次第 1 章正序出现开战前 5 枚己方，触发检查并返回大厅。这一轮没有采进表里，重新正常开局后补齐。
+
+| 章与顺序 | 背景 | 首尾棋数 | 攻击增量 | 实测秒数 | FPS | 帧 P95 ms | 帧 P99 ms | 最长 ms | 超 33.3 ms 帧数 | GPU P95 ms（样本数） |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 · AB | 开启 | 10→10 | 52 | 5.015 | 42.27 | 54.24 | 72.69 | 116.75 | 26/212 | 3.68 (201) |
+| 1 · AB | 停绘 | 10→12 | 36 | 5.000 | 42.40 | 53.67 | 69.92 | 119.12 | 27/212 | 2.44 (201) |
+| 1 · BA | 停绘 | 10→10 | 42 | 5.003 | 85.34 | 20.76 | 34.51 | 43.73 | 7/427 | 2.38 (376) |
+| 1 · BA | 开启 | 12→13 | 33 | 5.001 | 55.99 | 33.93 | 64.18 | 85.47 | 19/280 | 3.44 (253) |
+| 2 · AB | 开启 | 10→10 | 45 | 5.065 | 29.02 | 79.60 | 97.59 | 132.06 | 54/147 | 4.63 (145) |
+| 2 · AB | 停绘 | 12→14 | 13 | 5.000 | 23.80 | 86.12 | 126.84 | 149.31 | 58/119 | 3.78 (117) |
+| 3 · A | 开启 | 10→12 | 42 | 7.006 | 30.97 | 74.35 | 100.16 | 157.02 | 71/217 | 3.99 (209) |
+| 4 · BA | 停绘 | 10→10 | 56 | 5.000 | 52.80 | 39.77 | 69.76 | 136.66 | 17/264 | 2.28 (249) |
+| 4 · BA | 开启 | 12→14 | 45 | 5.005 | 32.37 | 62.69 | 80.40 | 100.11 | 42/162 | 3.78 (157) |
+| 5 · A | 开启 | 10→12 | 78 | 7.003 | 61.69 | 31.50 | 49.30 | 62.52 | 20/432 | 4.18 (422) |
+| 6 · A | 开启 | 10→12 | 44 | 7.017 | 75.25 | 23.68 | 37.70 | 140.18 | 13/528 | 3.36 (504) |
+
+🖼️ **第 1 章停绘后，两轮 GPU P95 都少了约 1.1–1.2 ms。** 先开后关时，整帧 P95 从 54.24 到 53.67 ms，平均帧率几乎一样。另一轮背景开启较晚，棋数、攻击和主线程总量也变了。第 2 章停绘后 GPU 时间下降，整帧反而更慢。这些结果说明背景确实要花 GPU 时间，原先章间几十毫秒的长帧需要看整条送屏路径。
+
+📦 本地读回第一章是在使用一张 1024 × 2048 的 DXT5 图集，Unity 纹理对象约 2.00 MiB。第 2、4 章是 1408 × 792 的 DXT1 独立纹理，各约 0.53 MiB。关绘制后资产继续加载。因此对比能检查这一笔绘制的成本，纹理常驻占用要看独立回读。安卓的纹理格式与实际大小要在 APK 上再读一次。
+
+🧾 常规 Editor 采样会输出每次 AI 状态切换的诊断日志。七场最近 128 条日志中有 125–128 条是这类消息。状态切换日志的调用有 `UNITY_EDITOR` 条件，安卓 Player 从编译阶段去掉它。短窗还会受实际棋局进度、主线程工作与送屏等待影响。先查最慢的一帧在等待什么，再分配线程或改材质。 [框架状态诊断入口](https://github.com/Yokino337088/RevGame/blob/52c0c234faf586d4e3a6164ac5bef1a6bdba93f2/RevGame_Client/UnityProject/RevGame.Unity/Assets/Revolution/Runtime/RevStateMachine/Heavyweight/RevHeavyFsm.cs#L97)
+
+### 🎯 普通安卓从 50 FPS 和 30 ms 两条线一起调
+
+📱 **低端机按正常策略逐章验收，每章平均目标约 50 FPS，帧间隔 P95 严格低于 30 ms。** 50 FPS 的平均预算是 20 ms。出现等于或超过 30 ms 的帧也记为超线。`androidWindowFrames` 和 `androidWindowAtOrOver30` 给出当窗计数。P95 按样本排序取最近秩，超线帧最多占窗口的 5% 时才满足。
+
+1. 🕒 先给显示器一个有机会达到 50 FPS 的整屏节奏。60、90、120、144 Hz 的普通档首次请求依次为 60、90、60、72 FPS。90 Hz 若一开始就用两次屏幕刷新显示一帧，只能到 45 FPS。高档仍用现有高刷上限并受热状态控制。 [Unity 移动端帧率口径](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Application-targetFrameRate.html) · [选档源码](https://github.com/Yokino337088/RevGame/blob/52c0c234faf586d4e3a6164ac5bef1a6bdba93f2/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Core/Performance/GameBattleDevicePolicy.cs)
+2. 🎨 连续两个 2 秒有效交火窗平均不足或慢帧太多，先试已有的 Vulkan 世界像素档。试验在相同请求帧率下判断。帧间隔明显改善或有效减掉尾部才保留，已经过线的 P95 必须维持。缩放带来的好处不足就恢复。仍吃紧再退到该刷新率所能稳定呈现的低档。回退和过热时的读数也照实保留，供判断各章离 50 FPS 的目标还有多远。 [像素试档](https://github.com/Yokino337088/RevGame/blob/52c0c234faf586d4e3a6164ac5bef1a6bdba93f2/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Bootstrap/Startup/GameAndroidBattlePixelTrial.cs) · [运行中的接线](https://github.com/Yokino337088/RevGame/blob/52c0c234faf586d4e3a6164ac5bef1a6bdba93f2/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Bootstrap/Startup/GameBattleDeviceSettings.cs)
+3. 🎮 新包走 `game.performance.prepare-normal`，逐章传 `chapter` 与 `cards:4`。确认已开战后用 `game.performance.background` 读出当前材质和已加载纹理。隔离会话内用 `game.performance.background-visibility` 先开后关和先关后开对照，交火结束后使用清理入口还原。每章正常开启背景的重复样本才计入验收。分别记下冷机和热机下的刷新率、温度或系统热等级、像素档、出战和增援数量。 [普通局停绘诊断](https://github.com/Yokino337088/RevGame/blob/52c0c234faf586d4e3a6164ac5bef1a6bdba93f2/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Automation/Diagnostics/GamePlayerPerformanceSession.cs)
+
+🔎 真机有 GPU 压力时，先看第 1、4 章屏幕大小变化和背景单笔绘制。帧捕获如果显示片元数学占时间，可以用预先烘好的低分辨率扭曲场做同画面 A/B。若时间主要花在读取纹理，先检查安卓压缩格式、采样和实际像素覆盖。若出现 CPU 侧的尾部，就把时间点对到战斗步、UI/特效准备、GC（系统回收托管内存）和提交等待。可用的设备上，用系统时间线核查送屏和调度。 [Arm Mali GPU 分析](https://developer.arm.com/community/arm-community-blogs/b/mobile-graphics-and-gaming-blog/posts/accelerating-mali-gpu-analysis-using-arm-mobile-studio) · [Perfetto 显示帧时间线](https://perfetto.dev/docs/data-sources/frametimeline)
+
+🧵 **给多核的是能独立计算的一批数据。** 如果热机时能量到主线程在准备大量弹道或特效顶点，就将输入快照放进复用的原生数组，用 Jobs 和 Burst 分批算各自的输出，安排渲染提交前才等待结果。验收比较同粒度的串行本体、排程、等待与提交总耗时，并回放同样的棋局，核对命中和结算。官方示例仓库的新版本使用 Unity 6.2，本工程的 2022.3 可参考数据布局和任务依赖做法。 [Unity Jobs 接口](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Unity.Jobs.IJobParallelFor.html) · [Unity 官方 Jobs 示例](https://github.com/Unity-Technologies/EntityComponentSystemSamples#the-job-system-101)
+
+✅ 这一轮完成 Unity 2022.3.15f1c1 在线重编译，编译错误为 0。31 项策略断言覆盖帧节奏、30 ms 边界、热保护与像素回退。普通局测试结束后返回大厅，逻辑和棋子图集引用清零，关闭采样并恢复编辑态。旧无线入口本轮拒绝连接。六章的 50 FPS 与 P95 < 30 ms 仍需低端 Android 真机验收。 [本轮主干提交](https://github.com/Yokino337088/RevGame/commit/52c0c234faf586d4e3a6164ac5bef1a6bdba93f2)
+
 
 [回《安卓优化》](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96-%E5%AE%89%E5%8D%93%E4%BC%98%E5%8C%96)
