@@ -1,0 +1,104 @@
+{
+  "width": 1124,
+  "height": 632,
+  "camera": "(0.000001, 0.833165, -10.000000) / (0.000000, 0.000000, 0.000000, 1.000000) / 6.232536 / 0.090217\t0.000000\t0.000000\t0.000000\n0.000000\t0.160448\t0.000000\t0.000000\n0.000000\t0.000000\t-0.002001\t-1.000600\n0.000000\t0.000000\t0.000000\t1.000000\n",
+  "backgroundRgbError": {
+    "bg-2p5": {
+      "mae": 1.097777,
+      "max": 21
+    },
+    "bg-5": {
+      "mae": 1.166695,
+      "max": 26
+    }
+  },
+  "captures": {
+    "direct": {
+      "unity": "2022.3.15f1c1",
+      "graphics": "Direct3D11 / Linear",
+      "quality": "Ultra",
+      "editorAB": false,
+      "entries": [
+        {
+          "key": "chapter3",
+          "scene": "GameScene",
+          "renderer": "GameBackground / SpriteRenderer",
+          "material": "Chapter03_Lake_Material",
+          "shader": "RevGame/Background/Chapter03_Lake",
+          "texture": "Chapter03_Lake",
+          "sprite": "Chapter03_Lake",
+          "artRect": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0,
+            "w": 1.0
+          },
+          "packs": "",
+          "settings": "_Strength=1, _Speed=1.05, _WaveHeight=1.5, _FlowDistance=0.141, _RippleStrength=1.69, _Distortion=0.0372, _SpecularStrength=1.32, _SpecularPower=107, _ReflectionStrength=0.471, _ReflectionStretch=0.98, _Caustics=0.99, _BoardProtection=0.65",
+          "width": 1124,
+          "height": 632,
+          "cameraA": "(0.000001, 0.833165, -10.000000) / (0.000000, 0.000000, 0.000000, 1.000000) / 6.232536 / 0.090217\t0.000000\t0.000000\t0.000000\n0.000000\t0.160448\t0.000000\t0.000000\n0.000000\t0.000000\t-0.002001\t-1.000600\n0.000000\t0.000000\t0.000000\t1.000000\n",
+          "cameraB": "(0.000001, 0.833165, -10.000000) / (0.000000, 0.000000, 0.000000, 1.000000) / 6.232536 / 0.090217\t0.000000\t0.000000\t0.000000\n0.000000\t0.160448\t0.000000\t0.000000\n0.000000\t0.000000\t-0.002001\t-1.000600\n0.000000\t0.000000\t0.000000\t1.000000\n",
+          "timeA": 8.882241028908254,
+          "timeB": 9.215574372175695,
+          "effectA": 13.273808479309082,
+          "effectB": 13.907984733581543,
+          "previewA": 2.5,
+          "previewB": 5.0,
+          "wallGap": 0.3629333000000088,
+          "boardRect": {
+            "x": 0.2665647864341736,
+            "y": 0.017999999225139618,
+            "z": 0.46687033772468567,
+            "w": 0.8303200602531433
+          },
+          "phase": "远征第三章首轮准备"
+        }
+      ]
+    },
+    "pcAB": {
+      "unity": "2022.3.15f1c1",
+      "graphics": "Direct3D11 / Linear",
+      "quality": "Ultra",
+      "editorAB": true,
+      "entries": [
+        {
+          "key": "chapter3",
+          "scene": "GameScene",
+          "renderer": "GameBackground / SpriteRenderer",
+          "material": "Chapter03_Lake_Material",
+          "shader": "RevGame/Background/Chapter03_Lake",
+          "texture": "Chapter03_Lake",
+          "sprite": "Chapter03_Lake",
+          "artRect": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0,
+            "w": 1.0
+          },
+          "packs": "background_chapter03_lake",
+          "settings": "_Strength=1, _Speed=1.05, _WaveHeight=1.5, _FlowDistance=0.141, _RippleStrength=1.69, _Distortion=0.0372, _SpecularStrength=1.32, _SpecularPower=107, _ReflectionStrength=0.471, _ReflectionStretch=0.98, _Caustics=0.99, _BoardProtection=0.65",
+          "width": 1124,
+          "height": 632,
+          "cameraA": "(0.000001, 0.833165, -10.000000) / (0.000000, 0.000000, 0.000000, 1.000000) / 6.232536 / 0.090217\t0.000000\t0.000000\t0.000000\n0.000000\t0.160448\t0.000000\t0.000000\n0.000000\t0.000000\t-0.002001\t-1.000600\n0.000000\t0.000000\t0.000000\t1.000000\n",
+          "cameraB": "(0.000001, 0.833165, -10.000000) / (0.000000, 0.000000, 0.000000, 1.000000) / 6.232536 / 0.090217\t0.000000\t0.000000\t0.000000\n0.000000\t0.160448\t0.000000\t0.000000\n0.000000\t0.000000\t-0.002001\t-1.000600\n0.000000\t0.000000\t0.000000\t1.000000\n",
+          "timeA": 25.827882231780507,
+          "timeB": 26.161215575047947,
+          "effectA": 31.836322784423828,
+          "effectB": 33.59016799926758,
+          "previewA": 2.5,
+          "previewB": 5.0,
+          "wallGap": 0.6767751999999518,
+          "boardRect": {
+            "x": 0.2665647864341736,
+            "y": 0.017999999225139618,
+            "z": 0.46687033772468567,
+            "w": 0.8303200602531433
+          },
+          "phase": "远征第三章首轮准备"
+        }
+      ]
+    }
+  },
+  "pcLakePackSha256": "c3b8c9885628968443c974b5b6aa0665a2d647198fb7872b0770ae75a572faa1"
+}
