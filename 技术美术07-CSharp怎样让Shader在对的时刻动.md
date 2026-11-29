@@ -35,6 +35,10 @@ flowchart TD
 
 ♻️ 回收时要知道谁拥有参数。多个系统给一个 Renderer 写变化时，统一读改写可避免互相盖过去；临时接手时保存前值，结束恢复。正式玩法发生与显示提交是两个阶段，降低显示帧率、按预算分帧提交或清掉表现，不应多扣一次血。 [RevGame 棋子表现所有权](https://github.com/Yokino337088/RevGame/blob/eee899b2203ec16c244b1108384346d24d496288/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pieces/PieceView.cs)
 
+## ⏱️ 在正常播放之外验一次中断
+
+♻️ 短效至少要想到四条收尾路径。动画正常走完、计时保护兜底、主动退场、对象借出给另一位。RevGame 的普通死亡让 Tween 和独立期限走同一个出口，先摘下回调，再允许归还。当你把同一组件换给新棋时，检查旧回调、Tween、Timer、参数块和业务 Id。这样即使有回调在下一帧到达，也能按绑定归属判断能不能执行。 [项目的统一退场入口](https://github.com/Yokino337088/RevGame/blob/eee899b2203ec16c244b1108384346d24d496288/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pieces/PieceView.cs) · [本轮复用实测](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E5%AE%9E%E6%88%98-%E6%A3%8B%E5%AD%90%E6%BA%B6%E8%A7%A3%E5%90%8E%E6%80%8E%E6%A0%B7%E5%B9%B2%E5%87%80%E5%9C%B0%E5%9B%9E%E6%B1%A0)
+
 ## 📖 对照项目完整源码与逐行注释
 
 📌 源码取自项目提交 `eee899b2`。展开第一栏可复制完整原文，第二栏逐行对照。注释的 L 后面是项目原文件行号，空行保留原样。

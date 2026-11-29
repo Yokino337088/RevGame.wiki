@@ -51,6 +51,10 @@
 
 🔍 **验收首先要证明真施放，再证明帧写出来。** 第四章使用此技能参数会跑空，`IsUnlocked` 按当前章节名单过滤，`cases=[]` 不能判本招通过。首次实际对局也揭示了截图请求会与另一套取证抢帧，改成帧末读回并等待落盘后，才用从预警到收尾齐全的这一组做 GIF。 [章节筛选](https://github.com/Yokino337088/RevGame/blob/eee899b2203ec16c244b1108384346d24d496288/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Data/Progression/BossSkillCatalog.cs) · [帧末截图接口](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/ScreenCapture.CaptureScreenshot.html)
 
+## 📍 预警范围和粒子飞散各验各的
+
+☄️ 判断目标外是否误留预警时，从 `_Mode` 表示预警的活跃格片反查到棋盘坐标，拿集合和规则并集比对。背景星点和爆炸溢光可以穿过界线，测伤害仍看每段实际的目标事件。**画面之外真正要清掉的是本轮格片、覆盖参数和退场时的任务订阅。**
+
 ## 📖 对照项目完整源码与逐行注释
 
 📌 源码取自项目提交 `eee899b2`。展开第一栏可复制完整原文，第二栏逐行对照。注释的 L 后面是项目原文件行号，空行保留原样。
@@ -1522,4 +1526,4 @@ fixed4 finishTileShaded(v2f i,float light,float shade) {
 
 ---
 
-[栏目目录](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF) · [上一篇 · 把大厅水波调柔一点](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E5%AE%9E%E6%88%98-%E6%8A%8A%E5%A4%A7%E5%8E%85%E6%B0%B4%E6%B3%A2%E8%B0%83%E6%9F%94%E4%B8%80%E7%82%B9) · [下一篇 · 技术美术总结](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E6%80%BB%E7%BB%93)
+[栏目目录](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF) · [上一篇 · 把大厅水波调柔一点](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E5%AE%9E%E6%88%98-%E6%8A%8A%E5%A4%A7%E5%8E%85%E6%B0%B4%E6%B3%A2%E8%B0%83%E6%9F%94%E4%B8%80%E7%82%B9) · [下一篇 · 棋子溶解回池实战](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E5%AE%9E%E6%88%98-%E6%A3%8B%E5%AD%90%E6%BA%B6%E8%A7%A3%E5%90%8E%E6%80%8E%E6%A0%B7%E5%B9%B2%E5%87%80%E5%9C%B0%E5%9B%9E%E6%B1%A0)
