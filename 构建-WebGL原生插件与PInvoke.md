@@ -49,7 +49,13 @@ private static extern IntPtr GameCore_Create();
 
 ## 退出以后，怎么让网页也停下来
 
-早期只叫 Unity 自己退出，浏览器标签页还在，画面也留在最后一张。**先保存，等正在执行的游戏代码返回，再交给网页收尾。** `GameFlow.RequestQuit` 先提交存档相关设置，通过 `RevGameBrowser.jslib` 发 `revgame:quit`（告诉网页要退出的消息）。页面再调一次 `unityInstance.Quit()`，最多等 1,500 毫秒并请求关闭标签页。浏览器保留普通标签页时，`?exit=1` 显示「已退出游戏」，点「重新进入」才重建游戏实例。 [网页模板源码](https://github.com/Yokino337088/RevGame/blob/35ddce219bf8549274665f8214e8c6f1f4cb5043/RevGame_Client/UnityProject/RevGame.Unity/Assets/WebGLTemplates/RevGameFullscreen/index.html) · [浏览器关闭窗口规则](https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-window-close-dev)
+早期只叫 Unity 自己退出，浏览器标签页还在，画面也留在最后一张。**先保存，等正在执行的游戏代码返回，再交给网页收尾。** 当时的网页模板收到 `RevGameBrowser.jslib` 发来的 `revgame:quit`，接着调用 `unityInstance.Quit()`，最多等 1,500 毫秒并请求关闭标签页。浏览器保留普通标签页时，`?exit=1` 显示「已退出游戏」，点「重新进入」才重建游戏实例。 [当时的网页模板](https://github.com/Yokino337088/RevGame/blob/35ddce219bf8549274665f8214e8c6f1f4cb5043/RevGame_Client/UnityProject/RevGame.Unity/Assets/WebGLTemplates/RevGameFullscreen/index.html) · [浏览器关闭窗口规则](https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-window-close-dev)
+
+### 💾 确认浏览器写入之后再离开
+
+🔎 **游戏把文件写进内存之后，浏览器还有一次真正入库的工作。** WebGL 通过 IndexedDB（浏览器的本地数据库）保存游戏进度、设置和无尽续档。这版 Unity 会用定时器补做排队中的同步，退出收尾又会清除定时器，所以代码请求保存之后，还要等浏览器确认。浏览器按网址所在的位置恢复原来的存档。 [Unity 存档目录](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Application-persistentDataPath.html) · [Emscripten 文件同步](https://emscripten.org/docs/api_reference/Filesystem-API.html)
+
+🧰 **现在先提交待保存的设置和积分，等 Player 停止，再等原先在途的事务结束并确认最后一次写回。** 页面只有拿到写入成功的回调才会关页或显示「已保存并退出游戏」。写入失败时，保留这一页供玩家重试。重新打开同一浏览器的同一试玩地址，就沿用原来的站点存档。 [退出与存档修复](https://github.com/Yokino337088/RevGame/commit/f3288d243d37cdccb3b2154dd8daca5a01fc3306) · [正式 WebGL 构建](https://github.com/Yokino337088/RevGame/actions/runs/46182314963)
 
 ## ✅ 当时到决斗里查了什么
 
