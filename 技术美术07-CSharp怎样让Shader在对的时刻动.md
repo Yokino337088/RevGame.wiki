@@ -39,6 +39,14 @@ flowchart TD
 
 ♻️ 短效至少要想到四条收尾路径。动画正常走完、计时保护兜底、主动退场、对象借出给另一位。RevGame 的普通死亡让 Tween 和独立期限走同一个出口，先摘下回调，再允许归还。当你把同一组件换给新棋时，检查旧回调、Tween、Timer、参数块和业务 Id。这样即使有回调在下一帧到达，也能按绑定归属判断能不能执行。 [项目的统一退场入口](https://github.com/Yokino337088/RevGame/blob/eee899b2203ec16c244b1108384346d24d496288/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pieces/PieceView.cs) · [本轮复用实测](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E5%AE%9E%E6%88%98-%E6%A3%8B%E5%AD%90%E6%BA%B6%E8%A7%A3%E5%90%8E%E6%80%8E%E6%A0%B7%E5%B9%B2%E5%87%80%E5%9C%B0%E5%9B%9E%E6%B1%A0)
 
+## ⏱️ 持续时间、按帧取样和参数寿命分别管什么
+
+🎛️ **进度是输入，Shader 负责根据收到的值画当前样子。** 举个示意。一个效果持续 `0.4s`，播到 `0.18s` 时连续进度就是 `0.45`。如果 C# 规定只提交 6 个等距样本，从 `0` 到 `1` 按 `floor(p*5)/5` 取，当前会提交 `0.4`。这是讲离散取样的例子，实际帧表以项目为准。RevGame 的 `ElementalImpact.shader` 接收 C# 的离散 `_Progress`。暂停在一个关键帧看效果时，轮廓和颜色应能与这份输入对得上。 [元素特效源码的进度约定](https://github.com/Yokino337088/RevGame/blob/eee899b2203ec16c244b1108384346d24d496288/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameShader/Combat/ElementalImpact.shader#L1-L38)
+
+🧩 **时间要选一个主人。** 大厅可以用连续时间表现按秒流动，玩法触发的命中效果则可由 C# 送入明确进度。若程序同时读全局 `_Time` 和每对象 `_Progress`，先说明哪个控制整体消失，哪个只负责一直滚的细纹。停住一个对象的进度时，第二个对象可照常播放。 [Unity 内置时间变量](https://docs.unity3d.com/2022.3/Documentation/Manual/SL-UnityShaderVariables.html)
+
+🧪 **验第二次借出比只看首播更容易查串状态。** 给 A 和 B 提交 `0.25` 与 `0.75`，只终止 A 并回池，再把同一个实例借给 C。检查 C 的 Renderer（实际提交绘制的组件）在首帧现用参数，B 继续在自己的时间线上，旧 A 的回调也没有再写回来。找代码时沿「谁写属性块、谁停回调、谁清覆盖」三处走。清掉实例覆盖后它会回落到材质值，默认值也值得一块儿看。 [Unity Renderer 参数块](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Renderer.SetPropertyBlock.html) · [RevGame 回池实拍与源码](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E5%AE%9E%E6%88%98-%E6%A3%8B%E5%AD%90%E6%BA%B6%E8%A7%A3%E5%90%8E%E6%80%8E%E6%A0%B7%E5%B9%B2%E5%87%80%E5%9C%B0%E5%9B%9E%E6%B1%A0)
+
 ## 📖 对照项目完整源码与逐行注释
 
 📌 源码取自项目提交 `eee899b2`。展开第一栏可复制完整原文，第二栏逐行对照。注释的 L 后面是项目原文件行号，空行保留原样。

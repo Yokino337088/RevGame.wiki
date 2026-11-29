@@ -40,6 +40,14 @@
 
 🤖 写实战任务可以指定三项判卷。截图要带阶段名；阶段要有数值读回，例如 `_Dissolve` 单调增加；下一位借用者要核对实例 ID 和新角色 ID。再告诉 AI 哪些是临时测试素材，超时后先退场，再删本轮文件。完成标准就能用场景证据检查。 [本轮可复跑模板](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E5%AE%9E%E6%88%98-%E6%A3%8B%E5%AD%90%E6%BA%B6%E8%A7%A3%E5%90%8E%E6%80%8E%E6%A0%B7%E5%B9%B2%E5%87%80%E5%9C%B0%E5%9B%9E%E6%B1%A0)
 
+## 🤖 给 AI 一份它能实测的任务
+
+🧩 **把愿望翻译成可核对的输入与输出。** 例如「请在 RevGame 的 Built-in 测试工程，从当前大厅 Renderer 读取实际材质和 `_RegionMask`。固定相机和背景时间，复制材质，仅将 `_WaterAmount` 由 `0.006` 改为 `0.002`。水塘区域比对实际偏移，屋顶找一个边缘作参照。读取最终生效的键，再把显示恢复。附上真实帧、测试模式和读回结果。」AI 就能从 Shader、材质和 C# 找到每个值的主人，也知道何时该认为工作完成。 [大厅复跑步骤](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E5%AE%9E%E6%88%98-%E6%8A%8A%E5%A4%A7%E5%8E%85%E6%B0%B4%E6%B3%A2%E8%B0%83%E6%9F%94%E4%B8%80%E7%82%B9)
+
+🧪 **给 AI 两个能失败的反例。** 先让对照用同一个时间，之后给水区的遮罩临时设为零，在测试副本上看水波偏移消失时是否仍有亮纹。这能独立验证「取图怎么扭」和「颜色怎么加」。再走一次退出重入，防止参数写到了共享材质或上一轮视图继续持有旧覆盖。Frame Debugger 中的实际材质与截图可互相证实，像素读数和设置都能追。 [Renderer 覆盖](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Renderer.SetPropertyBlock.html) · [Unity Frame Debugger](https://docs.unity3d.com/2022.3/Documentation/Manual/FrameDebugger.html)
+
+📝 把工程和平台都写进去。项目既有 `CGPROGRAM` 示例可当 Built-in 参考。若目标是 URP 或 Shader Graph，先核对生成目标、实际 Pass 与 UI 裁剪接口再迁移。最后请 AI 分别给出「改了哪份规则」「样本中实际确认什么」「哪些条件尚未实测」。别收一句“效果很炫”就走，下一位能按同一处坐标按出同样的结果才好接手。 [Unity 渲染管线](https://docs.unity3d.com/2022.3/Documentation/Manual/render-pipelines-overview.html) · [Unity 的着色语言与目标](https://docs.unity3d.com/2022.3/Documentation/Manual/SL-ShadingLanguage.html)
+
 ## 📖 对照项目完整源码与逐行注释
 
 📌 源码取自项目提交 `eee899b2`。展开第一栏可复制完整原文，第二栏逐行对照。注释的 L 后面是项目原文件行号，空行保留原样。

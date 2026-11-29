@@ -55,6 +55,14 @@
 
 ☄️ 判断目标外是否误留预警时，从 `_Mode` 表示预警的活跃格片反查到棋盘坐标，拿集合和规则并集比对。背景星点和爆炸溢光可以穿过界线，测伤害仍看每段实际的目标事件。**画面之外真正要清掉的是本轮格片、覆盖参数和退场时的任务订阅。**
 
+## 🎯 先证明画了哪几张格片，再证明格子里面怎么亮
+
+♟️ **预警的棋盘范围是逻辑集合。** 流星案例如 `(1,2)` 中心半径 1，横纵两轴每轴距离最多 1 都计入方格范围。多段重叠的格子只进一次预警名单。可以用一个小表核对，把「预计位置」和当前开着的预警 Renderer（实际提交绘制的格片）反查坐标逐个比对。这个集合收尾后应该为空。 [棋盘 C# 的预警与撤回](https://github.com/Yokino337088/RevGame/blob/eee899b2203ec16c244b1108384346d24d496288/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Board/Boss/BoardView.BossSkills.cs)
+
+🎨 **格片已经提交，片元只算“你在这张片里面什么位置”。** 当局部距离 `dist=0.4` 时，进度 `t=0.6` 的 `step(dist,t)` 得 1。若另一点距离 `0.9`，则得 0。两点还可能因格边或斜纹有颜色贡献。C# 汇报实际受伤事件时，再对照当段的格子和活棋。红斜纹很醒目，伤害计算仍要拿正确的一段回执来作证。 [预警片元源码](https://github.com/Yokino337088/RevGame/blob/eee899b2203ec16c244b1108384346d24d496288/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameShader/Combat/BossSkill.shader) · [GPU 生成覆盖候选](https://learn.microsoft.com/en-us/windows/win32/direct3d11/d3d10-graphics-programming-guide-rasterizer-stage-rules)
+
+🧪 做一个边界检查，让一颗测试棋走出当前段覆盖范围，观察原位预警、命中与状态回执。用计划格和实际绘制集合核对空间，再用每段扣血记录核对玩法。只听到“砰”一声，不能替一格棋签收伤害。 [格面和规则位置的基本坐标](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF09-%E6%A3%8B%E7%9B%98%E7%9A%84%E7%BA%BF%E5%92%8C%E5%8D%B1%E9%99%A9%E6%A0%BC%E6%80%8E%E4%B9%88%E7%94%BB)
+
 ## 📖 对照项目完整源码与逐行注释
 
 📌 源码取自项目提交 `eee899b2`。展开第一栏可复制完整原文，第二栏逐行对照。注释的 L 后面是项目原文件行号，空行保留原样。
