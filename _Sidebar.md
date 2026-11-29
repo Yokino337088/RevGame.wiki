@@ -180,6 +180,7 @@
   - 🌊 [实战 · 把大厅水波调柔一点](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E5%AE%9E%E6%88%98-%E6%8A%8A%E5%A4%A7%E5%8E%85%E6%B0%B4%E6%B3%A2%E8%B0%83%E6%9F%94%E4%B8%80%E7%82%B9)
   - ☄️ [实战 · Boss 危险格为什么只亮目标格](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E5%AE%9E%E6%88%98-Boss%E5%8D%B1%E9%99%A9%E6%A0%BC%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%AA%E4%BA%AE%E7%9B%AE%E6%A0%87%E6%A0%BC)
   - ♟️ [实战 · 棋子溶解后怎样干净地回池](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E5%AE%9E%E6%88%98-%E6%A3%8B%E5%AD%90%E6%BA%B6%E8%A7%A3%E5%90%8E%E6%80%8E%E6%A0%B7%E5%B9%B2%E5%87%80%E5%9C%B0%E5%9B%9E%E6%B1%A0)
+  - ⚡ [实战 · 棋子升星的雷暴是怎么画的](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E5%AE%9E%E6%88%98-%E6%A3%8B%E5%AD%90%E5%8D%87%E6%98%9F%E7%9A%84%E9%9B%B7%E6%9A%B4%E6%98%AF%E6%80%8E%E4%B9%88%E7%94%BB%E7%9A%84)
   - 🧪 [技术美术总结](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E6%80%BB%E7%BB%93)
 - 🗓️ [开发日志](https://github.com/Yokino337088/RevGame/wiki/%E5%BC%80%E5%8F%91%E6%97%A5%E5%BF%97)
   - [2026 年 11 月 23 日](https://github.com/Yokino337088/RevGame/wiki/%E5%BC%80%E5%8F%91%E6%97%A5%E5%BF%97-2026-11-23)
