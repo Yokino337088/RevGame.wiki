@@ -9,4 +9,5 @@
 - **遇到卡顿或棘手问题**，看我们怎么把问题重现、一步步找到原因。第一次看数字，从性能压测（让游戏重复跑同样的重活，再量快慢）导论读。 [《攻坚》](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A) · [性能压测导论](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AF%BC%E8%AE%BA)
 - 🖥️ **想从 Unity 入门游戏服务端**，看 Fantasy 怎样接两位玩家、给他们分房间并校验每一手棋。 [《攻坚 → 服务端》](https://github.com/Yokino337088/RevGame/wiki/%E6%9C%8D%E5%8A%A1%E7%AB%AF)
 - 📦 **想把自己的包跑起来**，从识别文件、检查运行到上线按顺序走。 [《构建》](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
+- 🎨 **想知道游戏画面怎么画出来**，从 CPU、GPU 和 Shader 读到水波、弹幕、UI，跟着项目里的效果动手。 [《技术美术》](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF)
 - **想查哪天改了什么**，看按日期更新的实测和版本记录。 [《开发日志》](https://github.com/Yokino337088/RevGame/wiki/%E5%BC%80%E5%8F%91%E6%97%A5%E5%BF%97)
