@@ -18,6 +18,8 @@
     - [12. 同一盘棋为什么要换一种写法](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%B6%E6%9E%8412-%E5%90%8C%E4%B8%80%E7%9B%98%E6%A3%8B%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E6%8D%A2%E4%B8%80%E7%A7%8D%E5%86%99%E6%B3%95)
     - [13. 同一个功能怎样测准再发到不同平台](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%B6%E6%9E%8413-%E5%90%8C%E4%B8%80%E4%B8%AA%E5%8A%9F%E8%83%BD%E6%80%8E%E6%A0%B7%E6%B5%8B%E5%87%86%E5%86%8D%E5%8F%91%E5%88%B0%E4%B8%8D%E5%90%8C%E5%B9%B3%E5%8F%B0)
     - 🧪 [架构总结](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%B6%E6%9E%84%E6%80%BB%E7%BB%93)
+  - 🧩 [Panel和Part的概念区分](https://github.com/Yokino337088/RevGame/wiki/Panel%E5%92%8CPart%E7%9A%84%E6%A6%82%E5%BF%B5%E5%8C%BA%E5%88%86)
+    - 🎮 [Panel 和 Part 怎么选 · RevGame 实战](https://github.com/Yokino337088/RevGame/wiki/Panel%E5%92%8CPart%E6%80%8E%E4%B9%88%E9%80%89-%E4%BB%A5RevGame%E8%AE%BE%E7%BD%AE%E5%92%8C%E6%97%A0%E5%B0%BD%E6%9A%82%E5%81%9C%E4%B8%BA%E4%BE%8B)
   - 🤖 [AI自动化工作流](https://github.com/Yokino337088/RevGame/wiki/AI%E8%87%AA%E5%8A%A8%E5%8C%96%E5%B7%A5%E4%BD%9C%E6%B5%81)
     - 🧭 [总论](https://github.com/Yokino337088/RevGame/wiki/AI%E8%87%AA%E5%8A%A8%E5%8C%96%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%80%BB%E8%AE%BA)
     - [01. 怎样让 AI 按项目规矩写代码](https://github.com/Yokino337088/RevGame/wiki/AI%E8%87%AA%E5%8A%A8%E5%8C%96%E5%B7%A5%E4%BD%9C%E6%B5%81-01-%E6%80%8E%E6%A0%B7%E8%AE%A9-AI-%E6%8C%89%E9%A1%B9%E7%9B%AE%E8%A7%84%E7%9F%A9%E5%86%99%E4%BB%A3%E7%A0%81)
