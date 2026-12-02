@@ -2,6 +2,9 @@
 
 [上一篇｜输入怎样封成连续的整帧](https://github.com/Yokino337088/RevGame/wiki/%E8%BE%93%E5%85%A5%E6%80%8E%E6%A0%B7%E5%B0%81%E6%88%90%E8%BF%9E%E7%BB%AD%E7%9A%84%E6%95%B4%E5%B8%A7) · [第 4 篇，共 8 篇](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A5) · [下一篇｜RevGameCore 怎样算出同一个结果](https://github.com/Yokino337088/RevGame/wiki/RevGameCore%E6%80%8E%E6%A0%B7%E7%AE%97%E5%87%BA%E5%90%8C%E4%B8%80%E4%B8%AA%E7%BB%93%E6%9E%9C)
 
+
+🔍 **本页容易漏掉的边界。** 跨 C# 与 C++ 前核对协议、整数单位和字节布局。回执同时读成功状态与输出时刻。
+
 ## 🌉 先看桥的两端是谁
 
 - **C# 宿主**是组织这局的人。它管理连接、席位、准备、帧号、场景和显示。它用 `DuelCorePipe` 建一个独立原生实例，交付两席都齐备的一帧。
@@ -27,6 +30,29 @@ C# 用 **P/Invoke（从 C# 等托管代码调用原生函数）**接到这两个
 
 ✅ **同一局也可以有多把句柄。** LAN 黑方有权威实例和本端确认副本，预测给自己另开实例。它们用同一套规则，各自持有自己的状态和队列。每个句柄在自己的宿主线程有单一所有者。C# 用 `SafeHandle` 管理原生实例的释放，在退出或异常时统一销毁。换局或退出时释放当前实例，不能把旧句柄留给下一局复用。 [原生 Pipe 的私有状态](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L19-L53) · [SafeHandle 的收尾](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L98-L119) · [决斗清理](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Services/Pvp/PvpService.Duel.cs#L747-L786)
 
+
+🧩 **项目中的 P/Invoke 声明。** 写下这一段使用的帧号、序号或摘要，再对照接下来的实际读取者。
+
+```csharp
+// 保存本步得到的 CallingConvention，下面的计算或调用以它为输入。
+[DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+// 原生同步写入托管缓冲并返回实际字节数，缓冲所有权仍在 C#。
+// 通过 GameCore_Read 执行这一层的动作；顺着实参查输入来自哪里。
+private static extern int GameCore_Read(Handle handle, [Out] byte[] buffer, int size);
+// 保存本步得到的 CallingConvention，下面的计算或调用以它为输入。
+[DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+// 空缓冲查询所需字节数，实际保存要求两侧 FIFO 都已消费完。
+// 得到或使用带有正确版本与帧号的状态恢复点。
+private static extern int GameCore_SaveCheckpoint(Handle handle, [Out] byte[]? buffer, int capacity);
+// 保存本步得到的 CallingConvention，下面的计算或调用以它为输入。
+[DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+// 校验同局检查点后一次提交，并写回恢复帧的显示基线。
+// 得到或使用带有正确版本与帧号的状态恢复点。
+private static extern int GameCore_RestoreCheckpoint(Handle handle, byte[] buffer, int size, [Out] byte[] snapshot, int capacity);
+```
+
+[原始源码 · DuelCorePipe.cs 第 123–131 行](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L123-L131)
+
 ## 🧱 字节格式从最简单的一帧看
 
 字段统一用 **小端（先写低位字节）32 位整数**，每个整数占 4 字节。比如 111 的十六进制是 `6F`，进包就写成 `6F 00 00 00`。每两个十六进制字符是一字节。C# 的 `Write` 从低位开始拆，C++ 的 `ReadWord` 按相同次序拼回来。
@@ -49,6 +75,30 @@ C# 用 **P/Invoke（从 C# 等托管代码调用原生函数）**接到这两个
 
 [C# 写五个字](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L203-L223) · [小端读写](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Include/WireWords.h#L7-L30) · [C++ 逐字段校验](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L128-L152) · [联机拒绝本地测试帧](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Services/Pvp/PvpService.Duel.cs#L641-L654)
 
+
+🧩 **C# 写五个字。** 对同一目标核对是否命中、生命差值和该次回执。
+
+```csharp
+    // 通过 Write 执行这一层的动作；顺着实参查输入来自哪里。
+    Write(_frame, 3, (packed & InputMask) | ((packed & NoDamageFrame) >> InputBits));
+    // 通过 Write 执行这一层的动作；顺着实参查输入来自哪里。
+    Write(_frame, 4, (packed >> InputBits) & InputMask);
+    // 一次送一整帧并及时消费结果，输入和输出 FIFO 都有固定容量。
+    // 按实际逻辑帧判定能否继续，保持顺序和范围。
+    if (GameCore_Write(_handle, _frame, _frame.Length) != 1 ||
+        // 通过 GameCore_Read 执行这一层的动作；顺着实参查输入来自哪里。
+        GameCore_Read(_handle, _output, _output.Length) != _output.Length || Read(0) != frame)
+    {
+        // 报告本次具体错误，这条路径不继续走。
+        throw new InvalidOperationException("原生 FIFO 拒绝封帧或输出序号分歧。");
+    }
+    // 通过 ReadSnapshot 执行这一层的动作；顺着实参查输入来自哪里。
+    ReadSnapshot();
+}
+```
+
+[原始源码 · DuelCorePipe.cs 第 214–223 行](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L214-L223)
+
 ## 📬 接纳、执行、发布，中间隔着什么
 
 **FIFO 是先放进去的先被取走的队列。** 原生一个实例有输入和输出两个环，每个容量 128 条。两个环各有自己的读位置和条数。输入环就像待办，输出环是已经做完但还未领走的结果。宿主当前按帧立即写和读，C API 的两段仍各自有意义。
@@ -67,11 +117,56 @@ sequenceDiagram
     H->>H: 核对帧号并更新快照
 ```
 
+
+🧩 **C++ 逐字段校验。** 写下这一段使用的帧号、序号或摘要，再对照接下来的实际读取者。
+
+```cpp
+    // 这里到达本分支的返回点。调用方用这项结果决定后续是否继续或已完成。
+    return 0;
+}
+// 只有全包校验通过，才能把该帧放入 FIFO 并提升连续上界。
+// 保存本步得到的 Capacity]，下面的计算或调用以它为输入。
+pipe->Input[(pipe->ReadInput + pipe->InputCount) % Capacity] =
+    // 这一行定义或读取当前步骤要用的值，随上方的语句一起理解。
+    InputPacket{static_cast<int32_t>(frame), static_cast<int32_t>(first), static_cast<int32_t>(second)};
+// 更新维护的索引或计数，下一次从新的位置读取。
+++pipe->InputCount;
+// 把这次席位输入封为正式帧，之后按封好的内容复算。
+++pipe->LastSealed;
+// 这里到达本分支的返回点。调用方用这项结果决定后续是否继续或已完成。
+return 1;
+```
+
+[原始源码 · GameCoreExport.cpp 第 145–152 行](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L145-L152)
+
 ### 写入先把整包检查完
 
 `GameCore_Write` 先查句柄、故障状态和版本。对普通帧再核对操作、长度、是否开过局、连续性和黑白两席的位布局。所有字段通过，且输入环还有空位，才复制整帧并推进 `LastSealed`（已经接纳的最后连续帧号）。**写入返回 1 表示接纳成功。** 这条整帧的写入路径只更新输入环和接纳上界，世界仍等着下一次读取来驱动执行。
 
 `GameCore_Read` 先确保宿主给了至少 100 字节的目标缓冲，再调用 `Drain`。只要输入环还有材料且输出环有空位，就按序把一个个整帧交给 `DuelWorld.Advance`。每步的结果先进输出环；一次 `Read` 交回最早一个。输出环满了会先停在下一帧前。这叫**背压（下游接不住时，让上游放慢）**。留住等待的输入和还没领取的结果，保证需要的判定和命中不会因队列忙而丢掉。
+
+
+🧩 **写回实际字节。** 先找输入和拒绝分支，再看哪一条语句才真正写出结果。
+
+```cpp
+// 通过 GameCore_Read 执行这一层的动作；顺着实参查输入来自哪里。
+int32_t GameCore_Read(void* handle, uint8_t* data, int32_t capacity)
+{
+    // 保存本步得到的 pipe，下面的计算或调用以它为输入。
+    auto* pipe = static_cast<Pipe*>(handle);
+    // 条件成立才走下面的分支。通过与拒绝的输入都要分开检查。
+    if (!pipe || !data || capacity < OutputBytes || pipe->Fault)
+    {
+        // 这里到达本分支的返回点。调用方用这项结果决定后续是否继续或已完成。
+        return -1;
+    }
+    // 通过 Drain 执行这一层的动作；顺着实参查输入来自哪里。
+    Drain(*pipe);
+    // 条件成立才走下面的分支。通过与拒绝的输入都要分开检查。
+    if (pipe->Fault)
+```
+
+[原始源码 · GameCoreExport.cpp 第 156–164 行](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L156-L164)
 
 ### 实跑把第 111 帧的写读拆开看
 
@@ -97,7 +192,47 @@ sequenceDiagram
 | 没有已执行和可执行的结果 | `Read = 0` | 等待新帧。不能拿上次缓冲里的旧数据冒充输出 |
 | 内核拒绝已经入队的帧 | 实例标记故障，后续读写失败 | 停止使用这个实例，按当前局的错误路径收尾 |
 
+
+🧩 **读取才驱动 Drain。** 先找输入和拒绝分支，再看哪一条语句才真正写出结果。
+
+```cpp
+    // 通过 WriteSnapshot 执行这一层的动作；顺着实参查输入来自哪里。
+    WriteSnapshot(data, pipe->Output[pipe->ReadOutput]);
+    // 保存本步得到的 pipe->ReadOutput，下面的计算或调用以它为输入。
+    pipe->ReadOutput = (pipe->ReadOutput + 1) % Capacity;
+    // 更新维护的索引或计数，下一次从新的位置读取。
+    --pipe->OutputCount;
+    // 这里到达本分支的返回点。调用方用这项结果决定后续是否继续或已完成。
+    return OutputBytes;
+}
+```
+
+[原始源码 · GameCoreExport.cpp 第 172–176 行](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L172-L176)
+
 ## ⚙ 开局包和输出包用同一套清晰的布局
+
+
+🧩 **读取才驱动 Drain。** 先找输入和拒绝分支，再看哪一条语句才真正写出结果。
+
+```cpp
+    // 条件成立才走下面的分支。通过与拒绝的输入都要分开检查。
+    if (pipe->OutputCount == 0)
+    {
+        // 这里到达本分支的返回点。调用方用这项结果决定后续是否继续或已完成。
+        return 0;
+    }
+    // 通过 WriteSnapshot 执行这一层的动作；顺着实参查输入来自哪里。
+    WriteSnapshot(data, pipe->Output[pipe->ReadOutput]);
+    // 保存本步得到的 pipe->ReadOutput，下面的计算或调用以它为输入。
+    pipe->ReadOutput = (pipe->ReadOutput + 1) % Capacity;
+    // 更新维护的索引或计数，下一次从新的位置读取。
+    --pipe->OutputCount;
+    // 这里到达本分支的返回点。调用方用这项结果决定后续是否继续或已完成。
+    return OutputBytes;
+}
+```
+
+[原始源码 · GameCoreExport.cpp 第 168–176 行](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/GameCoreExport.cpp#L168-L176)
 
 ### 怎么把 100 字节读回角色结果
 
@@ -127,6 +262,27 @@ sequenceDiagram
 
 **输出字段和恢复字段的范围不同。** 保留屏幕要用的一份值，开销小也好检查。想从第 111 帧存档并继续执行第 112 帧，应另存原生检查点。不要反过来用 `DuelSnapshot` 拼一个原生世界。 [C# 快照解码](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L270-L297) · [C++ 快照构造](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L237-L295) · [检查点与回放](https://github.com/Yokino337088/RevGame/wiki/%E6%96%AD%E7%BA%BF%E6%80%8E%E6%A0%B7%E8%A1%A5%E5%B8%A7%EF%BC%8C%E5%BD%95%E5%83%8F%E6%80%8E%E6%A0%B7%E7%BB%AD%E8%B7%91)
 
+
+🧩 **C# 按下标解码和拼字节。** 写下这一段使用的帧号、序号或摘要，再对照接下来的实际读取者。
+
+```csharp
+    // 保存本步得到的 Snapshot，下面的计算或调用以它为输入。
+    Snapshot = new DuelSnapshot { Frame = Read(0), Result = Read(1), FirstX = Read(2), FirstHealth = Read(3),
+        // 保存本步得到的 FirstEnergy，下面的计算或调用以它为输入。
+        FirstEnergy = Read(4), FirstAction = Read(5), FirstAge = Read(6), FirstFacing = Read(7),
+        // 保存本步得到的 SecondX，下面的计算或调用以它为输入。
+        SecondX = Read(8), SecondHealth = Read(9), SecondEnergy = Read(10), SecondAction = Read(11),
+        // 以同一逻辑时刻的摘要验对齐，画面差异与这个摘要各有证据。
+        SecondAge = Read(12), SecondFacing = Read(13), FirstHit = Read(14), SecondHit = Read(15), Hash = Read(16),
+        // 保存本步得到的 FirstY，下面的计算或调用以它为输入。
+        FirstY = Read(17), SecondY = Read(18), FirstOptions = Read(19), SecondOptions = Read(20),
+        // 保存本步得到的 FirstCombo，下面的计算或调用以它为输入。
+        FirstCombo = Read(21), SecondCombo = Read(22), FirstStun = Read(23), SecondStun = Read(24) };
+}
+```
+
+[原始源码 · DuelCorePipe.cs 第 273–279 行](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L273-L279)
+
 ### 开局先准备规则和种子
 
 开局用操作号 1。当前的包由 **协议版本、操作号、72 个配置字、种子的低 32 位和高 32 位**组成，共 76 个 32 位字，也就是 304 字节。种子是让伪随机序列可复现的起点。RevGame 依次读取局标识**每个 UTF-16 代码单元的小端两字节**得到一个 64 位值，之后拆开传入。两个端用同局标识才能得到同样的种子。不要用随进程变化的字符串哈希替代。
@@ -135,11 +291,59 @@ C++ 读取这些字后验证长度与字段范围，按种子的低字和高字�
 
 🛠 数值通过 `Duel.v1.json`、策划表和 `GenerateDuelConfig.py` 接入。生成器写出 C# 和 C++ 各自需要的布局，宿主按角色选配置。改 50 毫秒、增加一个输入字段或重排配置字时，要核对生成器、原生解包、联机握手、检查点与录像识别。两个端分别手填，最容易留下「能开局但某招距离不一致」的问题。 [配置与指纹生成](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Config/GenerateDuelConfig.py#L39-L96) · [实际 C# 帧步长和角色配置](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelConfig.Generated.cs#L44)
 
+
+🧩 **原生规则初始检查。** 写下这一段使用的帧号、序号或摘要，再对照接下来的实际读取者。
+
+```cpp
+// 通过 Start 执行这一层的动作；顺着实参查输入来自哪里。
+bool DuelWorld::Start(const Settings& settings, uint64_t seed)
+{
+    // 保存本步得到的 frameLimit，下面的计算或调用以它为输入。
+    const int32_t frameLimit = settings[3];
+    // 条件成立才走下面的分支。通过与拒绝的输入都要分开检查。
+    if (Valid || settings[0] < 1 || settings[0] > 10000 || settings[1] < 1000 || settings[1] > 100000 ||
+        // 这一行定义或读取当前步骤要用的值，随上方的语句一起理解。
+        settings[2] < 1 || settings[2] > 1000 || (frameLimit != 0 && (frameLimit < 10 || frameLimit > 10000)) ||
+        // 这一行定义或读取当前步骤要用的值，随上方的语句一起理解。
+        settings[4] < 1 || settings[4] >= settings[1] || settings[5] < 1 || settings[5] > 1000 ||
+        // 这一行定义或读取当前步骤要用的值，随上方的语句一起理解。
+        settings[6] < 0 || settings[6] > settings[5] || settings[7] < 0 || settings[7] > settings[5] ||
+        // 这一行继续填写同一调用的参数。参数位置按定义读取。
+        settings[8] != FrameMilliseconds)
+```
+
+[原始源码 · DuelWorld.cpp 第 23–30 行](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L23-L30)
+
 ## 🧩 放大的对战桥如何用同一原则
 
 较大的对战工程可能有独立模拟线程、多种消息和不同传输方式。宿主先将同帧命令全部写进桥，然后更新连续可执行上界。读回的字节按消息头和长度拆开，逐条交给显示消费者。预算用完时留住已读偏移，下一轮从干净边界继续。这里能借鉴的是**版本化消息、一个实例一个所有者、先交齐再放行、按实际完成才发布**。
 
 RevGame 只有两个决斗者和固定形状的消息，宿主主动在读操作中完成步进，输出也是同样大小的快照。这个同步走法让「接纳」「执行」「展示」可以在单元测试里逐项观察。如果以后增加独立线程，应补明所有权交接和队列同步方式。FIFO 的先后顺序本身并不保护两条线程同时修改计数器。
+
+
+🧩 **原生规则初始检查。** 对同一目标核对是否命中、生命差值和该次回执。
+
+```cpp
+    // 按循环定义读取候选的顺序和范围；每项还要过内部条件。
+    for (const Seat seat : SeatOrder)
+    {
+        // 保存本步得到的 fighter，下面的计算或调用以它为输入。
+        Fighter& fighter = Fighters[seat];
+        // 保存本步得到的 fighter.Facing，下面的计算或调用以它为输入。
+        fighter.Facing = seat == Black ? 1 : -1;
+        // 保存本步得到的 fighter.X，下面的计算或调用以它为输入。
+        fighter.X = FixedPoint::FromRaw(-fighter.Facing * Config[4]);
+        // 保存本步得到的 fighter.Hp，下面的计算或调用以它为输入。
+        fighter.Hp = Config[0];
+    }
+    // 保存本步得到的 Valid，下面的计算或调用以它为输入。
+    Valid = true;
+    // 这里到达本分支的返回点。调用方用这项结果决定后续是否继续或已完成。
+    return true;
+}
+```
+
+[原始源码 · DuelWorld.cpp 第 64–73 行](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Source/DuelWorld.cpp#L64-L73)
 
 ## 🧪 下断点和跑检查
 
@@ -151,3 +355,20 @@ RevGame 只有两个决斗者和固定形状的消息，宿主主动在读操作
 [平台入口选择](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Pvp/Duel/DuelCorePipe.cs#L71-L79) · [原生边界用例](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Tests/PipeChecks.cpp#L461-L511) · [原生构建办法](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/README.md#L14-L21) · [WebGL 原生插件与 P/Invoke](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-WebGL%E5%8E%9F%E7%94%9F%E6%8F%92%E4%BB%B6%E4%B8%8EPInvoke)
 
 [上一篇｜输入怎样封成连续的整帧](https://github.com/Yokino337088/RevGame/wiki/%E8%BE%93%E5%85%A5%E6%80%8E%E6%A0%B7%E5%B0%81%E6%88%90%E8%BF%9E%E7%BB%AD%E7%9A%84%E6%95%B4%E5%B8%A7) · [回《帧同步》](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A5) · [下一篇｜RevGameCore 怎样算出同一个结果](https://github.com/Yokino337088/RevGame/wiki/RevGameCore%E6%80%8E%E6%A0%B7%E7%AE%97%E5%87%BA%E5%90%8C%E4%B8%80%E4%B8%AA%E7%BB%93%E6%9E%9C)
+
+🧩 **原生边界用例。** 先找输入和拒绝分支，再看哪一条语句才真正写出结果。
+
+```cpp
+        // 通过 Check 执行这一层的动作；顺着实参查输入来自哪里。
+        Check(ReadWord(left.data() + 64) == 0x63ada13fu);
+    }
+}
+// 通过 Check 执行这一层的动作；顺着实参查输入来自哪里。
+Check(GameCore_Write(first, excess.data(), int(excess.size())) == 1);
+// 通过 GameCore_Destroy 执行这一层的动作；顺着实参查输入来自哪里。
+GameCore_Destroy(first);
+// 通过 GameCore_Destroy 执行这一层的动作；顺着实参查输入来自哪里。
+GameCore_Destroy(second);
+```
+
+[原始源码 · PipeChecks.cpp 第 506–511 行](https://github.com/Yokino337088/RevGame/blob/e04413638d9bd3fdec5d203e1bc4d30945446c8a/RevGame_Client/RevGameCore/Tests/PipeChecks.cpp#L506-L511)
