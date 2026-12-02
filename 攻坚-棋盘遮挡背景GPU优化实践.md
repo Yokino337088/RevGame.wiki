@@ -22,7 +22,7 @@ RevGame 这里用的是 Built-in（Unity 自带的这套画图流程）的前向
 
 ## 🧩 盘面移动时要跟着撤掉遮挡
 
-远征第 2～6 章开这个办法。第 1 章背景还为剧情 UI（玩家看到的剧情界面）服务，继续用原画法。图集没到位、格子图片格式不合用，或者没用正交相机（远近不改变显示大小的镜头）时，都完整画背景。胜利演出会把格子挪走，**挪之前先摘下挡片**，静止后恢复。退场先摘命令，再归还网格和材质（物体实际用的画法与参数）。
+11 月 22 日首版在远征第 2～6 章打开这个办法。第 1 章背景还为剧情 UI（玩家看到的剧情界面）服务，继续用原画法。图集没到位、格子图片格式不合用，或者没用正交相机（远近不改变显示大小的镜头）时，都完整画背景。胜利演出会把格子挪走，**挪之前先摘下挡片**，静止后恢复。退场先摘命令，再归还网格和材质（物体实际用的画法与参数）。
 
 这套做法使用项目现有图形管线的深度能力。复用到另一种相机、棋盘或图形管线时，先重新确认前后顺序和透明度。
 
@@ -76,6 +76,33 @@ RevGame 这里用的是 Built-in（Unity 自带的这套画图流程）的前向
 | 4 | 旧 | 128.72 | 12.78 ms | 15.50 ms | 28.01 ms | 0 |
 
 🎛️ **复现时只切这个遮挡开关。** 在隔离第四章交火中，GM **`测试/性能/game.performance.swamp-occlusion false`** 切回旧格芯，参数改成 **`true`** 恢复扩展。RevMCP 用 `target=game` 调 `game.performance.swamp-occlusion`，传 `{"expanded":false}`，并检查返回的 `depthAttached`、`depthExpanded` 和 `depthVertices`。结束时用 `game.performance.cleanup` 回大厅，等 `cleaned=true`。
+
+## 🔎 12 月 2 日复查 · 逐章看棋盘后面多画了多少
+
+🎨 **第 2、3、5、6 章都有同一圈能省的地方。** 和沼泽用的是同一张无切片边框的格面。把原来每边 3% 的留边改为从实际图集边缘留半个纹理像素，透明度为 1 的范围才写深度。透明软角和格缝继续与背景混色。81 格仍合成一次遮挡绘制。 [棋盘网格与真实 UV](https://github.com/Yokino337088/RevGame/blob/0eec6dea1b8fb7aa6c05c69ec8a33759e8b63ccc/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Board/BoardView.BackgroundDepth.cs)
+
+🧭 **第 1 章原先完全没有挂遮挡。** 星落小径使用和剧情共用的 Shader，深度状态也交给了 Unity 的界面渲染流程。此次只在已验证的 DX11 章内世界相机启用。剧情预览打开时，实际棋盘遮挡摘下，退出剧情后恢复。 [第一章世界相机的启用条件](https://github.com/Yokino337088/RevGame/blob/0eec6dea1b8fb7aa6c05c69ec8a33759e8b63ccc/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Scene/GamePresentation.Chapters.cs)
+
+🧪 **每章都对照了实时和预烘两张最终画面。** Windows Unity 2022.3.15f1c1、RTX 4060、D3D11、真实 PC AB，同一局 81 棋、同一帧、1104 × 621、背景固定在 3.25 秒。临时隐藏格面的颜色，再数仍有背景贡献的位置。表里的像素数是新范围比该章历史方式多跳过的量，括号是占整张画面的比例。
+
+📊 **时间表已经把挡片本身的成本算进去了。** 两种方式交替提交，每种各取 32 个有效 GPU 时间戳。第 1 章从遮挡前量至透明绘制结束，包含星落小径的透明 Pass。第 2～6 章量到不透明绘制结束。时间单位是毫秒。P50 是中位数，比较用各章自己的前后两列。
+
+| 章节 | 额外跳过的背景像素 | 实时 P50 | 实时 P95 | 预烘 P50 | 预烘 P95 | 最终 RGB 差异（实时 / 预烘） |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 星落小径 | 141,073（20.58%） | 0.129 → 0.120（−7.1%） | 0.134 → 0.123 | 0.116 → 0.106（−8.0%） | 0.119 → 0.114 | 0 / 0 |
+| 2 魔法村落 | 18,032（2.63%） | 0.078 → 0.076（−2.6%） | 0.079 → 0.077 | 0.052 → 0.051（−2.0%） | 0.053 → 0.053 | 0 / 0 |
+| 3 魔法湖泊 | 18,036（2.63%） | 0.117 → 0.114（−2.6%） | 0.118 → 0.116 | 0.090 → 0.088（−2.3%） | 0.091 → 0.089 | 0 / 0 |
+| 4 死亡沼泽（上轮） | 18,031（2.63%） | 0.258 → 0.249（−3.6%） | 0.261 → 0.250 | 0.042 → 0.041（−2.4%） | 0.044 → 0.044 | 0 / 0 |
+| 5 冰雪极地 | 18,036（2.63%） | 0.189 → 0.183（−3.2%） | 0.190 → 0.185 | 0.112 → 0.110（−1.8%） | 0.114 → 0.111 | 0 / 0 |
+| 6 魔法神殿 | 18,033（2.63%） | 0.146 → 0.142（−2.8%） | 0.147 → 0.143 | 0.039 → 0.039（持平） | 0.040 → 0.040 | 0 / 0 |
+
+🎬 **五章本轮都验了两种抬格演出。** Boss 开场格面离地和胜利波都让遮挡命令从 **1 → 0 → 1**。棋子和画面继续用原本的排序。第一章也实际进入了剧情预览并返回。神殿的预烘 P50、P95 都持平，实时路径的中位数下降 2.8%。本表是编辑器相机绘制阶段的结果，整帧 FPS 与帧间隔需用目标端整局数据判断。
+
+| 第一章四张手牌正常开战 | 第一章剧情预览 |
+| --- | --- |
+| ![第一章实战](media/chapter-board-occlusion-20261202/chapter1-normal.png) | ![剧情预览，棋盘与遮挡摘除](media/chapter-board-occlusion-20261202/story-shot.png) |
+
+🎛️ 在隔离交火中用 GM **`测试/性能/game.performance.background-occlusion false`** 看该章旧方式，参数改成 **`true`** 恢复正式范围。第 1 章的 `false` 会摘掉挡片，第 2～6 章会缩回原来的格芯。RevMCP 调 `game.performance.background-occlusion`，传 `{"expanded":false}`。读 `depthAttached`、`depthExpanded` 确认实际生效，测试结束用 `game.performance.cleanup` 回大厅并等 `cleaned=true`。
 
 [RevGame 实现](https://github.com/Yokino337088/RevGame/blob/e2a60864b865659e067a5c95ae1fd99a110ad933/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Board/BoardView.BackgroundDepth.cs) · [Revolution 性能技能](https://github.com/Yokino337088/Revolution/blob/959d04f38f9966fc3485988267ca68041f3c6daf/Skills/revolution-performance/references/gpu-rendering.md) · [上一次 Web 性能实践](https://github.com/Yokino337088/RevGame/wiki/攻坚-Web端性能优化实践)
 
