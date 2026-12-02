@@ -10,7 +10,7 @@
 - 🖥️ **想从 Unity 入门游戏服务端**，看 Fantasy 怎样接两位玩家、给他们分房间并校验每一手棋。 [《攻坚 → 服务端》](https://github.com/Yokino337088/RevGame/wiki/%E6%9C%8D%E5%8A%A1%E7%AB%AF)
 - 📦 **想把自己的包跑起来**，从识别文件、检查运行到上线按顺序走。 [《构建》](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
 - 🎨 **想知道游戏画面怎么画出来**，从 CPU、GPU 和 Shader 读到水波、弹幕、UI，跟着项目里的效果动手。 [《技术美术》](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF)
-- 🛠️ **想跟着新手例子做一次**，从动画、Boss、音效读到回放、字体、存档和新版资源验包。 [《技术实战》](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E5%AE%9E%E6%88%98)
+- 🛠️ **想跟着新手例子做一次**，从动画、音效读到开局、拖牌、暂停，以及存档和新版资源验包。 [《技术实战》](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E5%AE%9E%E6%88%98)
 - 🐛 **遇到过的问题怎么查和修**，从玩家现象、复现步骤和真实回归找到原因。 [《Bug修复记录》](https://github.com/Yokino337088/RevGame/wiki/Bug%E4%BF%AE%E5%A4%8D%E8%AE%B0%E5%BD%95)
 - 🎮 **想快一点进到要测的玩法**，按模块查游戏内的指令、参数和操作例子。 [《GM指令对照表》](https://github.com/Yokino337088/RevGame/wiki/GM%E6%8C%87%E4%BB%A4%E5%AF%B9%E7%85%A7%E8%A1%A8)
 - **想查哪天改了什么**，看按日期更新的实测和版本记录。 [《开发日志》](https://github.com/Yokino337088/RevGame/wiki/%E5%BC%80%E5%8F%91%E6%97%A5%E5%BF%97)
