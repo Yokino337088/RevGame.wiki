@@ -20,4 +20,6 @@
 
 💾 11 月 26 日的复盘把无尽创建敌潮、写档和九路人机放在一起看。满池落盘另外量了读回校验与文件操作。 [无尽保存和九路试算怎样减少卡顿](https://github.com/Yokino337088/RevGame/wiki/%E6%97%A0%E5%B0%BD%E4%BF%9D%E5%AD%98%E5%92%8C%E4%B9%9D%E8%B7%AF%E8%AF%95%E7%AE%97%E6%80%8E%E6%A0%B7%E5%87%8F%E5%B0%91%E5%8D%A1%E9%A1%BF)
 
+♟️ 无尽的排序、可见位置与上传怎样少做一遍。 [无尽敌潮怎样少排序和少传位置](https://github.com/Yokino337088/RevGame/wiki/%E6%97%A0%E5%B0%BD%E6%95%8C%E6%BD%AE%E6%80%8E%E6%A0%B7%E5%B0%91%E6%8E%92%E5%BA%8F%E5%92%8C%E5%B0%91%E4%BC%A0%E4%BD%8D%E7%BD%AE)
+
 [回《通用》](https://github.com/Yokino337088/RevGame/wiki/%E9%80%9A%E7%94%A8%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)

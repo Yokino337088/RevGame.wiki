@@ -9,6 +9,8 @@
 
 - 🔬 用框架自带的页内桥和帧时拆分，在真实 WebGL 包里复测。 [网页卡顿怎么自动拆开测](https://github.com/Yokino337088/RevGame/wiki/%E7%BD%91%E9%A1%B5%E5%8D%A1%E9%A1%BF%E6%80%8E%E4%B9%88%E8%87%AA%E5%8A%A8%E6%8B%86%E5%BC%80%E6%B5%8B)
 
+- 🖼️ 普通浏览器怎样选实际画布像素、试降、判断收益和归还清晰度。 [网页怎样给画布分配像素](https://github.com/Yokino337088/RevGame/wiki/%E7%BD%91%E9%A1%B5%E6%80%8E%E6%A0%B7%E7%BB%99%E7%94%BB%E5%B8%83%E5%88%86%E9%85%8D%E5%83%8F%E7%B4%A0)
+
 ## 满盘战斗里的几种慢
 
 - **第一枚炸弹才卡**。看首次准备特效的工作怎么挪进读条。 [第一枚炸弹为什么卡一下](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-WebGL%E7%AC%AC4%E7%AB%A081%E6%A3%8B%E9%95%BF%E5%B8%A7%E5%A4%8D%E7%9B%98)
@@ -33,4 +35,4 @@ P95 和 P99 表示约 95% 和 99% 的帧间隔落在对应耗时以内。最长�
 
 网页用到的棋盘背景办法也适用于其他平台的对应画法。 [《通用 → GPU》](https://github.com/Yokino337088/RevGame/wiki/GPU-%E5%B0%91%E7%94%BB%E7%9C%8B%E4%B8%8D%E5%88%B0%E7%9A%84%E4%B8%9C%E8%A5%BF) · [棋盘遮挡实测](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%A3%8B%E7%9B%98%E9%81%AE%E6%8C%A1%E8%83%8C%E6%99%AFGPU%E4%BC%98%E5%8C%96%E5%AE%9E%E8%B7%B5)
 
-[性能压测导论](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AF%BC%E8%AE%BA) · [回《性能优化》](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
+[回《平台》](https://github.com/Yokino337088/RevGame/wiki/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96-%E5%B9%B3%E5%8F%B0) · [性能优化导论](https://github.com/Yokino337088/RevGame/wiki/%F0%9F%A7%AD-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AF%BC%E8%AE%BA) · [回《性能优化》](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)

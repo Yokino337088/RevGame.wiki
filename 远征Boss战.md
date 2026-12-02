@@ -1,6 +1,6 @@
 🎮 **远征打到 Boss（关底头目）回合，玩家得看清哪里会被打、棋子掉了多少血。** 区域技能同时覆盖多格，要更新规则和画面。这里记录实战中哪些工作可以省，以及怎样确认危险提示、结算与退场都照常。
 
-普通回合的满盘对射、能量炸弹压测和 Boss 正式回合有不同的技能节奏。复测时记清章节、回合、技能和硬件条件，才能找到该查的数据。 [Boss 和帮手怎样参与同一局](https://github.com/Yokino337088/RevGame/wiki/%E6%88%98%E6%96%9704-Boss%E5%92%8C%E5%B8%AE%E6%89%8B%E6%80%8E%E6%A0%B7%E5%8F%82%E4%B8%8E%E5%90%8C%E4%B8%80%E5%B1%80) · [远征棋格和弹道怎样按变化刷新](https://github.com/Yokino337088/RevGame/wiki/%E8%AE%BE%E5%A4%8706-%E8%BF%9C%E5%BE%81%E6%A3%8B%E6%A0%BC%E5%92%8C%E5%BC%B9%E9%81%93%E6%80%8E%E6%A0%B7%E6%8C%89%E5%8F%98%E5%8C%96%E5%88%B7%E6%96%B0)
+普通回合的满盘对射、能量炸弹压测和 Boss 正式回合有不同的技能节奏。复测时记清章节、回合、技能和硬件条件，才能找到该查的数据。 [Boss 和帮手怎样参与同一局](https://github.com/Yokino337088/RevGame/wiki/%E6%88%98%E6%96%9704-Boss%E5%92%8C%E5%B8%AE%E6%89%8B%E6%80%8E%E6%A0%B7%E5%8F%82%E4%B8%8E%E5%90%8C%E4%B8%80%E5%B1%80) · [远征棋格和弹道怎样按变化刷新](https://github.com/Yokino337088/RevGame/wiki/%E8%BF%9C%E5%BE%81%E6%A3%8B%E6%A0%BC%E5%92%8C%E5%BC%B9%E9%81%93%E6%80%8E%E6%A0%B7%E6%8C%89%E5%8F%98%E5%8C%96%E5%88%B7%E6%96%B0)
 
 ## 从技能现象找文章
 
@@ -10,7 +10,7 @@
 
 ## 同一回合换设备怎样看
 
-**技能的预警、命中和固定步在各设备上用同一套规则。** 游戏的现有设备策略另外负责出图。Windows 先确认实际用的是核显还是独显。安卓的前台交火按屏幕刷新和热状态选帧率。普通浏览器可以对照改变实际画布像素量，试调没有改善时恢复原画质。Windows 或安卓高档的敌潮插值是无尽外围敌人使用的方案，远征本次的格面与技能规则没有借这个方案计算。 [设备档位怎样跟着战况变化](https://github.com/Yokino337088/RevGame/wiki/%E8%AE%BE%E5%A4%8704-%E8%AE%BE%E5%A4%87%E6%A1%A3%E4%BD%8D%E6%80%8E%E6%A0%B7%E8%B7%9F%E7%9D%80%E6%88%98%E5%86%B5%E5%8F%98%E5%8C%96) · [设备代码](https://github.com/Yokino337088/RevGame/blob/6b22f9d32ea3de92e95bd7ab7d6ef9af2745e53e/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Bootstrap/Startup/GameBattleDeviceSettings.cs)
+**技能的预警、命中和固定步在各设备上用同一套规则。** 游戏的现有设备策略另外负责出图。Windows 先确认实际用的是核显还是独显。安卓按屏幕刷新率请求帧率，按热状态和连续交火表现调整画面预算。普通浏览器可以对照改变实际画布像素量，试调没有改善时恢复原画质。Windows 或安卓高档的敌潮插值是无尽外围敌人使用的方案，远征本次的格面与技能规则没有借这个方案计算。 [设备预算怎样分工](https://github.com/Yokino337088/RevGame/wiki/%E8%AE%BE%E5%A4%87%E6%80%BB%E8%AE%BA) · [设备代码](https://github.com/Yokino337088/RevGame/blob/6b22f9d32ea3de92e95bd7ab7d6ef9af2745e53e/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Bootstrap/Startup/GameBattleDeviceSettings.cs)
 
 | 设备 | 连续打 Boss 时重点记录的证据 |
 | --- | --- |
@@ -20,4 +20,4 @@
 
 ✅ **本次已在这台 Windows 核显机器上跑过真实资源包。** 六章整轮通过 59 招，剩余 1 招修正隔离靶场后单独过关。CPU 局部对照与线程分配来自这台电脑的引擎外规则。安卓目标资源包已通过构建与映射核对，USB 设备列表为空。真实 Edge 已验证第二章第 10 回合连锁雷暴、帧时采样与清理。Windows 独立包、高档设备、安卓热态和浏览器长战的同负载前后对照仍待补齐。 [Web 实包短窗](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96-web%E7%AB%AF%E4%BC%98%E5%8C%96#%E8%BF%9C%E5%BE%81%E9%A6%96%E9%A2%86%E6%88%98%E5%AE%9E%E5%8C%85%E6%8A%BD%E6%B5%8B) [Windows 的实战回执](https://github.com/Yokino337088/RevGame/wiki/Boss%E7%9A%84%E5%8D%B1%E9%99%A9%E6%A0%BC%E6%80%8E%E6%A0%B7%E4%B8%80%E8%B5%B7%E4%BA%AE%E8%B5%B7%E6%9D%A5)
 
-[Revolution 官方性能技能](https://github.com/Yokino337088/Revolution/blob/86752406cddb61d81a3a7faa0af31f16ce487497/Skills/revolution-performance/SKILL.md) · [回《攻坚 → 性能优化》](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
+[Revolution 官方性能技能](https://github.com/Yokino337088/Revolution/blob/86752406cddb61d81a3a7faa0af31f16ce487497/Skills/revolution-performance/SKILL.md) · [回《通用》](https://github.com/Yokino337088/RevGame/wiki/%E9%80%9A%E7%94%A8%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96) · [回《性能优化》](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
