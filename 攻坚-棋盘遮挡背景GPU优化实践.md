@@ -47,6 +47,36 @@ RevGame 这里用的是 Built-in（Unity 自带的这套画图流程）的前向
 
 ✅ **棋盘有没有画坏，看最终颜色差异。哪里省画了，看挡下的背景点数。整场顺不顺，看 GPU 用时和画面间隔。** 挡住 23.8% 的整帧像素时，还得另量能省多少毫秒。
 
+## 🎯 12 月 2 日补验 · 第四章的格子能再多挡一点
+
+🔎 **原来的挡片只用到棋格中间。** 每条边留 3% 的余量，对有切片边框的图比较稳。沼泽格面用的却是一张没有切片边框的图，边角之外的大部分像素本来就是完全不透明的。留得太宽时，显卡在格子边上依然要画一圈沼泽，随后又被格子盖住。
+
+“调查就是解决问题。” —— 毛泽东《反对本本主义》。 [原文核验](https://www.12371.cn/2012/08/10/ARTI1344592797863461.shtml)
+
+🛠️ **第四章按实际加载的图集，只在四边留半个纹理像素。** 用实际 UV 算宽高，换图集尺寸也能按比例留边。深度绘制仍检查透明度是否为 1，所以棋缝和软角继续透出背景。81 格仍合成一次提交的网格。抬格时相机的遮挡命令从 **1 条变成 0 条**，格面归位后恢复 **1 条**。 [实现位置](https://github.com/Yokino337088/RevGame/blob/a5c78d98f55a2807b3ae3402ff99834946cde4f7/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Board/BoardView.BackgroundDepth.cs#L176) · [Arm 关于二维图形过绘的实践](https://developer.arm.com/community/arm-community-blogs/b/mobile-graphics-and-gaming-blog/posts/mali-performance-7-accelerating-2d-rendering-using-opengl-es)
+
+🧪 在 Windows Unity 2022.3.15f1c1 编辑器里，用 RTX 4060、D3D11、真实 PC AB 和第四章 81 棋，在 **1104 × 621** 下把背景时间固定到 3.25 秒。画面对照时，实时和预烘两路的最终 RGB 差异都是 **0 像素**。暂时隐藏格面颜色再数，能看到背景贡献的位置从 **446,973 降到 428,942**。新增挡掉 **18,031 像素**，约占整张画面的 **2.63%**。这个计数已经扣掉仍被棋子等前景盖住的位置。
+
+![第四章普通远征，4 张手牌和 6 枚敌棋](media/swamp-board-occlusion-20261202/chapter04-normal.png)
+
+📊 GPU 时间戳从遮挡命令前量到不透明绘制结束，包含挡片本身。旧范围和新范围轮换，每种模式保留 **32 个有效样本**。
+
+| 背景模式 | GPU 中位耗时 | GPU P95 |
+| --- | ---: | ---: |
+| 实时 | 0.258 → 0.249 ms，下降 3.6% | 0.261 → 0.250 ms，下降 4.3% |
+| 预烘 | 0.042 → 0.041 ms，下降 2.4% | 两边均为 0.044 ms |
+
+🎮 另在实时背景的 81 棋交火中做了四个整帧采样窗，每窗预热 1 秒、采样 4 秒。棋子和特效在这几秒仍然会走动。整帧 P95 的两组区间有重叠，这轮数据能确认背景绘制少做了一点工，整局提升继续看目标端。
+
+| 执行顺序 | 遮挡范围 | 平均 FPS | 整帧 P95 | 整帧 P99 | 最长一帧 | 超过 33.3 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 旧 | 131.58 | 13.29 ms | 18.94 ms | 41.86 ms | 1 |
+| 2 | 新 | 111.04 | 14.41 ms | 19.89 ms | 33.16 ms | 0 |
+| 3 | 新 | 132.32 | 11.55 ms | 15.01 ms | 20.29 ms | 0 |
+| 4 | 旧 | 128.72 | 12.78 ms | 15.50 ms | 28.01 ms | 0 |
+
+🎛️ **复现时只切这个遮挡开关。** 在隔离第四章交火中，GM **`测试/性能/game.performance.swamp-occlusion false`** 切回旧格芯，参数改成 **`true`** 恢复扩展。RevMCP 用 `target=game` 调 `game.performance.swamp-occlusion`，传 `{"expanded":false}`，并检查返回的 `depthAttached`、`depthExpanded` 和 `depthVertices`。结束时用 `game.performance.cleanup` 回大厅，等 `cleaned=true`。
+
 [RevGame 实现](https://github.com/Yokino337088/RevGame/blob/e2a60864b865659e067a5c95ae1fd99a110ad933/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Board/BoardView.BackgroundDepth.cs) · [Revolution 性能技能](https://github.com/Yokino337088/Revolution/blob/959d04f38f9966fc3485988267ca68041f3c6daf/Skills/revolution-performance/references/gpu-rendering.md) · [上一次 Web 性能实践](https://github.com/Yokino337088/RevGame/wiki/攻坚-Web端性能优化实践)
 
 [回《通用 → GPU》](https://github.com/Yokino337088/RevGame/wiki/GPU-%E5%B0%91%E7%94%BB%E7%9C%8B%E4%B8%8D%E5%88%B0%E7%9A%84%E4%B8%9C%E8%A5%BF)
