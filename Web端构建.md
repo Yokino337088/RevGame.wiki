@@ -1,9 +1,10 @@
-🌐 **从第一次打开 WebGL 包，到点一次正式出包就更新试玩站。** 手里已经有游戏包，可以从第一篇跟着文件看。正在维护 RevGame 的正式站，可以直接去最后一篇对照工作流。 [回《构建》](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA) · [打开 RevGame 试玩站](https://yokino337088.github.io/RevGame/)
+🌐 **先看为什么一条 Web 链接能让不同系统的玩家尝试同一款游戏，再动手开包和发布。** 手里已经有游戏包，可以直接看《WebGL 打包新手指南》。正在维护 RevGame 的正式站，可以去最后一篇对照工作流。 [回《构建》](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA) · [打开 RevGame 试玩站](https://yokino337088.github.io/RevGame/)
 
 ## 🧭 按这条路线读
 
 | 现在想弄懂什么 | 从哪篇开始 | 读完能做什么 |
 | --- | --- | --- |
+| **导读 · 为什么 Web 端是万金油** | [Web 构建总论](https://github.com/Yokino337088/RevGame/wiki/Web%E6%9E%84%E5%BB%BA%E6%80%BB%E8%AE%BA) | 看懂同一个试玩网址怎样跨系统，分清普通网页、微信和抖音小游戏的运行环境，知道兼容性该怎么验。 |
 | **1. 拿到一个文件夹，网页游戏怎么跑起来** | [WebGL 打包新手指南](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-WebGL%E6%89%93%E5%8C%85%E6%96%B0%E6%89%8B%E6%8C%87%E5%8D%97) | 用本机 HTTP 打开成品。认出首页、启动脚本、运行库、Wasm、启动数据和按需资源。 |
 | **2. 打包中途报错，或者文件都在却打不开** | [WebGL 构建踩坑复盘](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-WebGL%E6%9E%84%E5%BB%BA%E8%B8%A9%E5%9D%91%E5%A4%8D%E7%9B%98) | 用构建结果、浏览器的请求和实际操作判断卡在哪一步。 |
 | **3. 点进决斗时，C# 怎么找到 C++** | [进决斗报错、退出没反应](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-WebGL%E5%8E%9F%E7%94%9F%E6%8F%92%E4%BB%B6%E4%B8%8EPInvoke) | 用 Unity 配套工具编出 `libRevGameCore.a`，查六个接口，追到最终 WebAssembly。 |
