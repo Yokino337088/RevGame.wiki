@@ -374,6 +374,8 @@ if (report["result"] != "Succeeded" or report["errors"] != 0 or report["backend"
 2. 🖱️ **点 Run workflow → 选 main → 再点 Run workflow。** 打开新出现的运行，先记提交号，再看资源预检、Builder、验包、上传。点击控件的过程很短，真正要花时间的是展开后的那几步。
 3. 📥 **点这次运行的 Summary → Artifacts → 带提交号的产物名。** 登录 GitHub 后下载 ZIP 并完整解压。Android 测试包 #15 的产物名是 `RevGame-gameci-android-test-il2cpp-2b8c2b6e5c50d6125b8ff8f1178d3ef0764cdb40`，日志记录校验了 245 项，上传 ID `15394658226`。本流程保留 3 天，要长期交付的文件及时归档。网页包供玩家在线访问还要走网站发布流程。 [该次运行](https://github.com/Yokino337088/RevGame/actions/runs/46450468699) · [GitHub 下载产物](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts) · [RevGame 网页发布](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-GitHubPages%E9%83%A8%E7%BD%B2WebGL)
 
+🔍 下载后，把这次 Run 的提交、解压后的 `rev-build.json` 和实际设备的 Build ID 对起来。 [拿到游戏包怎么验](https://github.com/Yokino337088/RevGame/wiki/%E4%B8%8B%E8%BD%BD%E5%88%B0%E7%9A%84%E6%B8%B8%E6%88%8F%E5%8C%85%E6%80%8E%E4%B9%88%E9%AA%8C)
+
 ![Android 测试包的手动按钮和可点开的历史运行](media/gameci-build-guide-20261203/android-test-run.png)
 
 *图中的 #15 是运行记录。点它进入概要页，Artifacts 在那一轮自己的页面上。Windows 和 WebGL 可以分别看这些成功记录。 [Windows 正式包](https://github.com/Yokino337088/RevGame/actions/runs/45821961606) · [WebGL 测试包](https://github.com/Yokino337088/RevGame/actions/runs/46152358842) · [WebGL 正式包](https://github.com/Yokino337088/RevGame/actions/runs/46152366991)*

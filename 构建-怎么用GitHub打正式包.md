@@ -20,9 +20,11 @@
 
 ✅ 在独立检出检查了 PC、Android 各 241 个清单文件。六项回归覆盖失败后的恢复、目录名伪装的 AB、文件内容变动和两端误带外平台资源。 [出包实现](https://github.com/Yokino337088/RevGame/blob/main/tools/UnityCI/README.md)
 
-☁️ 修正 Windows 日志编码后，GitHub 托管 runner 已通过两端的资源隔离预检。正式 Player 任务还需要通过 Unity 授权和目标平台签名检查。 [实际运行](https://github.com/Yokino337088/RevGame/actions/runs/45791970313)
+☁️ 这次历史运行通过了流式资源隔离预检，两个正式 Player Job 都在「检查授权和签名配置」处停止。使用国际版 Unity 个人版时，沿当前已跑通的 GameCI 平台入口交付。 [历史中国版运行](https://github.com/Yokino337088/RevGame/actions/runs/45791970313) · [GameCI 下载与验包](https://github.com/Yokino337088/RevGame/wiki/%E4%B8%8B%E8%BD%BD%E5%88%B0%E7%9A%84%E6%B8%B8%E6%88%8F%E5%8C%85%E6%80%8E%E4%B9%88%E9%AA%8C)
 
 ## 🔍 提交 PR 时先看脚本能不能编译
+
+🧭 从当前提交的 Checks 找原生、规则和 Unity 三类结果，照着真实失败日志定位。 [提交以后怎么读懂构建检查](https://github.com/Yokino337088/RevGame/wiki/%E6%8F%90%E4%BA%A4%E4%BB%A5%E5%90%8E%E6%80%8E%E4%B9%88%E8%AF%BB%E6%87%82%E6%9E%84%E5%BB%BA%E6%A3%80%E6%9F%A5#first-failed-check)
 
 🧪 PR 是请求把某个分支的改动合进主线。提交到 `main` 的同仓 PR 会自动跑 **Unity 脚本编译**。GitHub 先拼好合并候选提交，GameCI 再用 `2022.3.15f1` 编译游戏运行时与编辑器脚本，并核对启动场景。错误可以在 PR 的 Checks 里打开对应运行，查 Unity 报出的文件、行号和错误码。
 

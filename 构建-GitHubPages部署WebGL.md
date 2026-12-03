@@ -4,15 +4,17 @@
 
 `main`（主代码分支）存源码、模板和工具。`gh-pages`（供试玩站使用的发布分支）存网站要给玩家的文件。GitHub Pages（GitHub 帮项目提供网页的方法）按设定从那一处读取。**日常更新先做出并验好一套静态站产物（网页可以直接请求的一套文件）。** [公开试玩页](https://yokino337088.github.io/RevGame/)
 
-## 📦 先把本机成品整理成网站能读的文件
+<a id="-先把本机成品整理成网站能读的文件" name="-先把本机成品整理成网站能读的文件"></a>
 
-在项目目录运行下面命令。第一个参数是已验证的本机包，里面应有同一版的 `index.html`（启动页）、`Build/`（程序和初始化数据）、`StreamingAssets/WebGL/`（网页版资源包）和模板需要的 `TemplateData/`。第二个参数使用新的临时输出目录。
+## 📦 先把成品整理成网站能读的文件
+
+📥 **GameCI 正式包也能作为发布输入。** 到运行的 **Artifacts** 下载已验过的 WebGL 正式包，完整解压。示例把它放到 `.codex/work/webgl-artifact`，实际传给转换脚本的目录是里面的 **`RevGame/`**，那一层应该能同时看到 `index.html`、`Build/` 和 `StreamingAssets/WebGL/`。本机已经验过的成品可以沿用 `RevGame_Client/Publish/Web`。转换输出选一个独立的新目录。 [核对下载包的平台、包型和版号](https://github.com/Yokino337088/RevGame/wiki/%E4%B8%8B%E8%BD%BD%E5%88%B0%E7%9A%84%E6%B8%B8%E6%88%8F%E5%8C%85%E6%80%8E%E4%B9%88%E9%AA%8C) · [真实 WebGL 正式包](https://github.com/Yokino337088/RevGame/actions/runs/46182314963)
 
 ```powershell
-node tools/WebGLPreview/prepare-github-pages.mjs "RevGame_Client/Publish/Web" ".codex/work/web-pages-ready"
+node tools/WebGLPreview/prepare-github-pages.mjs ".codex/work/webgl-artifact/RevGame" ".codex/work/web-pages-ready"
 ```
 
-转换脚本按页面写的真文件名处理。把三个 Brotli（已压小的文件）还原为 `Web.data`、`Web.framework.js`、`Web.wasm`，连页面上引用的地址一起改。文件到了静态站，传输压缩由 HTTP（网页从网站取文件的方式）来决定。本机的原始压缩包仍用 `Content-Encoding: br`（告诉浏览器文件的压缩方式）。 [发布转换脚本](https://github.com/Yokino337088/RevGame/blob/35ddce219bf8549274665f8214e8c6f1f4cb5043/tools/WebGLPreview/prepare-github-pages.mjs) · [Unity WebGL 部署说明](https://docs.unity3d.com/2022.3/Documentation/Manual/webgl-deploying.html)
+🔧 脚本按入口实际引用的文件处理 `.br` 或 `.gz` 压缩，生成 Pages 可直接提供的文件，更新 `index.html` 和资源版本路径。以前的本机包叫 `Web.wasm`，GameCI 成品可以叫 `RevGame.wasm`，以本次入口为准。转换目录与本轮验过的源包分别留存。 [转换脚本的读入和写出](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/tools/WebGLPreview/prepare-github-pages.mjs#L90-L169) · [Unity 的 WebGL 部署说明](https://docs.unity3d.com/2022.3/Documentation/Manual/webgl-deploying.html)
 
 🧾 脚本按清单对摘要（根据文件内容算的一串值，用来查两个文件是否一样）。它能处理 UTF-8 BOM（有些 Windows 工具给文字文件加的开头几个标记字节）。每版 AB（游戏资源包）放到各自的 `StreamingAssets/<版号>/WebGL/`，代码等启动文件的 URL（网页请求的地址）加 `?v=`（用于区分所请求的内容）。**旧网页还能读到它那版资源，相同文件也可以从缓存（浏览器之前留在本机的副本）接着用。**
 
@@ -41,6 +43,22 @@ git -C $siteTree -c http.version=HTTP/1.1 -c http.postBuffer=67108864 `
   -c "http.extraHeader=Expect:" -c http.lowSpeedLimit=2048 -c http.lowSpeedTime=75 `
   push --progress origin HEAD:refs/heads/gh-pages
 ```
+
+<a id="verify-live-pages" name="verify-live-pages"></a>
+
+## 🌐 网站真的更新了吗？从部署记录查到网页字节
+
+1. 🔖 **认准 `gh-pages` 的发布提交。** 客户端的构建 Run 对应 `main` 的代码来源。Pages 的 **pages-build-deployment** 对应这次网页文件的 `gh-pages` 提交。两者连同 Build ID 写进交接，查问题时就知道是源包、转换还是网站部署哪一步变了。
+2. ✅ 在部署 Run 里等 **deploy** 通过。从公开地址取回 `index.html`，核对它引用的 `Build/` 文件的 `?v=` 和实际 `StreamingAssets/<版号>/WebGL/`。可以先用下面三行只读查询，再开浏览器的 Network 检查文件状态与类型。
+3. 🎮 **从公开页面走一次本轮要验的玩法。** 桌面与手机各按交付需求检查入口、首屏、落子和退出。加载失败时对照当前入口和资源版本。如果要回退，按已通过验收的一版恢复配套的网页入口、程序和资源，提交到 `gh-pages` 并等待新部署，再重新核对同样的公开入口。保留活跃页面正在引用的版本化 AB 目录。
+
+```powershell
+gh run list --repo Yokino337088/RevGame --workflow pages-build-deployment --branch gh-pages --limit 3
+$landing = (Invoke-WebRequest -UseBasicParsing 'https://yokino337088.github.io/RevGame/index.html').Content
+$landing -split '\r?\n' | Select-String '^\s*const streamingAssetsUrl\s*=|^\s*codeUrl\s*:'
+```
+
+📊 **“可是现在有了证据了。”** 这次回读的公开网页与 `gh-pages` 提交 `96022aef` 的入口字节一致。入口引用 `StreamingAssets/4825ad3d251b6ffc`，网站返回的 WebGL 清单与该提交中的文件相同，列了 119 个包。对入口里的 Wasm 地址发起读取，响应类型为 `application/wasm`，文件头符合 Wasm 格式。这几项用来确认网站返回的是哪一版，再进网页验证实际玩法。 [这次 Pages 部署](https://github.com/Yokino337088/RevGame/actions/runs/46205710383) · [对应发布提交](https://github.com/Yokino337088/RevGame/commit/96022aef55778f383165be0c3123cf40e188f97a) · [该版公开清单](https://yokino337088.github.io/RevGame/StreamingAssets/4825ad3d251b6ffc/WebGL/BuildManifest.json)
 
 ## 线上还有怪事，看这里排查
 
