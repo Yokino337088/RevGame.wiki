@@ -8,7 +8,7 @@
 - 🧩 **想知道游戏那一步到底怎么算**，从数气与找路读到伤害、帧同步、再到查表和少做重复计算。 [《趣味算法》](https://github.com/Yokino337088/RevGame/wiki/%E8%B6%A3%E5%91%B3%E7%AE%97%E6%B3%95)
 - **遇到卡顿或棘手问题**，看我们怎么把问题重现、一步步找到原因。第一次看数字，从真机的帧率、慢帧和瓶颈实验读起。 [《攻坚》](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A) · [性能优化导论](https://github.com/Yokino337088/RevGame/wiki/%F0%9F%A7%AD-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AF%BC%E8%AE%BA)
 - 🖥️ **想从 Unity 入门游戏服务端**，看 Fantasy 怎样接两位玩家、给他们分房间并校验每一手棋。 [《攻坚 → 服务端》](https://github.com/Yokino337088/RevGame/wiki/%E6%9C%8D%E5%8A%A1%E7%AB%AF)
-- 📦 **想把自己的包跑起来**，从识别文件、检查运行到上线按顺序走。 [《构建》](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
+- 📦 **想把游戏交给玩家**，先看为什么推荐用 GitHub 云端出包，再跟着两篇教程完成配置、构建、验包和提速。 [构建总论](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA%E6%80%BB%E8%AE%BA) · [《构建》目录](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
 - 🎨 **想知道游戏画面怎么画出来**，从 CPU、GPU 和 Shader 读到水波、弹幕、UI，跟着项目里的效果动手。 [《技术美术》](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF)
 - 🛠️ **想跟着新手例子做一次**，从动画、音效读到开局、拖牌、暂停，以及存档和新版资源验包。 [《技术实战》](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E5%AE%9E%E6%88%98)
 - 🐛 **遇到过的问题怎么查和修**，从玩家现象、复现步骤和真实回归找到原因。 [《Bug修复记录》](https://github.com/Yokino337088/RevGame/wiki/Bug%E4%BF%AE%E5%A4%8D%E8%AE%B0%E5%BD%95)

@@ -1,149 +1,230 @@
-☁️ **点一下 Run workflow，GitHub 就会分一台临时机器，取出你指定的版本，启动 Unity，验完包再把文件放进 Actions。** 用已经准备好的 RevGame 提交，你只要能操作仓库的 Actions 页面，就能从浏览器发起构建。
+☁️ **先走通一份安卓测试包。** 准备一个已经提交目标资源的 `main` 版本，给仓库配置授权，选 **Actions → RevGame GameCI Android 测试包 → Run workflow**。验包和上传都变绿后，打开同一条运行的 **Summary → Artifacts**，下载 ZIP，从中取出 `RevGame.apk` 安装。第一次接自己的工程，从下面的密钥和文件开始。已有可用入口，可以直接跳到运行与下载。 [配置密钥](#build-secrets) · [要提交哪些文件](#build-files) · [运行与下载](#run-and-download)
 
-## 🚀 第一次云端出包，先选玩家用的平台
+<a id="build-secrets" name="build-secrets"></a>
 
-1. 🔐 **确认要交付的代码和对应平台资源已经推到 RevGame 的 `main`。** AB 是把贴图、音效、预制件等装在一起的资源包。仓库维护者提前配好 Unity 授权，Android 还要配好安装包签名。发起运行需要仓库启用 Actions，且你的账号有仓库写权限。 [GitHub 手动运行说明](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
-2. 🖱️ 打开仓库的 **Actions**，在左侧选一个平台的工作流。点右侧 **Run workflow**，分支选 **`main`**，再按弹窗里的 **Run workflow**。项目用不同的入口选平台和包型。
-3. 🔎 打开列表里刚出现的那次运行。**先看提交号，再看下面的任务。** 你后面再推一次 `main`，已经启动的这一轮仍沿自己的提交构建。点开任务后，可以依次展开资源预检、Unity 构建、验包和上传。
-4. 📥 **看到验包和上传都变绿**，回本次运行的概要页，在 **Artifacts（这次任务留下来的文件）** 找带同一提交号的产物。解压后，`rev-build.json` 记录构建结果和包型，再按下面各平台的方式打开游戏。
+## 🔐 第一次配仓库，先准备 Unity 授权和安卓签名
 
-### 🧭 换平台就换对应入口
+🧰 让仓库管理员在 **Settings → Actions → General** 确认允许使用所需的 GitHub Actions 和 `game-ci/unity-builder`。随后进入 **Settings → Secrets and variables → Actions → Repository secrets → New repository secret**。下表每一行各建一项，左栏原样填进 **Name**，右栏对应的真实内容填进 **Secret**，点 **Add secret**。密钥值只交给 GitHub 的 Secret 输入框与有权限的构建步骤。 [RevGame 的配置入口](https://github.com/Yokino337088/RevGame/settings/secrets/actions) · [GitHub 的 Secrets 使用说明](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
 
-| 想拿到什么 | 测试包 | 正式包 | 解压后找哪里 |
+| Name，注意大小写 | Secret 填什么 | 哪次要用 |
+| --- | --- | --- |
+| `UNITY_LICENSE` | 对应 Unity 个人版许可的 **`.ulf` 文件全文**，包括原有换行。 | 三个平台和导入验证 |
+| `UNITY_EMAIL` | 激活该许可的 Unity 账号邮箱。 | 同上 |
+| `UNITY_PASSWORD` | 同一账号的当前密码。 | 同上 |
+| `REVGAME_ANDROID_KEYSTORE_B64` | 现有签名库 `.jks` 或 `.keystore` 的完整字节，转成单行 Base64 文本。 | Android 测试包、正式包 |
+| `REVGAME_ANDROID_STORE_PASS` | 打开这个签名库的密码。 | 同上 |
+| `REVGAME_ANDROID_KEY_ALIAS` | 这个库里用于签名的密钥别名。 | 同上 |
+| `REVGAME_ANDROID_KEY_PASS` | 使用该别名对应密钥的密码。 | 同上 |
+
+🔑 **许可证从哪来？** 在国际版 Unity Hub 用相应账号打开 **Preferences → Licenses → Add**，完成该账号适用的 Personal 激活流程，再找到生成的 `.ulf`。Windows 上常见位置是 `C:\ProgramData\Unity\Unity_lic.ulf`。RevGame 的这套 GameCI 流程使用表中三项 Unity Secrets。若走仓库另设的中国版序列号流程，则按那篇的授权说明操作。 [GameCI 的 Personal 激活步骤](https://game.ci/docs/github/activation/) · [另一套正式包流程](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-%E6%80%8E%E4%B9%88%E7%94%A8GitHub%E6%89%93%E6%AD%A3%E5%BC%8F%E5%8C%85)
+
+📲 **签名库从哪来？** 已经对外分发的 APK，向发布负责人取与已有应用匹配的签名库、别名及密码。新应用可以由发布负责人在 Unity 的 Android **Publishing Settings → Keystore Manager** 创建并备份这套凭据。Base64 只是把二进制表示成文字，这份文字也按签名库保管。下面是本机 PowerShell 示例，在自己的签名库目录中运行，粘贴到对应的 Secret 即可。 [Android 应用签名](https://developer.android.com/studio/publish/app-signing)
+
+```powershell
+$keyFile = (Resolve-Path -LiteralPath '.\release.keystore').Path  # 换成自己的签名库路径，取出完整文件名。
+[Convert]::ToBase64String([IO.File]::ReadAllBytes($keyFile)) | Set-Clipboard  # 复制单行文件内容，粘贴到 REVGAME_ANDROID_KEYSTORE_B64。
+```
+
+✅ **三项 Unity Secrets 可以先单独验。** 打开 **RevGame Unity 编译检查 → Run workflow → main → editor**。成功时，Unity 编译脚本，探针能加载启动场景并找到游戏类型，宿主读到本轮生成的回执。Android 纯导入预热也只用这三项，四项签名值在真正制作 APK 时才需要。 [检查入口](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-smoke.yml) · [探针源码](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/tools/UnityCI/RevGameGameCiImportProbe.cs) · [通过的运行](https://github.com/Yokino337088/RevGame/actions/runs/45815582082)
+
+<a id="build-files" name="build-files"></a>
+
+## 📁 哪些文件要跟工程一起提交
+
+📄 **YAML 是用缩进表示层级的任务说明。** GitHub 去仓库根的 `.github/workflows/` 找它。RevGame 有六个薄入口和一个共用流程。准备文件、进 Unity 打包、最后验包各由下表中的代码负责。复用项目实现时用链接里的完整文件，节选旁的行注用于对照阅读。
+
+| 文件或目录 | 谁在什么时候读 | 它解决的问题 |
+| --- | --- | --- |
+| `.github/workflows/revgame-gameci-test-*.yml`、`revgame-gameci-personal-{android,windows,webgl}.yml` | GitHub 展示对应的按钮，启动所选平台和包型。 | 下文给出完整 Android 测试包入口。 [六个入口所在目录](https://github.com/Yokino337088/RevGame/tree/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/.github/workflows) |
+| `revgame-gameci-personal-release.yml` | 上述入口通过 `workflow_call` 调用。 | 选机器和镜像，依次预检、恢复缓存、启动构建、验包、收尾、上传。 [共用 YAML](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/.github/workflows/revgame-gameci-personal-release.yml) |
+| `tools/UnityCI/gameci_release.py`、`release.py` | Runner 上的 Python 3.11。 | 前者负责本次检出的 `prepare / verify / restore`，后者提供清单、哈希及各平台成品校验。 [流程脚本](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/tools/UnityCI/gameci_release.py) · [共同验包函数](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/tools/UnityCI/release.py#L111-L231) |
+| `tools/UnityCI/RevGameGameCiRelease.cs` | 预检将它放进工程的 Editor 程序集，由容器中的 Unity 调用。 | 选择平台、包型、签名和输出路径，交给 Revolution 的 `build.player`。 [项目 C# 入口](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/tools/UnityCI/RevGameGameCiRelease.cs) · [实际调用 Unity 的构建代码](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/RevGame_Client/UnityProject/RevGame.Unity/Assets/Revolution/Editor/RevAutomation/RevAutomationPlayerBuild.cs) |
+| `revgame-gameci-personal-smoke.yml`、`tools/UnityCI/RevGameGameCiImportProbe.cs` | 推送、PR 或手动导入检查。 | 快速发现脚本或启动场景问题。手动 `android-cache` 另走出包共用流程的预热入口。 [检查 YAML](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/.github/workflows/revgame-gameci-personal-smoke.yml) · [普通导入探针](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/tools/UnityCI/RevGameGameCiImportProbe.cs) |
+
+🧩 工程自己的 `Assets`、`Packages`、`ProjectSettings` 和目标平台 AB 也要在所选提交里。移植到自己的仓库时，先改共用流程限定的**仓库名和分支**，再对齐工程相对路径、Unity 与镜像、构建方法、应用 ID、签名、成品位置和校验条件。RevGame 的 C# 入口依赖项目已有的 Revolution 编辑器程序集，其它 Unity 工程可用自己的 Editor 方法调用同一套 Unity 构建 API。 [GameCI Builder 的项目和构建方法参数](https://game.ci/docs/github/builder/)
+
+## 🖱️ 第一层 YAML，写出 Actions 左边的按钮
+
+🧩 读 YAML 时先看缩进，同一列就是同一层。`on` 写何时启动，`jobs` 写有哪些任务。`uses` 调现成动作或共用工作流，`run` 执行一段命令。`with` 传参数，`env` 给步骤设置环境变量。看到 `${{ … }}`，就是 GitHub 会在本次运行中算出这里的值。 [GitHub 工作流语法](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)
+
+下面是一份完整入口。保存位置是仓库根目录下的 `.github/workflows/revgame-gameci-test-android.yml`。左边接收参数的名字，右边从本仓库的 Secrets 取值。 [revgame-gameci-test-android.yml 第 1–22 行](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/.github/workflows/revgame-gameci-test-android.yml#L1-L22)
+
+```yaml
+name: RevGame GameCI Android 测试包  # Actions 左栏显示的任务名。
+
+on:  # 列出触发事件。
+  workflow_dispatch:  # 让维护者在网页上点 Run workflow。
+
+permissions:  # 声明这一轮获得的仓库权限。
+  contents: read  # 允许读取这次提交的文件。
+
+jobs:  # 从这里定义任务。
+  android:  # 这个任务在入口内叫 android。
+    uses: ./.github/workflows/revgame-gameci-personal-release.yml  # 把整项任务交给同一提交里的共用工作流。
+    with:  # 给共用工作流传普通输入。
+      platform: android  # 选择 Android 平台。
+      test_package: true  # 选择测试配置，开启测试桥与帧时采样。
+    secrets:  # 下面显式传递机密输入。
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}  # Unity 个人版许可证的全文。
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}  # 这个许可证对应的账号邮箱。
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}  # 这个账号的密码。
+      REVGAME_ANDROID_KEYSTORE_B64: ${{ secrets.REVGAME_ANDROID_KEYSTORE_B64 }}  # 以 Base64 文本传入签名库文件。
+      REVGAME_ANDROID_STORE_PASS: ${{ secrets.REVGAME_ANDROID_STORE_PASS }}  # 打开签名库的密码。
+      REVGAME_ANDROID_KEY_ALIAS: ${{ secrets.REVGAME_ANDROID_KEY_ALIAS }}  # 选择库内用于签名的那把密钥。
+      REVGAME_ANDROID_KEY_PASS: ${{ secrets.REVGAME_ANDROID_KEY_PASS }}  # 使用这把密钥的密码。
+```
+
+<details>
+<summary>展开共用 YAML，查看每个参数和 Secret 怎样声明</summary>
+
+`workflow_call` 是两份 YAML 的连接处。下面声明哪些普通参数和 Secrets 可以传进来。 [revgame-gameci-personal-release.yml 第 3–32 行](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/.github/workflows/revgame-gameci-personal-release.yml#L3-L32)
+
+```yaml
+on:  # 定义事件。
+  workflow_call:  # 接受其它工作流调用。
+    inputs:  # 普通输入放在这里。
+      platform:  # 入口传来的平台简写。
+        description: 来自手动入口的固定构建目标  # 给平台参数写一行用途。
+        required: true  # 调用方必须给平台。
+        type: string  # 平台是字符串。
+      import_only:  # 是否只做导入预热。
+        description: 对相同目标执行导入验证并预热缓存  # 说明这一档任务的意图。
+        type: boolean  # 开关用布尔值。
+        default: false  # 默认走完整出包。
+      test_package:  # 是否生成测试包。
+        description: 生成带 Revolution 自动化和帧时采样的测试包  # 说明测试包会带哪些能力。
+        type: boolean  # 包型也是布尔开关。
+        default: false  # 省略时按正式配置。
+    secrets:  # 机密输入单列。
+      UNITY_LICENSE:  # 接收 Unity 许可证。
+        required: true  # 三个平台都要传。
+      UNITY_EMAIL:  # 接收 Unity 账号邮箱。
+        required: true  # 三个平台都要传。
+      UNITY_PASSWORD:  # 接收 Unity 账号密码。
+        required: true  # 三个平台都要传。
+      REVGAME_ANDROID_KEYSTORE_B64:  # 接收 APK 签名库。
+        required: false  # 通用接口允许省略，Android 出包时另做必填检查。
+      REVGAME_ANDROID_STORE_PASS:  # 接收库密码。
+        required: false  # Windows、WebGL 和纯导入可省略。
+      REVGAME_ANDROID_KEY_ALIAS:  # 接收密钥别名。
+        required: false  # 按任务类型决定是否需要。
+      REVGAME_ANDROID_KEY_PASS:  # 接收别名对应的密码。
+        required: false  # 完整 Android 出包在准备阶段检查它。
+```
+
+</details>
+
+| 想做哪种包 | 测试包入口 | 正式包入口 | 解压后给玩家什么 |
 | --- | --- | --- | --- |
-| Android | [安卓测试包](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-test-android.yml) | [安卓正式包](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-android.yml) | `RevGame.apk`，手机安装文件 |
-| Windows | [Windows 测试包](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-test-windows.yml) | [Windows 正式包](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-windows.yml) | `RevGame.exe` 和同级的配套目录，整份解压后运行 |
-| WebGL | [WebGL 测试包](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-test-webgl.yml) | [WebGL 正式包](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-webgl.yml) | `RevGame/`，里面有 `index.html`、`Build/` 和 `StreamingAssets/` |
+| Android | [test-android](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-test-android.yml) | [personal-android](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-android.yml) | `RevGame.apk`，ARM64。测试 ID 为 `com.Tangmen.RevGameTest`，正式 ID 为 `com.Tangmen.RevGame`。 |
+| Windows | [test-windows](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-test-windows.yml) | [personal-windows](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-windows.yml) | 整个目录，保留 `RevGame_Data/`、`UnityPlayer.dll`、`GameAssembly.dll` 及其它配套文件，再打开 `RevGame.exe`。 |
+| WebGL | [test-webgl](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-test-webgl.yml) | [personal-webgl](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-webgl.yml) | `RevGame/` 下的 `index.html`、`Build/`、`StreamingAssets/`，用支持该包压缩格式的 HTTP 服务整套提供。 |
 
-🧪 **测试包用来复现和测量，正式包用来交付。** 测试包启用项目自动化和帧时采样（记录每帧花了多久）。Android 测试包使用单独的应用 ID，WebGL 测试页可加 `?revAutomation=1` 显式开启页内测试接口。正式包按正式配置启动。网页正式包上传到 Actions 后，网页上线继续走站点发布流程。 [项目出包规范](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.codex/skills/revgame-development/references/gameci-build-delivery.md) · [GitHub Pages 发布实录](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-GitHubPages%E9%83%A8%E7%BD%B2WebGL)
+## ☁️ 第二层 YAML，工程怎么到了云端那台机器
 
-### 📱 打一个 Android 包
+🧭 **CI 是持续集成（Continuous Integration）**，意思是大家把改动合到一起时，让机器重复执行编译、检查等步骤。GitHub Actions 负责接收事件并派发工作。Runner 是接到任务的临时机器。**GameCI 提供自动启动 Unity 的动作和配好目标模块的镜像。真正编译游戏的是镜像中获授权的 Unity Editor。** [GitHub 持续集成](https://docs.github.com/en/actions/get-started/continuous-integration) · [GitHub 托管执行机](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners) · [GameCI 镜像](https://game.ci/docs/docker/docker-images/)
 
-📲 **给测试同事装手机时，选「RevGame GameCI Android 测试包」。** 要走正式配置时选「RevGame GameCI Android 手动出包」。两条入口都从 `main` 发起，并带走 `StreamingAssets/Android` 里对应的资源。解压后把 `RevGame.apk` 装到支持 ARM64（64 位 ARM 处理器架构）的安卓设备。测试包的应用 ID 是 `com.Tangmen.RevGameTest`，正式包是 `com.Tangmen.RevGame`，同一台手机可以把两者识别为不同应用。 [安卓测试包实跑](https://github.com/Yokino337088/RevGame/actions/runs/46147780830)
-
-### 🖥️ 打一个 Windows 包
-
-💻 **给同事在 Windows 上试玩时，选「RevGame GameCI Windows 测试包」。** 要走正式配置时选「RevGame GameCI Windows 手动出包」。Unity 会带上 `StreamingAssets/PC` 对应的资源。下载后先完整解压，再双击 `RevGame.exe`。旁边的 `RevGame_Data/`、`UnityPlayer.dll` 和 `GameAssembly.dll` 都是游戏启动要用的文件，分享时把整份目录一起交付。 [Windows 正式包实跑](https://github.com/Yokino337088/RevGame/actions/runs/45821961606)
-
-### 🚀 先打一个 WebGL 测试包
-
-🌐 **需要浏览器试玩时，选「RevGame GameCI WebGL 测试包」。** 成品的入口在 `RevGame/index.html`，用 HTTP 服务打开并按网页包要求提供压缩文件。并行试玩测试包和正式包时，可以给两份网页各用一个端口，隔开浏览器存档。 [WebGL 测试包实跑](https://github.com/Yokino337088/RevGame/actions/runs/46152358842) · [网页打开方式](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.codex/skills/revgame-development/references/webgl-delivery.md)
-
-## 🧩 点下按钮后，究竟谁在干活？
-
-🖥️ **GitHub Actions 负责派活，Runner 负责执行。** Runner（执行工作流任务的机器）在这里是 GitHub 提供的临时虚拟机。它把提交检出（把那一版的文件取到工作目录），逐条执行 YAML（用缩进表示配置层级的文本）里的步骤。本机上的 Unity、个人目录和未提交文件都留在本地。 [GitHub 托管 Runner](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners)
-
-⚙️ **GameCI 在这台机器上启动 Unity。** 它使用 Docker 镜像（预装了 Unity 和目标工具链的一套环境），把工程和输出目录交给 Unity。Unity 以批处理模式运行（用命令执行构建），从启用的场景、脚本、插件和资源生成 Player（玩家实际运行的游戏）。RevGame 的 Python 验包脚本随后打开成品，再由 Actions 上传。 [GameCI 构建说明](https://game.ci/docs/github/builder/)
+下面是一次成功出包从按钮到下载区的路线。任一构建或验包步骤失败时，日志会停在相应位置，临时资源由收尾步骤处理。
 
 ```mermaid
 flowchart TD
-    A["选 main 和包型，点 Run workflow"] --> B["GitHub Runner 检出本轮提交"]
-    B --> C["校验目标 AB，暂移其他平台 AB"]
-    C --> D["尝试恢复资源导入缓存"]
-    D --> E["GameCI 启动获授权的 Unity，生成 Player"]
-    E --> F["对照构建报告，打开实际成品验包"]
-    F --> G["恢复工作区，把通过验收的文件上传到 Artifacts"]
+    A["在 Actions 选 main、平台和包型"] --> B["GitHub 分配 Runner，检出这次提交"]
+    B --> C["Python 核对 AB，移出其它平台资源"]
+    C --> D["Runner 尝试恢复 Unity 导入缓存"]
+    D --> E["GameCI 启动固定镜像，容器中的 Unity 构建 Player"]
+    E --> F["Runner 打开成品，核对报告、原生程序和资源"]
+    F --> G["归还暂存资源，上传这个目标的完整目录"]
+    G --> H["在这次运行的 Artifacts 下载"]
 ```
 
-## 📄 读两层 YAML，先看入口，再看共用流程
+| 选择 | Runner 宿主 | 容器内的 Unity 2022.3.15f1 要用什么 |
+| --- | --- | --- |
+| Windows | `windows-2022`，先确认 Windows Docker 服务就绪 | Windows IL2CPP 模块、Visual C++ 工具与 Windows SDK，生成 x64 程序和 DLL。 |
+| Android | `ubuntu-22.04` | Android Build Support、SDK、NDK、JDK 和 Gradle 工具链，在 Linux 上为 ARM64 手机编译、链接、组装 APK。 |
+| WebGL | `ubuntu-22.04` | WebGL 模块及其 Emscripten 工具链，把程序生成浏览器可加载的 WebAssembly。 |
 
-### 🖱️ 第一层接收按钮，把平台和包型传下去
+<details>
+<summary>展开 Runner、目标和三个镜像摘要的实际配置</summary>
 
-打开 WebGL 测试包的入口文件，可以找到这段。省略了授权的传参。 [WebGL 测试包 YAML](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.github/workflows/revgame-gameci-test-webgl.yml)
+这些行位于 `jobs.release`。`runs-on` 选宿主机，`REVGAME_EDITOR_IMAGE` 从三个固定摘要中选容器环境。 [revgame-gameci-personal-release.yml 第 44–51 行](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/.github/workflows/revgame-gameci-personal-release.yml#L44-L51)
 
 ```yaml
-name: RevGame GameCI WebGL 测试包
-on:
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  webgl:
-    uses: ./.github/workflows/revgame-gameci-personal-release.yml
-    with:
-      platform: webgl
-      test_package: true
+if: github.repository == 'Yokino337088/RevGame' && github.ref == 'refs/heads/main' && (inputs.platform == 'windows' || inputs.platform == 'android' || inputs.platform == 'webgl')  # 只在指定主仓库的 main 上接收这三个目标。迁移时改为自己的仓库名和交付分支。
+runs-on: ${{ inputs.platform == 'windows' && 'windows-2022' || 'ubuntu-22.04' }}  # Windows 目标用 Windows 2022，另外两个目标用 Ubuntu 22.04。
+timeout-minutes: 320  # 为任务设最长运行时间。
+env:  # 以下值供本任务的各步骤共用。
+  REVGAME_TARGET: ${{ inputs.platform }}  # 保留入口用的平台简写。
+  REVGAME_BUILD_TARGET: ${{ fromJSON('{"windows":"StandaloneWindows64","android":"Android","webgl":"WebGL"}')[inputs.platform] }}  # 把简写翻成 Unity 认识的构建目标。
+  REVGAME_EDITOR_IMAGE: ${{ fromJSON('{"windows":"unityci/editor@sha256:b3be4bb2ac15241bf932efa0f5d00d2f93f41afadc74a4b07656985fb7113ea2","android":"unityci/editor@sha256:509ad2bbc977d029a9c8d642f1b6cc10f42e2d66e307befa73ebe359a3db58a9","webgl":"unityci/editor@sha256:ddbda695dbb05dbc7fd7bc8f88a4da19846bb0c0f8d9921f459a95df76d1d600"}')[inputs.platform] }}  # 按平台选定完整镜像摘要，精确到镜像内容。
+  PYTHONIOENCODING: utf-8  # 让 Python 日志按 UTF-8 读写。
 ```
 
-- 👆 **`on.workflow_dispatch` 让页面有 Run workflow。** `name` 是你在 Actions 左边看到的名字，`jobs.webgl` 是这份入口要执行的任务。
-- 🔗 **这里的 `uses` 把整个任务交给共用 YAML。** `with` 传两个选择。`platform: webgl` 选网页工具链，`test_package: true` 选测试配置。正式包入口传的是 `false`。同仓库的共用文件跟入口一起取自本轮提交。 [GitHub 可复用工作流](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows)
-- 🔒 `permissions: contents: read` 给任务读取仓库内容的权限。完整文件还用 `secrets:` 把仓库配置的 Unity 授权值传给共用流程。上传产物是向这次 Actions 运行发文件，源代码依然通过 Git 提交维护。 [正式包入口 YAML](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.github/workflows/revgame-gameci-personal-webgl.yml)
+</details>
 
-### 📱 Android YAML 多传了一组签名信息
-
-🔏 **`platform: android` 选择安卓工具链，`test_package: true` 选择安卓测试配置。** 下面节选了 Android 测试包的 `jobs`，省略三项共用的 Unity 授权。四项 Android Secrets 传给共用流程，再由 GameCI 交给 Unity。签名用的密钥库保存签名密钥，别名让 Unity 找到其中本次使用的那把密钥。 [Android 测试包 YAML](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.github/workflows/revgame-gameci-test-android.yml)
+准备任务先检出代码，再运行项目自己的预检。下列步骤在 Runner 上执行。 [revgame-gameci-personal-release.yml 第 94–107 行](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/.github/workflows/revgame-gameci-personal-release.yml#L94-L107)
 
 ```yaml
-jobs:
-  android:
-    uses: ./.github/workflows/revgame-gameci-personal-release.yml
-    with:
-      platform: android
-      test_package: true
-    secrets:
-      REVGAME_ANDROID_KEYSTORE_B64: ${{ secrets.REVGAME_ANDROID_KEYSTORE_B64 }}
-      REVGAME_ANDROID_STORE_PASS: ${{ secrets.REVGAME_ANDROID_STORE_PASS }}
-      REVGAME_ANDROID_KEY_ALIAS: ${{ secrets.REVGAME_ANDROID_KEY_ALIAS }}
-      REVGAME_ANDROID_KEY_PASS: ${{ secrets.REVGAME_ANDROID_KEY_PASS }}
+- uses: actions/checkout@v5  # 把触发这个任务的 Git 提交检出到 Runner 工作目录。
+  with:  # 给检出动作传选项。
+    persist-credentials: false  # 检出完成后不把仓库凭据留给后续 Git 命令。
+- uses: actions/setup-python@v6  # 准备宿主侧的 Python。
+  with:  # 指定解释器选项。
+    python-version: '3.11'  # 仓库脚本使用 Python 3.11。
+- uses: actions/setup-node@v6  # 在宿主侧准备 Node。
+  if: inputs.platform == 'webgl'  # 只在网页目标需要这一项。
+  with:  # 给 Node 设置版本。
+    node-version: '22'  # Node 22 用于核验网页包，包括解压 Brotli 格式的 Wasm。
+
+- name: 核对已提交 AB 并隔离其它平台资源  # 开始核对本轮已提交的目标资源。
+  id: prepare  # 标记步骤，收尾时用它判断是否需要恢复。
+  run: python -B tools/UnityCI/gameci_release.py prepare --target ${{ inputs.platform }}  # 调用 Python 的 prepare，参数取自入口。
 ```
 
-📦 Android 正式包入口也传这四项签名信息。它的 `with` 只写 `platform: android`，因此包型使用共用流程的默认值 `false`。共用流程在 `inputs.platform == 'android' && !inputs.import_only` 成立时要求签名并把参数传给 GameCI。两种包都由 C# 构建入口设置 ARM64 和各自的应用 ID，随后交给 Unity 出 APK。验包会回读应用 ID，并用 `apksigner` 检查成品签名。 [Android 正式包 YAML](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.github/workflows/revgame-gameci-personal-android.yml) · [共用流程的签名参数](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.github/workflows/revgame-gameci-personal-release.yml#L158) · [C# 构建入口](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/tools/UnityCI/RevGameGameCiRelease.cs)
+🔌 Runner 将工作区交给 Docker 容器使用。所以 Unity 能打开 `RevGame_Client/UnityProject/RevGame.Unity`，容器写出的 `build/` 在后面的宿主步骤也读得到。本机工作区里没推送的改动留在开发机上。`prepare` 如何查目标 AB、临时移出其它平台，见第二篇。 [GameCI Builder](https://game.ci/docs/github/builder/) · [目标资源的准备与恢复](https://github.com/Yokino337088/RevGame/wiki/%E6%80%8E%E6%A0%B7%E8%AE%A9%E4%B8%8B%E4%B8%80%E6%AC%A1%E4%BA%91%E7%AB%AF%E5%87%BA%E5%8C%85%E6%9B%B4%E5%BF%AB#reuse-ab)
 
-### 🖥️ Windows YAML 用同一个流程，换成 Windows 目标
+Python 在临时检出里做这五行准备。工程的 `ProjectVersion.txt` 在本仓库的忽略规则中，云端由这里写出。`ENTRY` 位于工程的 `Assets/Editor/RevGame/ResourceBuild/`。 [gameci_release.py 第 68–72 行](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/tools/UnityCI/gameci_release.py#L68-L72)
 
-🧰 **`platform: windows` 映射到 `StandaloneWindows64`。** 下面节选 Windows 测试包的 `jobs`，省略 Unity 授权。Windows 正式包入口同样只写 `platform`，沿用 `test_package: false`。两个完整入口的 `secrets` 都传那三项 Unity 授权。 [Windows 测试包 YAML](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.github/workflows/revgame-gameci-test-windows.yml) · [Windows 正式包 YAML](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.github/workflows/revgame-gameci-personal-windows.yml)
+```python
+version = release.PROJECT / "ProjectSettings/ProjectVersion.txt"  # 定位本轮工程的编辑器版本文件。
+version.write_text("m_EditorVersion: 2022.3.15f1\nm_EditorVersionWithRevision: 2022.3.15f1 (b58023a2b463)\n",  # 写入国际版编辑器的完整版本和修订号。
+                   encoding="utf-8")  # 以 UTF-8 保存上一行的内容。
+shutil.copyfile(Path(__file__).with_name(ENTRY.name), ENTRY)  # 把仓库 tools/UnityCI 中的 C# 入口放进有正确程序集引用的 Editor 目录。
+entry_meta.write_text(f"fileFormatVersion: 2\nguid: {ENTRY_GUID}\n", encoding="utf-8")  # 给临时脚本写固定的 Unity 资源 ID，预热和出包使用相同身份。
+```
+
+## ⚙️ Unity 怎样把这一版 C# 做成可运行的游戏
+
+这一段启动 GameCI。`customImage` 和 `buildMethod` 分别回答「用哪套 Unity」和「打开工程后调用哪个方法」。 [revgame-gameci-personal-release.yml 第 140–162 行](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/.github/workflows/revgame-gameci-personal-release.yml#L140-L162)
 
 ```yaml
-jobs:
-  windows:
-    uses: ./.github/workflows/revgame-gameci-personal-release.yml
-    with:
-      platform: windows
-      test_package: true
+- name: ${{ inputs.import_only && '验证 Unity 导入并预热缓存' || '激活个人版并使用现有 AB 构建 Player' }}  # 根据预热、测试、正式三种用途给日志步骤命名。
+  # 固定支持 Node.js 24 的 GameCI v5.0.1 发布提交，各平台各自使用实际编辑器模块。
+  uses: game-ci/unity-builder@adaf7cd8f42fd48fbbf2d4f5f67ca30d87f819f1  # 执行固定提交的 GameCI Unity Builder v5.0.1。
+  env:  # 向这个步骤提供 Unity 激活信息。
+    UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}  # 交给 GameCI 的许可证。
+    UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}  # 提供同一账号的邮箱。
+    UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}  # 提供该账号的密码。
+  with:  # 以下是 Builder 的输入。
+    unityVersion: 2022.3.15f1  # 需要运行的国际版 Unity Editor。
+    projectPath: RevGame_Client/UnityProject/RevGame.Unity  # 从检出的仓库根目录定位 Unity 工程。
+    targetPlatform: ${{ env.REVGAME_BUILD_TARGET }}  # 使用先前映射的 Unity 平台名。
+    customImage: ${{ env.REVGAME_EDITOR_IMAGE }}  # 拉取或使用该平台固定摘要的 Unity 容器镜像。
+    buildMethod: ${{ inputs.import_only && 'RevGame.Editor.RevGameGameCiRelease.VerifyImport' || 'RevGame.Editor.RevGameGameCiRelease.Build' }}  # 导入预热调用 VerifyImport，整包调用项目的 Build。
+    buildName: RevGame  # 统一的构建基础文件名。
+    buildsPath: build  # 输出落在工作区的 build 下，供后续验包和上传。
+    versioning: None  # 沿用工程版本设置，关闭 GameCI 自动版本编号。
+    allowDirtyBuild: true  # 允许前面为本次检出写入的版本文件和 Editor 脚本。
+    customParameters: ${{ inputs.test_package && !inputs.import_only && '-revGameCiTestPackage' || '' }}  # 只给实际测试包传入测试参数。
+    androidKeystoreName: ${{ inputs.platform == 'android' && !inputs.import_only && 'revgame-gameci-release.keystore' || '' }}  # 仅 Android 完整出包需要这个临时签名库名。
+    androidKeystoreBase64: ${{ inputs.platform == 'android' && !inputs.import_only && secrets.REVGAME_ANDROID_KEYSTORE_B64 || '' }}  # 把签名库文件内容传给 Android 构建。
+    androidKeystorePass: ${{ inputs.platform == 'android' && !inputs.import_only && secrets.REVGAME_ANDROID_STORE_PASS || '' }}  # 把签名库密码传给 Android 构建。
+    androidKeyaliasName: ${{ inputs.platform == 'android' && !inputs.import_only && secrets.REVGAME_ANDROID_KEY_ALIAS || '' }}  # 为 Android 选定库内别名。
+    androidKeyaliasPass: ${{ inputs.platform == 'android' && !inputs.import_only && secrets.REVGAME_ANDROID_KEY_PASS || '' }}  # 传入该别名对应的密钥密码。
 ```
-
-🖥️ 进入共用流程后，**Windows 任务先等 Docker 服务能运行 Windows 容器**，脚本用 `docker version` 查服务端系统，并设置 90 秒等待期限。就绪后再检出源码、检验 PC 资源、启动 Unity。Android 任务用 Ubuntu 上的 Android 构建镜像，镜像里的工具链会为手机的 ARM64 处理器生成代码，所以云端机器的系统和玩家设备的系统可以不同。 [平台和镜像选择](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.github/workflows/revgame-gameci-personal-release.yml#L40) · [Windows Docker 等待步骤](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.github/workflows/revgame-gameci-personal-release.yml#L74)
-
-### 🛠️ 第二层决定在哪台机器上、按什么顺序打
-
-🧭 **`on.workflow_call` 接住上一层传来的参数。** 共用文件接收 `platform`、`test_package` 和用于导入预热的 `import_only`。正常出包走 `RevGameGameCiRelease.Build`。共用任务的 `if` 限定 RevGame 主仓库的 `main`。`concurrency.group`（同组任务如何排队）按平台分组，测试包和正式包同为 WebGL 时共用这条队列。 [共用 YAML](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.github/workflows/revgame-gameci-personal-release.yml)
-
-📍 共用 YAML 里可以找到下面这些原行。读 `runs-on` 时，先看前半句是否成立。选 Windows 时取 `windows-2022`，另外两个目标取 `ubuntu-22.04`。`group` 会拼上平台名，例如 `revgame-gameci-personal-windows`。同组新运行到来时，`cancel-in-progress: false` 让正在跑的那次继续。
-
-```yaml
-concurrency:
-  group: revgame-gameci-personal-${{ inputs.platform }}
-  cancel-in-progress: false
-
-jobs:
-  release:
-    runs-on: ${{ inputs.platform == 'windows' && 'windows-2022' || 'ubuntu-22.04' }}
-```
-
-| 从 YAML 看到 | 在这条流程里的意思 |
-| --- | --- |
-| `runs-on` | Windows 包使用 `windows-2022`。Android 和 WebGL 使用 `ubuntu-22.04`。Windows 开工前会确认 Windows Docker 服务可用。 |
-| `REVGAME_BUILD_TARGET` 和 `REVGAME_EDITOR_IMAGE` | 把入口的简写映射成 Unity 目标与对应镜像。`windows` 对应 `StandaloneWindows64`，`android` 对应 `Android`，`webgl` 对应 `WebGL`。镜像用 `@sha256:…` 固定到具体内容。 |
-| `steps` 下的 `uses` 和 `run` | `uses` 调现成动作，例如检出或上传。`run` 在 Runner 上执行命令，例如跑项目的 Python 预检。 |
-| `${{ inputs.platform }}`、`${{ github.sha }}` | `${{ … }}` 中的表达式由 Actions 求值。前者取任务输入，后者取本次运行的提交号。 |
-
-### 🔍 构建前，两次对齐版本
-
-1. 🔐 **先检查授权和目标签名，再检出本轮提交。** GitHub 的 `actions/checkout` 把工程放到 Runner 的工作目录，工程位置是 `RevGame_Client/UnityProject/RevGame.Unity`。各平台都有 Unity 授权检查。Android 出包还会检查 APK 签名（让手机核对发布者身份）所需的配置。
-2. 📦 **`prepare` 点名要带走的资源。** `gameci_release.py prepare --target …` 读取目标目录的 `BuildManifest.json`，比对文件名单和 SHA-256（由文件内容算出的指纹），再把其他平台的 AB 及其 `.meta`（Unity 用来认领资源 ID 的文件）暂移到工程外。本轮拿 WebGL 举例，119 个资源包加各自的清单，再加主包、主包清单和总清单，共 241 个文件。**因此成品可以追到同一提交里确切的资源字节。** [准备脚本](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/tools/UnityCI/gameci_release.py#L46) · [资源清单校验](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/tools/UnityCI/release.py#L111)
-3. 🗃️ **`actions/cache` 尝试复用导入结果。** 这条流程缓存 Unity `Library` 中的资源导入数据和索引。缓存按平台、镜像、工程设置和源码版本识别。同类版本可尝试恢复兼容缓存，再由 Unity 检查实际变化。遇到 `Cache not found`，这轮会重新导入。 [缓存步骤](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.github/workflows/revgame-gameci-personal-release.yml#L109)
-
-### ⚙️ Unity 真正把程序和资源装到一起
-
-🔧 **GameCI 用固定的 Editor 版本和镜像来跑工程。** 共用 YAML 固定了 GameCI 动作的提交、Unity **2022.3.15f1** 和各目标的镜像。预检会在临时检出里对齐这个 Editor 版本，并装入本轮使用的 C# 构建入口。GameCI 用 `buildMethod` 调用 `RevGame.Editor.RevGameGameCiRelease.Build`。测试包的 `customParameters` 还会带上 `-revGameCiTestPackage`，让 C# 入口选用测试配置。 [GameCI 步骤](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.github/workflows/revgame-gameci-personal-release.yml#L140) · [C# 构建入口](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/tools/UnityCI/RevGameGameCiRelease.cs)
-
-🏗️ **这段 C# 构建入口把工作交给 Revolution 的 `build.player`，最终执行 Unity 的 `BuildPipeline.BuildPlayer`。** RevGame 选用 IL2CPP（Unity 的一种脚本构建方式）。Unity 同时把本轮的 `StreamingAssets` 带进游戏，构建成功时把 BuildReport（Unity 的实际构建结果）写成 `rev-build.json`。 [Player 构建操作](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/RevGame_Client/UnityProject/RevGame.Unity/Assets/Revolution/Editor/RevAutomation/RevAutomationPlayerBuild.cs)
 
 ## 🧠 一段 C# 怎样变成三端能跑的代码？
 
-🎮 假设你写了「棋子被打中时扣血」的 C# 脚本。**你继续写 C#，Unity 在出包期间自动生成中间的 C++。** IL2CPP 的意思是把 IL（中间语言）转成 C++。顺着这段脚本走一遍，就知道日志里的两次编译各在做什么。 [Unity 2022.3 的 IL2CPP 流程](https://docs.unity3d.com/cn/2022.3/Manual/IL2CPP.html#how-il2cpp-works)
+🎮 假设你写了「棋子被打中时扣血」的 C# 脚本。**你继续写 C#，Unity 在出包期间自动生成中间的 C++。** IL2CPP 的意思是把 IL（中间语言）转成 C++。顺着这段脚本走一遍，就知道日志里的两次编译各在做什么。 [Unity 2022.3 的 IL2CPP 流程](https://docs.unity3d.com/cn/2022.3/Manual/IL2CPP.html#HowItWorks)
 
 1. 📝 **C# 先编成 IL。** Unity 用 Roslyn（C# 编译器）把脚本和所需的包代码编成 .NET 程序集。程序集通常是 `.dll`，里面有 IL 指令，也有类名、方法等类型信息。C# 写错变量名或方法签名，通常就在这一步报 `CSxxxx`。
 2. ✂️ **UnityLinker 先收拾 .NET 代码。** 它按入口和引用分析，剥离构建中可删的代码，降低包体。反射（运行时按名字查找类型或方法）用到的代码，需要让裁剪器知道该保留什么。某个功能只在实包里缺类型时，可以从这一步查。 [Unity 托管代码裁剪](https://docs.unity3d.com/cn/2022.3/Manual/ManagedCodeStripping.html)
@@ -168,63 +249,178 @@ jobs:
 
 🧩 **同叫 DLL，也要看它在流程的哪一步。** C# 编译后得到的 .NET DLL 里装着 IL 和类型信息，Windows 成品中的 `GameAssembly.dll` 里已经装着编好的 Windows 本机代码。
 
-## 📤 Unity 构建成功之后，还要过验包和上传
+🛠️ **“首先来说研究现状。”** 在这个工程里，C# 的 `Build()` 会核对正在运行的国际版 Editor、脚本编译状态和当前平台。读取 `-revGameCiTestPackage` 就能区分包型。Android 取本轮的签名，Windows、WebGL 走各自输出。测试包启用 `REV_AUTOMATION` 和帧时统计，两种包型都走 IL2CPP。 [进入 Build 的实际检查](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/tools/UnityCI/RevGameGameCiRelease.cs#L19-L72) · [请求的默认脚本后端](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/tools/UnityCI/RevGameGameCiRelease.cs#L201-L218)
 
-- 🧪 **`verify` 查看包里的实际内容。** 它先查报告的目标、Unity 版本、IL2CPP、错误数和包型，再逐项比对包内 AB。Android 检查实际 APK 的应用 ID、ARM64 原生库和签名，Windows 查 exe 和配套原生库，WebGL 查网页引用、产品名称以及 Wasm 的文件内容。 [成品验收入口](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/tools/UnityCI/gameci_release.py#L94)
-- 🧹 **`restore` 负责收尾。** YAML 用 `always()` 让清理在预检成功或失败后都能运行。它归还挪开的平台资源和元文件，清掉本轮的临时构建入口与签名文件。成功的产物留在输出目录。 [清理与上传步骤](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.github/workflows/revgame-gameci-personal-release.yml#L181)
-- 📎 **`upload-artifact` 把通过验包的输出放到本次运行。** 它读取 `build/<Unity 目标>/`，产物名带平台、包型和 Git 提交号。项目设置的保留期是 3 天，找不到待上传文件时该步骤会报错。 [产物配置](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.github/workflows/revgame-gameci-personal-release.yml#L190)
+<details>
+<summary>展开 Android 的 ARM64、SDK、APK 与签名代码</summary>
 
-🔎 共用 YAML 最后把这几项传给上传动作。以这次 WebGL 测试包为例，`REVGAME_BUILD_TARGET` 展开为 `WebGL`，包型表达式展开为 `-test`。看到 ZIP 名里的 `webgl-test` 和提交号，就能回到它的运行记录。
+Android 入口先选手机架构和交付格式。下面是 `Build()` 内的真实设置。 [RevGameGameCiRelease.cs 第 93–101 行](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/tools/UnityCI/RevGameGameCiRelease.cs#L93-L101)
 
-```yaml
-- uses: actions/upload-artifact@v6
-  if: '!inputs.import_only'
-  with:
-    name: RevGame-gameci-${{ inputs.platform }}${{ inputs.test_package && '-test' || '' }}-il2cpp-${{ github.sha }}
-    path: build/${{ env.REVGAME_BUILD_TARGET }}/
-    if-no-files-found: error
-    retention-days: 3
+```csharp
+PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;  // 只生成 ARM64 原生库。
+// 国际版 2022.3.15f1 的枚举没有 API 33 的成员名，Unity 设置保存的是 API 数值。
+PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)33;  // 该项目选 API 33，国际版这里使用枚举的数值。
+PlayerSettings.Android.forceInternetPermission = true;  // 为 Player 请求网络权限。
+PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;  // 设置游戏的默认横屏方向。
+PlayerSettings.defaultScreenWidth = 1920;  // 设定默认宽度。
+PlayerSettings.defaultScreenHeight = 1080;  // 设定默认高度。
+EditorUserBuildSettings.buildAppBundle = false;  // 选 APK 输出。
+EditorUserBuildSettings.exportAsGoogleAndroidProject = false;  // 让 Unity 直接完成构建。
 ```
 
-## 🧾 打开真实日志，哪几行最值得看？
+接着在本次构建的 `try` 代码块中设置签名并调用 Player 构建。后面的 `finally` 清除临时签名设置。 [RevGameGameCiRelease.cs 第 104–109 行](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/tools/UnityCI/RevGameGameCiRelease.cs#L104-L109)
 
-👀 以 **2026 年 11 月 28 日的 WebGL 测试包**为例。按顺序看到下面这几行，你就能认出它已经走到哪一步。表里省略了时间戳，长串摘要也只写前缀。 [测试包完整运行](https://github.com/Yokino337088/RevGame/actions/runs/46152358842)
+```csharp
+PlayerSettings.Android.useCustomKeystore = true;  // 使用本次指定的签名库。
+PlayerSettings.Android.keystoreName = key;  // 把已经准备好的签名库路径交给 Unity。
+PlayerSettings.Android.keystorePass = ReadArgument("-androidKeystorePass");  // 读取 GameCI 传入的库密码。
+PlayerSettings.Android.keyaliasName = ReadArgument("-androidKeyaliasName");  // 读取选定的别名。
+PlayerSettings.Android.keyaliasPass = ReadArgument("-androidKeyaliasPass");  // 读取该别名的密钥密码。
+BuildPlayer(target, output, testPackage);  // 按目标和包型继续打 Player。
+```
 
-| 日志里的话 | 你现在知道了什么 |
+</details>
+
+<details>
+<summary>展开 RevGame 把平台、包型和输出交给 Revolution 的 C# 方法</summary>
+
+RevGame 的 `BuildPlayer` 处理完产品名与应用 ID 后，通过这段代码调用 Revolution 的编辑器构建入口。请求里的 `backend` 默认值是 `il2cpp`。 [RevGameGameCiRelease.cs 第 163–187 行](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/tools/UnityCI/RevGameGameCiRelease.cs#L163-L187)
+
+```csharp
+private static void RunPlayerBuild(BuildTarget target, string output, bool testPackage)  // 接收 Unity 平台、输出路径和测试开关。
+{  // 进入这次同步构建。
+    if (RevAutomationActions.Execute(new RevAutomationRequest  // 调用 Revolution 已登记的编辑器动作。
+    {  // 开始填写构建请求。
+        id = Guid.NewGuid().ToString("N"),  // 为本次请求生成唯一编号。
+        action = "build.player",  // 选择构建玩家程序的动作。
+        payloadJson = JsonUtility.ToJson(new PlayerRequest  // 把平台和输出选项序列化给该动作。
+        {  // 开始填写 Player 参数。
+            target = target.ToString(),  // 传 Unity 的目标名。
+            path = output,  // 传 GameCI 指定的实际输出位置。
+            automation = testPackage,  // 测试包加入项目的自动化能力。
+            frameTiming = testPackage  // 测试包同时开启帧时间统计。
+        })  // 结束参数对象并生成 JSON。
+    }) is not RevAutomationOperation operation)  // 要求返回可读取结果的构建操作。
+    {  // 进入未拿到操作对象时的处理。
+        throw new InvalidOperationException("Revolution 没有返回本轮 Player 构建结果。");  // 抛出异常，让这次 CI 任务显示失败。
+    }  // 结束返回类型检查。
+    using (operation)  // 在限定作用域内读取并释放构建操作。
+    {  // 进入结果检查。
+        if (!operation.Tick() || !operation.Success)  // 检查同步操作已经完成且成功。
+        {  // 进入构建未通过的处理。
+            throw new InvalidOperationException("Revolution IL2CPP Player 构建失败，请查看 Unity BuildReport。");  // 把失败交还给 GameCI，原因从 Unity 日志追。
+        }  // 结束失败分支。
+    }  // 结束操作作用域。
+}  // 结束这个构建方法。
+```
+
+</details>
+
+最终制作文件的是 Unity 的公开 API。场景来自项目构建设置中已启用的场景，项目在调用前已选好 IL2CPP 后端。 [RevAutomationPlayerBuild.cs 第 94–99 行](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/RevGame_Client/UnityProject/RevGame.Unity/Assets/Revolution/Editor/RevAutomation/RevAutomationPlayerBuild.cs#L94-L99)
+
+```csharp
+BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions  // 开始实际打包，并接收 Unity 的 BuildReport。
+{  // 开始填写 Unity 的构建选项。
+    scenes = scenes, target = target, locationPathName = path,  // 指定场景、目标平台和本次产物路径。
+    options = p.development ? BuildOptions.Development : BuildOptions.None,  // 按构建参数设置 Development 标志，本流程的两种包型都使用非开发构建。
+    extraScriptingDefines = p.automation ? new[] { "REV_AUTOMATION" } : Array.Empty<string>()  // 对测试包额外加入 REV_AUTOMATION，正式包传空数组。
+});  // 提交这些选项给 Unity。
+```
+
+📋 Unity 返回的 BuildReport 里有成功状态、错误数、Build ID（这一次生成的游戏身份）等信息。项目在成功并且错误数为零时，把摘要写到产物旁的 `rev-build.json`。**Git 提交号告诉同事原料是哪一版，Build ID 能与实际运行起来的那份游戏核对。** [报告的写入位置](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/RevGame_Client/UnityProject/RevGame.Unity/Assets/Revolution/Editor/RevAutomation/RevAutomationPlayerBuild.cs#L104-L117)
+
+## 📤 谁验成品，谁把包交给 GitHub
+
+验包脚本先读 Unity 在成功构建后写出的报告。下面节选 `verify()`，随后它还会打开对应平台的实际文件。 [gameci_release.py 第 102–107 行](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/tools/UnityCI/gameci_release.py#L102-L107)
+
+```python
+output = release.REPO / "build" / build_target  # 找到 Builder 对应该平台的输出目录。
+report = json.loads((output / "rev-build.json").read_text(encoding="utf-8-sig"))  # 读取 Unity 写入的构建摘要。
+if (report["result"] != "Succeeded" or report["errors"] != 0 or report["backend"] != "IL2CPP"  # 要求成功、零错误，并检查脚本后端。
+        or report["target"] != build_target or report["unityVersion"] != "2022.3.15f1"  # 同一条件还要对上目标和国际版 Unity 版本。
+        or report["development"] or report["automation"] != test_package or report["frameTiming"] != test_package):  # 核对 Development、自动化和帧时标志与所选包型吻合。
+    raise ValueError("Unity BuildReport 与本轮 IL2CPP 包的测试能力配置不匹配。")  # 任何一项不符合本轮请求，立即停在验包步骤。
+```
+
+🔎 完整的 `verify` 还会重新核对本轮资源清单。Windows 看 `GameAssembly.dll`、决斗原生库和 `RevGame_Data/StreamingAssets/PC`。Android 打开 APK，查 `lib/arm64-v8a/` 中的原生库及 `assets/Android/` 的实际字节，再用 `aapt` 读应用身份、用 `apksigner` 验签。WebGL 检查入口实际引用的加载器、数据、框架及 Wasm，并核对网页目录中的 WebGL AB。 [三端成品校验](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/tools/UnityCI/release.py#L142-L231) · [Android 身份和证书检查](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/tools/UnityCI/gameci_release.py#L119-L140)
+
+这条链的最后几行把验包、收尾和上传连起来。正常出包时，上传位于验包成功之后。 [revgame-gameci-personal-release.yml 第 182–196 行](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/.github/workflows/revgame-gameci-personal-release.yml#L182-L196)
+
+```yaml
+- name: 核验 IL2CPP、目标平台 Player 及 AB  # 开始核对最终成品。
+  if: '!inputs.import_only'  # 纯导入任务跳过成品验证。
+  run: python -B tools/UnityCI/gameci_release.py verify --target ${{ inputs.platform }} ${{ inputs.test_package && '--test-package' || '' }}  # 调用 verify，测试包另外传包型标志。
+
+- name: 恢复平台资源并清除临时签名  # 准备归还其他平台资源并清理临时签名。
+  if: always() && (steps.prepare.outcome == 'success' || steps.prepare.outcome == 'failure')  # 只要 prepare 实际尝试过，成功和失败路径都安排收尾。
+  run: python -B tools/UnityCI/gameci_release.py restore --target ${{ inputs.platform }}  # 用同项目脚本执行 restore。
+
+- uses: actions/upload-artifact@v6  # 调用 GitHub 的产物上传动作。
+  if: '!inputs.import_only'  # 完整出包才发布可下载文件。
+  with:  # 传上传选项。
+    name: RevGame-gameci-${{ inputs.platform }}${{ inputs.test_package && '-test' || '' }}-il2cpp-${{ github.sha }}  # 名称含平台、可选的 test 标志和本轮 Git 提交号。
+    path: build/${{ env.REVGAME_BUILD_TARGET }}/  # 上传该目标的完整目录，包含 rev-build.json。
+    if-no-files-found: error  # 找不到输出文件就让任务报错。
+    retention-days: 3  # 本仓库的可下载产物保留 3 天。
+```
+
+📮 Runner 上的上传动作把这个平台目录作为一份归档，用本次 Actions 任务的临时凭据传给 GitHub 的产物服务。上传成功会得到 **Artifact ID**，在这次运行的概要页就能按名字下载。Git 提交号标识源码，Build ID 标识游戏，Artifact ID 标识这次上传，交接时三者可以对上。 [GitHub 的工作流产物](https://docs.github.com/en/actions/concepts/workflows-and-actions/workflow-artifacts) · [上传动作](https://github.com/actions/upload-artifact)
+
+<a id="run-and-download" name="run-and-download"></a>
+
+## ▶️ 写完了，怎么手动跑、自动跑、拿到包
+
+1. 📌 **先推一份能交付的提交。** 源代码、源资产、目标平台已更新的资源包和清单一起推送。到 Actions 选上表六个入口之一。工作流需要已经存在于默认分支，发起人要有仓库写权限。RevGame 的出包任务检查 `main`。 [GitHub 手动运行的条件](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+2. 🖱️ **点 Run workflow → 选 main → 再点 Run workflow。** 打开新出现的运行，先记提交号，再看资源预检、Builder、验包、上传。点击控件的过程很短，真正要花时间的是展开后的那几步。
+3. 📥 **点这次运行的 Summary → Artifacts → 带提交号的产物名。** 登录 GitHub 后下载 ZIP 并完整解压。Android 测试包 #15 的产物名是 `RevGame-gameci-android-test-il2cpp-2b8c2b6e5c50d6125b8ff8f1178d3ef0764cdb40`，日志记录校验了 245 项，上传 ID `15394658226`。本流程保留 3 天，要长期交付的文件及时归档。网页包供玩家在线访问还要走网站发布流程。 [该次运行](https://github.com/Yokino337088/RevGame/actions/runs/46450468699) · [GitHub 下载产物](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts) · [RevGame 网页发布](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-GitHubPages%E9%83%A8%E7%BD%B2WebGL)
+
+![Android 测试包的手动按钮和可点开的历史运行](media/gameci-build-guide-20261203/android-test-run.png)
+
+*图中的 #15 是运行记录。点它进入概要页，Artifacts 在那一轮自己的页面上。Windows 和 WebGL 可以分别看这些成功记录。 [Windows 正式包](https://github.com/Yokino337088/RevGame/actions/runs/45821961606) · [WebGL 测试包](https://github.com/Yokino337088/RevGame/actions/runs/46152358842) · [WebGL 正式包](https://github.com/Yokino337088/RevGame/actions/runs/46152366991)*
+
+🧪 **把测试包交给测游戏的同事。** Windows 测试包可以用 `-revAutomation` 启动测试桥，另加 `-revTestSession` 进入隔离会话。安卓测试台连 `com.Tangmen.RevGameTest`。WebGL 测试页通过 `?revAutomation=1` 启用页内测试接口。测试端拿到当前 Build ID 后，再按实际发现的业务入口检查游戏。 [项目测试包说明](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/tools/UnityCI/README.md) · [网页版打开与运行](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-WebGL%E6%89%93%E5%8C%85%E6%96%B0%E6%89%8B%E6%8C%87%E5%8D%97)
+
+<details>
+<summary>RevGame 当前会自动跑什么？看实际编译检查 YAML</summary>
+
+现有编译检查同时支持自动事件与网页按钮。这里的 `target` 是手动检查的选择项。 [revgame-gameci-personal-smoke.yml 第 3–14 行](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/.github/workflows/revgame-gameci-personal-smoke.yml#L3-L14)
+
+```yaml
+on:  # 声明本工作流监听的事件。
+  push:  # 监听分支推送。
+    branches: ['**']  # 所有匹配的分支推送可以触发编译检查。
+  pull_request:  # 也监听拉取请求。
+    branches: [main]  # 检查以 main 为目标的 PR。
+  workflow_dispatch:  # 另给人保留手动运行入口。
+    inputs:  # 为手动入口定义输入。
+      target:  # 字段名称为 target。
+        description: 选择普通导入验证或 Android 出包缓存预热  # 告诉操作者这两个选项的用途。
+        type: choice  # 显示成单选框。
+        default: editor  # 默认做普通编辑器导入检查。
+        options: [editor, android-cache]  # 也可以显式选 Android 缓存预热。
+```
+
+</details>
+
+🔁 **如果是你自己的仓库，想让可信的 `main` 每次推送也打测试包**，可将**测试包入口**的 `on` 替换成下面的教学示例，其余 `jobs` 仍调用共用出包任务，并把共用任务的仓库名改成自己的。RevGame 当前让普通推送和面向 `main` 的 PR 触发编译检查，六个游戏出包入口按需手动启动。外部 fork 的 PR 会先做来源检查，维护者可把已审查的内容放进仓库内分支再送检。 [GitHub 工作流触发事件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
+
+```yaml
+on:                  # 在自己的测试包入口声明两种触发方式。
+  workflow_dispatch: # 保留网页上的手动按钮。
+  push:              # 收到分支推送时也启动这条工作流。
+    branches: [main] # 只监听可信的交付分支 main。
+```
+
+<a id="build-troubleshooting" name="build-troubleshooting"></a>
+
+## 🧯 红在哪一步，就从哪一步查
+
+| 最先出问题的地方 | 下一步看什么 |
 | --- | --- |
-| `本轮直接使用检出中的 WebGL AB，已核对 241 个清单文件。` | 本次检出的资源名单和实际指纹一致，可以交给 Unity。 |
-| `Cache not found for input keys:` | 测试包本轮未命中导入缓存。正式包随后出现 `Cache restored from key:`，表明它恢复了同一键的导入缓存。 [正式包完整运行](https://github.com/Yokino337088/RevGame/actions/runs/46152366991) |
-| `Build Finished, Result: Success.` | Unity 已完成 Player 构建。接着看项目验包是否通过。 |
-| `webgl IL2CPP 验包通过，核对 241 个 WebGL AB 清单文件。` | 验包脚本打开了实际产物，入口、代码格式、包型和资源均通过检查。 |
-| `SHA256 digest of uploaded artifact zip is da06e522…`、`Artifact ID is 15266394550` | Actions 已保存这份 ZIP 的指纹和产物编号。用它们可以对应到本次运行。 |
+| 没有按钮，或任务显示 Skipped | 查默认分支上有没有入口 YAML、Actions 是否启用、账号权限、`github.repository` 和 `github.ref` 条件。 |
+| 提示缺少 Secret，或 Unity 登录返回 401 | 先核对七个名字中本轮需要的那几项，再核对许可、邮箱、密码是否匹配。RevGame 曾先缺邮箱和密码，补齐后又碰到登录失败，改正账号配置才跑通。 [缺项](https://github.com/Yokino337088/RevGame/actions/runs/45813527617) · [登录失败](https://github.com/Yokino337088/RevGame/actions/runs/45813689030) · [导入通过](https://github.com/Yokino337088/RevGame/actions/runs/45815582082) |
+| Windows 提示 `docker_engine` 不可用 | 展开等待 Docker 的步骤。共用流程会检查服务状态并等 Windows 容器服务端响应，最长 90 秒。 [原故障](https://github.com/Yokino337088/RevGame/actions/runs/45821533787) · [处理代码](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/.github/workflows/revgame-gameci-personal-release.yml#L74-L92) |
+| Unity 报 `CSxxxx` 或原生链接失败 | 从最早的文件、行号、工具名往下查。Editor 入口要在能引用 Revolution.Editor 的程序集里，原生阶段则核对模块、SDK 和实际路径。 [历史编译故障](https://github.com/Yokino337088/RevGame/actions/runs/45817428539) · [本地路径和工具链案例](https://github.com/Yokino337088/RevGame/wiki/%E5%AE%89%E5%8D%9364%E4%BD%8D%E5%8C%85%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8D%A1%E5%9C%A8%E6%9C%80%E5%90%8E%E4%B8%A4%E6%AD%A5) |
+| 资源摘要不符、验包失败、下载区为空 | 查所选提交的目标 AB 和清单，再看 Python 校验和 upload 步骤。下载区的保留期限、运行选择的包型也要对上。 [项目交付约定](https://github.com/Yokino337088/RevGame/blob/b8b07d2a6b940e4d19bed047a63ff61d4567abe4/.codex/skills/revgame-development/references/gameci-build-delivery.md) |
 
-⏱️ 两次 WebGL 都来自 `6e5f7bbb`。从 Job 开始到完成，测试包用时 **24 分 29 秒**，随后命中导入缓存的正式包用时 **17 分 03 秒**。这两轮的包型和导入条件不同，时间可用来了解一次构建的等待尺度。Android 测试包也走了同样的预检、Unity 构建、验包和上传顺序。 [WebGL 测试包](https://github.com/Yokino337088/RevGame/actions/runs/46152358842) · [WebGL 正式包](https://github.com/Yokino337088/RevGame/actions/runs/46152366991) · [安卓测试包](https://github.com/Yokino337088/RevGame/actions/runs/46147780830)
-
-📱 **Android 测试包**可以找 `Android 应用 围棋大作战test (com.Tangmen.RevGameTest)`。这行来自成品的应用身份检查。随后还能看到 `IL2CPP 验包通过，核对 241 个 Android AB 清单文件。` 和 `Artifact ID is 15265514703`。 [Android 测试包日志](https://github.com/Yokino337088/RevGame/actions/runs/46147780830)
-
-🖥️ **2026 年 11 月 26 日的 Windows 正式包**，前段出现 `Windows Docker 服务已就绪。`，说明 Windows 容器环境已可用。后段出现 `windows IL2CPP 验包通过，核对 241 个 PC AB 清单文件。` 和 `Artifact ID is 15119026846`，分别对应成品检查和上传。 [Windows 正式包日志](https://github.com/Yokino337088/RevGame/actions/runs/45821961606)
-
-## 🧯 为什么本地明明能 Play，一打 IL2CPP 就报错？
-
-🔧 **编辑器里能玩，说明编辑器那条运行路线能走通。** 出包还要找到目标平台的编译器、系统库和打包工具，并确认每一步都能读到上一环的文件。**定位时先记住失败在哪一段，再顺着最早报错查。**
-
-| 最早看到的问题 | 先查哪一段 |
-| --- | --- |
-| `CSxxxx` 或明确的 C# 文件与行号 | 查 C# 编译。先修这条脚本错误，再跑后面的构建。 |
-| Windows 报找不到 C++ 工具、`cl.exe` 或 Windows SDK | 查 Windows 原生工具链。核对 Visual Studio 的 C++ 工具组件、Windows SDK，以及 Unity 实际找到的是哪一套。 [Unity 的 Windows 要求](https://docs.unity3d.com/2022.3/Documentation/Manual/windows-requirements-and-compatibility.html) |
-| `Invalid project path` 或 `contains non-ASCII characters` | 查 Unity 实际打开工程的完整路径。RevGame 当时的版本在这里查到了中文目录。把 APK 输出放到英文目录，只改到了构建最后写文件的位置，Unity 在前面仍从原来的工程路径读文件。 [RevGame 安卓路径实录](https://github.com/Yokino337088/RevGame/wiki/%E5%B7%A5%E7%A8%8B%E8%B7%AF%E5%BE%84%E6%9C%89%E4%B8%AD%E6%96%87%EF%BC%8C%E5%AE%89%E5%8D%93%E5%8C%85%E6%80%8E%E4%B9%88%E5%B0%B1%E6%89%93%E4%B8%8D%E5%87%BA%E6%9D%A5) |
-| Android `ld.lld` 找不到 `crtbegin_so.o` 或 `baselib.a` | 查 NDK 的链接环节，核对 Unity 安装路径、实际 NDK 目录和日志中的完整文件路径。RevGame 当时的另一次尝试里，Unity 安装目录本身也含中文。 [RevGame 安卓链接实录](https://github.com/Yokino337088/RevGame/wiki/%E5%B7%A5%E7%A8%8B%E8%B7%AF%E5%BE%84%E6%9C%89%E4%B8%AD%E6%96%87%EF%BC%8C%E5%AE%89%E5%8D%93%E5%8C%85%E6%80%8E%E4%B9%88%E5%B0%B1%E6%89%93%E4%B8%8D%E5%87%BA%E6%9D%A5) |
-| Gradle 日志在 `DexFileDependenciesWorkerAction` 或 D8 出错 | 查 Android 装包工具。D8 负责把 Java 字节码转换成 Android 运行所需的 DEX 格式。RevGame 的历史故障发生在当时的工具处理 SDK 35 的 `android.jar` 时，现场用 SDK 33 配合那套工具跑通。 [RevGame 安卓装包实录](https://github.com/Yokino337088/RevGame/wiki/%E5%B7%A5%E7%A8%8B%E8%B7%AF%E5%BE%84%E6%9C%89%E4%B8%AD%E6%96%87%EF%BC%8C%E5%AE%89%E5%8D%93%E5%8C%85%E6%80%8E%E4%B9%88%E5%B0%B1%E6%89%93%E4%B8%8D%E5%87%BA%E6%9D%A5) |
-
-☁️ **RevGame 把正式交付用的环境固定在 GitHub Actions 上。** 工作流指定 Runner 系统、Unity **2022.3.15f1** 和带目标工具链的镜像，统一从云端工作目录读取同一个 Git 提交。开发者用本机继续写代码和试玩，需要交付时让这套已验证的云端环境执行出包，再看预检、Unity 构建、验包和上传四步。团队共用一套 C++ 和 SDK 配置、一套路径，遇到代码、资源或原生插件问题也能顺着同一份日志定位。 [RevGame 共用工作流](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.github/workflows/revgame-gameci-personal-release.yml) · [项目云端出包规范](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.codex/skills/revgame-development/references/gameci-build-delivery.md)
-
-## 🧯 第一次配仓库，或者第一次失败，先查哪里？
-
-- 🔑 **授权检查报「请配置 Actions Secrets」**。由维护者到仓库 **Settings → Secrets and variables → Actions** 设置 `UNITY_LICENSE`、`UNITY_EMAIL` 和 `UNITY_PASSWORD`。Android 还需要 `REVGAME_ANDROID_KEYSTORE_B64`、`REVGAME_ANDROID_STORE_PASS`、`REVGAME_ANDROID_KEY_ALIAS`、`REVGAME_ANDROID_KEY_PASS`。BASE64 是把密钥库文件转成文本的编码，转好也放在 Secrets。 [项目授权配置实录](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-Unity%E4%B8%AA%E4%BA%BA%E7%89%88%E6%80%8E%E6%A0%B7%E5%9C%A8GitHub%E9%80%9A%E8%BF%87%E6%8E%88%E6%9D%83) · [GameCI 授权说明](https://game.ci/docs/github/activation/)
-- 📁 **日志停在「缺少目标 AB 目录」「资源文件校验失败」**。先看动作里选的平台，再看这一提交里该平台的 `StreamingAssets`。改过素材就用项目的 AB 入口重新生成、检查映射、同步并推送该平台的资源，再发起新运行。文件指纹能证明字节一致，资源是否反映本次素材改动靠这一步确认。 [WebGL 资源生成](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.codex/skills/revgame-development/references/webgl-delivery.md) · [各平台出包规范](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.codex/skills/revgame-development/references/gameci-build-delivery.md)
-- 🚦 **页面没有 Run workflow，或者 Job 显示跳过**。先确认入口 YAML 已经在默认分支、自己有仓库写权限，选的是 `main`。复用到自己的仓库时，维护者用自己的授权和签名配置，并按自己的仓库名、默认分支更新共用 YAML 的限制。 [手动触发的条件](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) · [RevGame 的 Job 条件](https://github.com/Yokino337088/RevGame/blob/6e5f7bbb4107a1da3904cebdd961b19783b92500/.github/workflows/revgame-gameci-personal-release.yml#L41)
-- 🔎 **某个步骤红了，先展开最早失败的那一步。** 预检看资源和授权，Unity 步骤看第一个编译或工具链错误，验包看报告和包内实际文件，上传看构建输出路径。底部的「任务失败」只告诉你结果，前面第一次报错才容易定位原因。
-
-✅ 第一次自己跑时，记下 **提交号、平台、测试或正式包型、验包结果和 Artifact ID**。把这几项发给同事，对方就能找到同一份游戏。
-
-[回《构建》](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA) · [云端自动出包与历史排查](https://github.com/Yokino337088/RevGame/wiki/%E4%BA%91%E7%AB%AF%E8%87%AA%E5%8A%A8%E5%87%BA%E5%8C%85)
+✅ **“通过实践而发现真理”**。交付给同事时，发同一轮的**平台、包型、提交号、Build ID 和产物链接**。下一次再点按钮嫌它慢，就沿时间最长的步骤继续查。 [第二篇 · 怎样让下一次云端出包更快](https://github.com/Yokino337088/RevGame/wiki/%E6%80%8E%E6%A0%B7%E8%AE%A9%E4%B8%8B%E4%B8%80%E6%AC%A1%E4%BA%91%E7%AB%AF%E5%87%BA%E5%8C%85%E6%9B%B4%E5%BF%AB) · [构建总论](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA%E6%80%BB%E8%AE%BA) · [云端自动出包目录](https://github.com/Yokino337088/RevGame/wiki/%E4%BA%91%E7%AB%AF%E8%87%AA%E5%8A%A8%E5%87%BA%E5%8C%85)
