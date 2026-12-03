@@ -4,24 +4,32 @@
 
 1. 📌 **把准备好的源码和 WebGL AB 推到 `main`。** AB（AssetBundle，装图片、声音等内容的资源包）放在 Unity 工程的 `Assets/StreamingAssets/WebGL/`。本轮改过的资源连同映射和清单一起提交，云端构建才会读到它。 [WebGL 交付约定](https://github.com/Yokino337088/RevGame/blob/b0cb2b4b5e10c72bfaf56473aec42bea1375fe24/.codex/skills/revgame-development/references/webgl-delivery.md)
 2. 🖱️ 到 **Actions → RevGame GameCI WebGL 正式包 → Run workflow**，选择 **main**，再点一次按钮确认。GitHub 创建一条 Run（这一轮运行的记录），页面上有本轮源码的 Git 提交号。 [GitHub 手动运行工作流](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
-3. 📥 **出包、验包、上传通过后，进这轮 Summary → Artifacts 拿网页成品。** 解压后找 `rev-build.json` 和同级的 `RevGame/`。需要下载文件时就在这里领。 [云端成品核对](https://github.com/Yokino337088/RevGame/wiki/%E4%B8%8B%E8%BD%BD%E5%88%B0%E7%9A%84%E6%B8%B8%E6%88%8F%E5%8C%85%E6%80%8E%E4%B9%88%E9%AA%8C#inspect-player)
+3. 📥 **同一提交的常规 CI 查绿后才开始出包。** 出包、验包、上传通过后，进这轮 Summary → Artifacts 拿网页成品。解压后找 `rev-build.json` 和同级的 `RevGame/`。 [云端成品核对](https://github.com/Yokino337088/RevGame/wiki/%E4%B8%8B%E8%BD%BD%E5%88%B0%E7%9A%84%E6%B8%B8%E6%88%8F%E5%8C%85%E6%80%8E%E4%B9%88%E9%AA%8C#inspect-player)
 4. 🌐 **玩家要在线试玩，等同一轮里的「发布到 GitHub Pages」通过。** 运行摘要会给出试玩网址、源码提交、Unity Build ID（这次游戏构建的编号）及网页分支提交。点摘要里的地址，可从 F12 的 Network（浏览器的请求日志）核对加载到的文件。 [线上核对办法](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-GitHubPages%E9%83%A8%E7%BD%B2WebGL#verify-live-pages)
 
 ![RevGame 仓库的 Actions 工作流列表，分别显示 WebGL 正式包和测试包入口](media/gameci-build-guide-20261203/workflows.png)
 
 *这是仓库已有的 Actions 入口列表。这里选 WebGL 正式包来走公开站点发布，测试包入口用于下载和内测。* [实际工作流入口](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-webgl.yml)
 
-```text
-维护者点击正式出包
-    ↓
-GameCI 构建 Player → 验证 WebGL 资源与包型 → 上传本轮 Artifact
-    ↓
-发布任务下载同一份包 → 整理静态网站文件
-    ↓
-推送 gh-pages → 请求 Pages 构建 → 等这次 gh-pages 提交完成部署
-    ↓
-从公网下载首页与本版资源清单 → 两份都逐字节一致 → 写入运行摘要
+```mermaid
+flowchart TD
+    A[维护者点击正式出包] --> B[读取同一提交已有的 CI 回执]
+    B -->|全绿| C[GameCI 构建、验包并上传本轮正式成品]
+    B -->|有红灯或未完成| X[摘要列出检查链接]
+    C --> D[Chromium 验证同一成品的大厅首屏]
+    D --> E[发布任务校验成品并更新 gh-pages]
+    E --> F[等本轮 Pages 部署完成并核对公网首页和资源清单]
 ```
+
+### 🔎 先查这一版的检查，再看浏览器首屏
+
+🟢 **发布门禁读的是本轮 Git 提交号已有的检查回执。** 它查询 `main` 推送发起的规范、离线规则、决斗预测和 Unity 编译。绿色提交 `18608fa7` 用现成的四项回执放行。`2f43262c` 的远征规则报红时，即使 Unity 编译已经成功，也会停在开包之前。检查仍在跑时，打开本轮门禁摘要里的链接，等同一提交转绿后重试正式包。 [查询门禁源码](https://github.com/Yokino337088/RevGame/blob/main/tools/UnityCI/release_checks.py) · [真实红灯](https://github.com/Yokino337088/RevGame/actions/runs/46842979037)
+
+🧪 **出包以后，Chromium 从本轮成品的 `/RevGame/` 打开游戏。** 它检查引擎代码、Wasm（浏览器运行的编译文件）、启动资源和大厅资源是否真正下载，再从浏览器截图辨认大厅右侧菜单。用网页分支 `96022aef` 的既有成品实测，程序等到了大厅。暂时移开 Wasm 或 `ui_lobby`，任务能指出具体的 404 路径。托管 Runner 上先以观察方式运行，成败记入摘要，浏览器截图附件保留三天。发布任务按自身的成品与站点校验判定。 [首屏脚本](https://github.com/Yokino337088/RevGame/blob/main/tools/WebGLPreview/smoke-github-pages.mjs)
+
+![Chromium 打开已有的 WebGL 正式成品，右侧已显示围棋大作战大厅的菜单按钮](media/webgl-release-ci-20261203/chromium-lobby.png)
+
+🎮 **看右侧菜单是否真正露出。** 这张图取自本地 Chromium 和仓库里已发布过的网页文件，可以复核首屏判断。新的托管任务随下一次正式 WebGL 出包留下该轮证据。 [网页成品提交](https://github.com/Yokino337088/RevGame/commit/96022aef)
 
 <a id="workflow-start" name="workflow-start"></a>
 
