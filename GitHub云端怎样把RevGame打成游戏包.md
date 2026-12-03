@@ -373,7 +373,7 @@ if (report["result"] != "Succeeded" or report["errors"] != 0 or report["backend"
 1. 📌 **先推一份能交付的提交。** 源代码、源资产、目标平台已更新的资源包和清单一起推送。到 Actions 选上表六个入口之一。工作流需要已经存在于默认分支，发起人要有仓库写权限。RevGame 的出包任务检查 `main`。 [GitHub 手动运行的条件](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
 2. 🖱️ **点 Run workflow → 选 main → 再点 Run workflow。** 打开新出现的运行，先记提交号，再看资源预检、Builder、验包、上传。点击控件的过程很短，真正要花时间的是展开后的那几步。
 3. 📥 **点这次运行的 Summary → Artifacts → 带提交号的产物名。** 登录 GitHub 后下载 ZIP 并完整解压。Android 测试包 #15 的产物名是 `RevGame-gameci-android-test-il2cpp-2b8c2b6e5c50d6125b8ff8f1178d3ef0764cdb40`，日志记录校验了 245 项，上传 ID `15394658226`。本流程保留 3 天，要长期交付的文件及时归档。 [该次运行](https://github.com/Yokino337088/RevGame/actions/runs/46450468699) · [GitHub 下载产物](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
-4. 🌐 如果这次跑的是 **WebGL 正式包**，上传后会自动接着更新试玩站。想拿文件就去 Artifacts，想确认上线就等 **发布到 GitHub Pages** 通过。 [从正式包到试玩网址](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-GitHubPages%E9%83%A8%E7%BD%B2WebGL#auto-publish)
+4. 🌐 如果这次跑的是 **WebGL 正式包**，上传后会自动接着更新试玩站。想拿文件就去 Artifacts，想确认上线就等 **发布到 GitHub Pages** 通过。 [从正式包到试玩网址的工作流和脚本](https://github.com/Yokino337088/RevGame/wiki/WebGL%E6%AD%A3%E5%BC%8F%E5%8C%85%E6%80%8E%E6%A0%B7%E8%87%AA%E5%8A%A8%E5%8F%91%E5%B8%83%E5%88%B0GitHubPages)
 
 🔍 下载后，把这次 Run 的提交、解压后的 `rev-build.json` 和实际设备的 Build ID 对起来。 [拿到游戏包怎么验](https://github.com/Yokino337088/RevGame/wiki/%E4%B8%8B%E8%BD%BD%E5%88%B0%E7%9A%84%E6%B8%B8%E6%88%8F%E5%8C%85%E6%80%8E%E4%B9%88%E9%AA%8C)
 

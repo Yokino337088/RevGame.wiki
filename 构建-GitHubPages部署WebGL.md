@@ -1,6 +1,6 @@
-🚀 **点一次 WebGL 正式出包，验包通过就自动更新试玩站。** 跑完看同一条运行里的发布任务，知道玩家打开网址时拿到的是哪一版。 [WebGL 正式包入口](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-webgl.yml)
+🌐 **把一份 WebGL 成品变成玩家能打开的网址，再确认网址提供的是这一版。** 这里讲目录怎样放、站点怎样验、旧档和回退怎么处理。需要现行正式包的自动发布代码，可以从同一栏目进入专项。 [逐行读自动发布](https://github.com/Yokino337088/RevGame/wiki/WebGL%E6%AD%A3%E5%BC%8F%E5%8C%85%E6%80%8E%E6%A0%B7%E8%87%AA%E5%8A%A8%E5%8F%91%E5%B8%83%E5%88%B0GitHubPages)
 
-[《构建》目录](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA) · 2026 年 11 月 21 日
+[《Web 端构建》](https://github.com/Yokino337088/RevGame/wiki/Web%E7%AB%AF%E6%9E%84%E5%BB%BA) · 2026 年 11 月 21 日首发复盘，2026 年 12 月 3 日补充全量换版
 
 `main`（主代码分支）存源码、模板和工具。`gh-pages`（供试玩站使用的发布分支）存网站要给玩家的文件。GitHub Pages（GitHub 帮项目提供网页的方法）从发布分支最上层读取。 [公开试玩页](https://yokino337088.github.io/RevGame/)
 
@@ -8,12 +8,7 @@
 
 ## 🚀 正式包打完，试玩网址怎么自动更新
 
-1. 🖱️ 在 **Actions → RevGame GameCI WebGL 正式包** 点 **Run workflow**，选 **main**。Unity 出包并验好这一轮的文件，下载包保存在这次运行的 **Artifacts**（GitHub 保存构建成品的位置）。 [打开正式工作流](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-webgl.yml)
-2. 📦 同一轮的 **发布到 GitHub Pages** 任务拿着已验包的正式成品，整理好首页、程序和 WebGL AB（游戏资源包），再更新 `gh-pages`。**网页入口、程序、模板和资源包整套换新**，旧文件随着这次提交一起移除。 [工作流配置](https://github.com/Yokino337088/RevGame/blob/b0cb2b4b5e10c72bfaf56473aec42bea1375fe24/.github/workflows/revgame-gameci-personal-webgl.yml#L25-L181)
-3. 🌐 工作流用 GitHub 自动提供的临时令牌推送 `gh-pages`。**GitHub 会跳过这类推送的 Pages 自动构建**，所以发布任务再调一次 Pages 接口，明确请 GitHub 开始部署。仓库沿用原来的发布分支和根目录。 [GitHub 工作流令牌](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs) · [请求 Pages 构建的接口](https://docs.github.com/en/rest/pages/pages#request-a-github-pages-build)
-4. ✅ **等发布任务亮绿灯，再把试玩网址交出去。** GitHub 报告这次网页提交部署完成后，工作流还会从试玩地址下载首页和本版资源清单，两份都要与刚才准备的文件完全相同。运行摘要列出试玩地址、源码提交、Unity Build ID（该次游戏构建的编号）和网页分支提交。 [在公开网页里做进一步检查](#verify-live-pages)
-
-🔎 打包和验包通过以后，如果只有「发布到 GitHub Pages」失败，先展开失败的步骤。分支推送、Pages 部署、公网页面读回，各有对应日志。**同一份成品还在、也还没发布更新一轮时，可以在这条运行里点 Re-run failed jobs**。站点文件已推上去时会沿用同一个提交。 [GitHub 重跑失败任务](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)
+🖱️ 在 **Actions → RevGame GameCI WebGL 正式包** 点 **Run workflow**，选 **main**。验包过后，同一次运行的 **发布到 GitHub Pages** 会整套替换网页文件，主动请求部署，然后回读线上首页和资源清单。等发布任务亮绿灯，再把运行摘要的试玩地址交给玩家。 [打开正式工作流](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-webgl.yml) · [完整 YAML、脚本和重跑方法](https://github.com/Yokino337088/RevGame/wiki/WebGL%E6%AD%A3%E5%BC%8F%E5%8C%85%E6%80%8E%E6%A0%B7%E8%87%AA%E5%8A%A8%E5%8F%91%E5%B8%83%E5%88%B0GitHubPages)
 
 <a id="keep-browser-saves" name="keep-browser-saves"></a>
 
@@ -41,6 +36,16 @@ node tools/WebGLPreview/prepare-github-pages.mjs ".codex/work/webgl-artifact/Rev
 
 🧾 脚本按清单对摘要（根据文件内容算的一串值，用来查两个文件是否一样）。它能处理 UTF-8 BOM（有些 Windows 工具给文字文件加的开头几个标记字节）。本版 AB 放到 `StreamingAssets/<版号>/WebGL/`，代码等启动文件的 URL（网页请求的地址）加 `?v=`。**文件内容一变，地址上的版号也会变**，刷新后浏览器就能按新地址取文件。
 
+🔎 **发布前可以先把转换结果当作一个本地静态站。** 这种目录的程序文件已经解压，可用 Python 自带的 HTTP 小服务打开。下面先换一个预览端口，打开显示的地址，验证结束可用 Ctrl+C 关掉服务。GameCI 原始包继续用能处理 Brotli 响应头的项目预览服务。 [第一次打开原始包](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-WebGL%E6%89%93%E5%8C%85%E6%96%B0%E6%89%8B%E6%8C%87%E5%8D%97#open-web-player)
+
+```powershell
+# 让本机浏览器从刚才新生成的站点目录取文件。这个服务只监听本机。
+py -3 -m http.server 17891 --bind 127.0.0.1 --directory '.codex/work/web-pages-ready'
+# 浏览器打开 http://127.0.0.1:17891/ 并看看 Network 中的首页、Wasm、资源请求。
+```
+
+<a id="manual-publish" name="manual-publish"></a>
+
 ## 第一次发和已经上线后怎么发
 
 1. 首次把完整目录提交到 `gh-pages`，含 `.nojekyll`（让 Pages 按原目录提供这套文件）。在 GitHub **Settings → Pages → Deploy from a branch**，选这个分支的 `/ (root)`（最上层目录）。 [GitHub Pages 发布来源设置](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
@@ -49,10 +54,13 @@ node tools/WebGLPreview/prepare-github-pages.mjs ".codex/work/webgl-artifact/Rev
 4. ✅ 推后看远端提交和部署状态。用未登录浏览器，从 Network（网页请求的记录）逐个检查入口、loader（启动脚本）、数据、Wasm（浏览器执行的游戏代码）和资源。最后亲自进大厅、开始一关。
 
 ```powershell
+# 取得最新的发布分支。
 git fetch origin gh-pages
+# 本机主代码留在原处，另在这个目录准备网站文件。
 git worktree add --detach ".codex/work/revgame-live-pages" origin/gh-pages
-# 将通过转换校验的整套网页产物更新到独立工作树，检查差异并提交。
+# 将通过转换校验的整套网页产物更新到独立工作树。检查差异并提交后才执行下面两行。
 git -C ".codex/work/revgame-live-pages" push origin HEAD:refs/heads/gh-pages
+# 从远端确认分支指向的那个提交号。
 git ls-remote origin refs/heads/gh-pages
 ```
 
@@ -82,6 +90,8 @@ $landing -split '\r?\n' | Select-String '^\s*const streamingAssetsUrl\s*=|^\s*co
 ```
 
 📊 **“可是现在有了证据了。”** 这次回读的公开网页与 `gh-pages` 提交 `96022aef` 的入口字节一致。入口引用 `StreamingAssets/4825ad3d251b6ffc`，网站返回的 WebGL 清单与该提交中的文件相同，列了 119 个包。对入口里的 Wasm 地址发起读取，响应类型为 `application/wasm`，文件头符合 Wasm 格式。这几项用来确认网站返回的是哪一版，再进网页验证实际玩法。 [这次 Pages 部署](https://github.com/Yokino337088/RevGame/actions/runs/46205710383) · [对应发布提交](https://github.com/Yokino337088/RevGame/commit/96022aef55778f383165be0c3123cf40e188f97a) · [该版公开清单](https://yokino337088.github.io/RevGame/StreamingAssets/4825ad3d251b6ffc/WebGL/BuildManifest.json)
+
+🧾 人看发布任务时也按同一份证据交接。记下 **源码提交、Build ID、网页分支提交和试玩网址**。先从该提交读 `index.html` 和资源版号，再把公开站点实际收到的文件对上。 [下一篇 · 让 GitHub 工作流自动做这些检查](https://github.com/Yokino337088/RevGame/wiki/WebGL%E6%AD%A3%E5%BC%8F%E5%8C%85%E6%80%8E%E6%A0%B7%E8%87%AA%E5%8A%A8%E5%8F%91%E5%B8%83%E5%88%B0GitHubPages#live-check)
 
 ## 线上还有怪事，看这里排查
 
