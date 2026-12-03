@@ -12,4 +12,8 @@
 
 **查 GPU 用时和查整帧等待是两次读数。** 有些工具在目标包里拿不到显卡计时，要把「未取得」写出来。 [独立 Player 性能监测与 AI 测试](https://github.com/Yokino337088/RevGame/blob/942dffb2cd22f336e61edd8910429cadba67236c/RevGame_Client/%E6%96%87%E6%A1%A3/%E6%88%98%E6%96%97%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E8%A7%84%E5%88%99/%E7%8B%AC%E7%AB%8BPlayer%E6%80%A7%E8%83%BD%E7%9B%91%E6%B5%8B%E4%B8%8EAI%E6%B5%8B%E8%AF%95.html)
 
+🌊 第四章有两种不同的尝试。一次在游玩时先画一张水流图，三路轮换后保留了当时的直接绘制。后来在制作时提前算好光雾，照样打开完整背景，再量实包。 [提前算沼泽水纹，显卡为什么反而更忙](https://github.com/Yokino337088/RevGame/wiki/%E6%8F%90%E5%89%8D%E7%AE%97%E6%B2%BC%E6%B3%BD%E6%B0%B4%E7%BA%B9%EF%BC%8C%E6%98%BE%E5%8D%A1%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%8D%E8%80%8C%E6%9B%B4%E5%BF%99) · [章节背景和棋盘的渲染优化](https://github.com/Yokino337088/RevGame/wiki/%E7%AB%A0%E8%8A%82%E8%83%8C%E6%99%AF%E5%92%8C%E6%A3%8B%E7%9B%98%E7%9A%84%E6%B8%B2%E6%9F%93%E4%BC%98%E5%8C%96)
+
+🖼️ 遇到绘制批次多，还可以固定画面查看贴图、材质和排序怎样打断合批，再检查图集是不是带进了额外内存。 [把小图拼成图集，为什么内存反而变大了](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%8A%E5%B0%8F%E5%9B%BE%E6%8B%BC%E6%88%90%E5%9B%BE%E9%9B%86%EF%BC%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E5%86%85%E5%AD%98%E5%8F%8D%E8%80%8C%E5%8F%98%E5%A4%A7%E4%BA%86)
+
 [回《通用》](https://github.com/Yokino337088/RevGame/wiki/%E9%80%9A%E7%94%A8%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
