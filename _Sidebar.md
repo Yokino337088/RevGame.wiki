@@ -180,6 +180,7 @@
       - 🧪 [设备总结](https://github.com/Yokino337088/RevGame/wiki/%E8%AE%BE%E5%A4%87%E6%80%BB%E7%BB%93)
 - 📦 [构建](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
   - 🧭 [构建总论](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA%E6%80%BB%E8%AE%BA)
+  - 🚀 [从提交检查到全平台发布](https://github.com/Yokino337088/RevGame/wiki/%E4%BB%8E%E6%8F%90%E4%BA%A4%E6%A3%80%E6%9F%A5%E5%88%B0%E5%85%A8%E5%B9%B3%E5%8F%B0%E5%8F%91%E5%B8%83)
   - 🧪 [提交以后怎么读懂构建检查](https://github.com/Yokino337088/RevGame/wiki/%E6%8F%90%E4%BA%A4%E4%BB%A5%E5%90%8E%E6%80%8E%E4%B9%88%E8%AF%BB%E6%87%82%E6%9E%84%E5%BB%BA%E6%A3%80%E6%9F%A5)
   - 🧩 [准备目标平台的 AB](https://github.com/Yokino337088/RevGame/wiki/AI%E8%87%AA%E5%8A%A8%E5%8C%96%E5%B7%A5%E4%BD%9C%E6%B5%81-04-%E6%80%8E%E6%A0%B7%E8%87%AA%E5%8A%A8%E5%AF%BC%E8%A1%A8%E6%89%93%E5%8C%85%E5%92%8C%E6%9E%84%E5%BB%BA)
   - ☁️ [云端自动出包](https://github.com/Yokino337088/RevGame/wiki/%E4%BA%91%E7%AB%AF%E8%87%AA%E5%8A%A8%E5%87%BA%E5%8C%85)
