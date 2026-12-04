@@ -63,4 +63,12 @@ customParameters: -revGameAbTarget ${{ matrix.target }}
 
 ✅ 修订后，用三端各 **121 个 AB** 的同一批云端产物，在临时 Git 检出重新走完归集与暂存。RevPolicy 对 **981 个实际文件变更**报告 **0 个问题**。最后一轮 Actions 使用 `publish` 关闭的验收模式，可展开末尾的作业核对三端归集和 RevPolicy。 [修订后的云端验收](https://github.com/Yokino337088/RevGame/actions/runs/47266621502)
 
+## 🧪 真实推送时只漏 WebGL
+
+🖼️ **改的是声音设置面板真正打进 `ui_settings` 的提示语。** 提交 `f6ec556b` 把它改成「背景音乐音量立即生效，关闭设置时保存」，一并交了 Windows 和 Android 的新 AB。从提交里的包读回文字，两端已经显示这句，WebGL 包里仍是旧句。 [首次推送](https://github.com/Yokino337088/RevGame/commit/f6ec556b2a37427591ab4641d7ecf8f42c3ad38d)
+
+🔎 **Actions 只报 WebGL 待补，然后构建了三端。** Windows 首次遇到 Unity 许可证进程启动超时，从同一次运行重试失败任务后通过，沿用了安卓和 WebGL 已验过的产物。三个目标各完成 **121 个 AB**，合验的 RevPolicy 检查 **981 个变更、0 个问题**。 [检测回执](https://github.com/Yokino337088/RevGame/actions/runs/47275918850/job/144849511888) · [整次自动触发与验收](https://github.com/Yokino337088/RevGame/actions/runs/47275918850)
+
+✅ **最后一关由 `github-actions[bot]` 提交并推送 `abd12d88`。** 这个提交的三个 `StreamingAssets` 平台目录都更新了。从 Git 提交直接读各端的 `ui_settings`，三个包都含新文案。逐端的 SHA-256 与构建清单相符，清单也都标记了本次的 `GameRes` 版本。 [实际回写提交](https://github.com/Yokino337088/RevGame/commit/abd12d88ab69bd6f4456f89ed865ea03a1d1b8a2) · [合验及推送日志](https://github.com/Yokino337088/RevGame/actions/runs/47275918850/job/144857108724)
+
 [回《构建》](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
