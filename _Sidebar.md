@@ -184,6 +184,7 @@
   - 🧪 [提交以后怎么读懂构建检查](https://github.com/Yokino337088/RevGame/wiki/%E6%8F%90%E4%BA%A4%E4%BB%A5%E5%90%8E%E6%80%8E%E4%B9%88%E8%AF%BB%E6%87%82%E6%9E%84%E5%BB%BA%E6%A3%80%E6%9F%A5)
   - 🧩 [准备目标平台的 AB](https://github.com/Yokino337088/RevGame/wiki/AI%E8%87%AA%E5%8A%A8%E5%8C%96%E5%B7%A5%E4%BD%9C%E6%B5%81-04-%E6%80%8E%E6%A0%B7%E8%87%AA%E5%8A%A8%E5%AF%BC%E8%A1%A8%E6%89%93%E5%8C%85%E5%92%8C%E6%9E%84%E5%BB%BA)
   - 🔁 [素材推送后怎样自动补齐三端 AB](https://github.com/Yokino337088/RevGame/wiki/%E7%B4%A0%E6%9D%90%E6%8E%A8%E9%80%81%E5%90%8E%E6%80%8E%E6%A0%B7%E8%87%AA%E5%8A%A8%E8%A1%A5%E9%BD%90%E4%B8%89%E7%AB%AFAB)
+    - 🧪 [一次真实漏包怎样自动回写三端 AB](https://github.com/Yokino337088/RevGame/wiki/%E4%B8%80%E6%AC%A1%E7%9C%9F%E5%AE%9E%E6%BC%8F%E5%8C%85%E6%80%8E%E6%A0%B7%E8%87%AA%E5%8A%A8%E5%9B%9E%E5%86%99%E4%B8%89%E7%AB%AFAB)
   - ☁️ [云端自动出包](https://github.com/Yokino337088/RevGame/wiki/%E4%BA%91%E7%AB%AF%E8%87%AA%E5%8A%A8%E5%87%BA%E5%8C%85)
     - [第一篇 · 从配置密钥到下载游戏包](https://github.com/Yokino337088/RevGame/wiki/GitHub%E4%BA%91%E7%AB%AF%E6%80%8E%E6%A0%B7%E6%8A%8ARevGame%E6%89%93%E6%88%90%E6%B8%B8%E6%88%8F%E5%8C%85)
     - [第二篇 · 怎样让下一次云端出包更快](https://github.com/Yokino337088/RevGame/wiki/%E6%80%8E%E6%A0%B7%E8%AE%A9%E4%B8%8B%E4%B8%80%E6%AC%A1%E4%BA%91%E7%AB%AF%E5%87%BA%E5%8C%85%E6%9B%B4%E5%BF%AB)
