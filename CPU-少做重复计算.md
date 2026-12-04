@@ -26,4 +26,6 @@
 
 🧪 同一张棋盘怎样少数几遍职业，没人阵亡时怎样跳过成千上百个敌潮槽。沿实际计时读版本缓存、死亡索引和连锁顺序的逐行讲解。 [远征和无尽怎样少做两种重复计算](https://github.com/Yokino337088/RevGame/wiki/%E8%BF%9C%E5%BE%81%E5%92%8C%E6%97%A0%E5%B0%BD%E6%80%8E%E6%A0%B7%E5%B0%91%E5%81%9A%E4%B8%A4%E7%A7%8D%E9%87%8D%E5%A4%8D%E8%AE%A1%E7%AE%97)
 
+🔎 已经缓存的目标名单，怎样避免为了读一个真假而整体复制。敌潮显示怎样只采活动槽，同时按原顺序还出生视图。 [远征怎样少抄目标名单，无尽怎样少扫空槽](https://github.com/Yokino337088/RevGame/wiki/%E8%BF%9C%E5%BE%81%E6%80%8E%E6%A0%B7%E5%B0%91%E6%8A%84%E7%9B%AE%E6%A0%87%E5%90%8D%E5%8D%95%EF%BC%8C%E6%97%A0%E5%B0%BD%E6%80%8E%E6%A0%B7%E5%B0%91%E6%89%AB%E7%A9%BA%E6%A7%BD)
+
 [回《通用》](https://github.com/Yokino337088/RevGame/wiki/%E9%80%9A%E7%94%A8%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
