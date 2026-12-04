@@ -24,4 +24,6 @@
 
 ♟️ 无尽的排序、可见位置与上传怎样少做一遍。 [无尽敌潮怎样少排序和少传位置](https://github.com/Yokino337088/RevGame/wiki/%E6%97%A0%E5%B0%BD%E6%95%8C%E6%BD%AE%E6%80%8E%E6%A0%B7%E5%B0%91%E6%8E%92%E5%BA%8F%E5%92%8C%E5%B0%91%E4%BC%A0%E4%BD%8D%E7%BD%AE)
 
+🧪 同一张棋盘怎样少数几遍职业，没人阵亡时怎样跳过成千上百个敌潮槽。沿实际计时读版本缓存、死亡索引和连锁顺序的逐行讲解。 [远征和无尽怎样少做两种重复计算](https://github.com/Yokino337088/RevGame/wiki/%E8%BF%9C%E5%BE%81%E5%92%8C%E6%97%A0%E5%B0%BD%E6%80%8E%E6%A0%B7%E5%B0%91%E5%81%9A%E4%B8%A4%E7%A7%8D%E9%87%8D%E5%A4%8D%E8%AE%A1%E7%AE%97)
+
 [回《通用》](https://github.com/Yokino337088/RevGame/wiki/%E9%80%9A%E7%94%A8%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
