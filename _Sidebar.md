@@ -1,6 +1,7 @@
 [Wiki 首页](https://github.com/Yokino337088/RevGame/wiki/Home)
 
 - 🧭 [立项](https://github.com/Yokino337088/RevGame/wiki/%E7%AB%8B%E9%A1%B9)
+  - 📘 [新手学习路线](https://github.com/Yokino337088/RevGame/wiki/%E6%96%B0%E6%89%8B%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF-%E4%BB%8E%E7%AC%AC%E4%B8%80%E6%AC%A1%E8%90%BD%E5%AD%90%E5%88%B0%E4%BA%A4%E4%BB%98%E4%B8%80%E9%A1%B9%E6%94%B9%E5%8A%A8)
   - 🐦 [鸦鸦教你下九路围棋](https://github.com/Yokino337088/RevGame/wiki/%E9%B8%A6%E9%B8%A6%E6%95%99%E4%BD%A0%E4%B8%8B%E4%B9%9D%E8%B7%AF%E5%9B%B4%E6%A3%8B)
   - 🧩 [架构](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%B6%E6%9E%84)
     - 🧭 [架构总论](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%B6%E6%9E%84%E6%80%BB%E8%AE%BA)
