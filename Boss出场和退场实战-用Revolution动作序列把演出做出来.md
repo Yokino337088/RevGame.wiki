@@ -1,4 +1,4 @@
-**第四章沼泽的主将从泥雾里露面，镜头掠过双刀再切到面罩。击败时，身体沉进画面下方，只剩水纹和气泡。最后棋盘归位，手牌可以继续点。** 这篇把这一进一出拆到代码。第一次做演出的同学，可以先读分镜与控场，再直接运行文末的脚本。已经在工程里追 Bug 的同学，可以从症状表跳到对应的方法。六章成片和镜湖动图另有一页。 [六章主将的出场、退场和施法演出](https://github.com/Yokino337088/RevGame/wiki/%E5%85%AD%E7%AB%A0%E4%B8%BB%E5%B0%86%E7%9A%84%E5%87%BA%E5%9C%BA%E9%80%80%E5%9C%BA%E5%92%8C%E6%96%BD%E6%B3%95%E6%BC%94%E5%87%BA)
+**第四章沼泽的主将从泥雾里露面，镜头掠过双刀再切到面罩。退场时，身体沉向画面下方，泥雾里还有水纹和气泡。演完再按当前战斗阶段交还棋盘。** 这篇把这一进一出拆到代码。第一次做演出的同学，可以先读分镜与控场，再直接运行文末的脚本。已经在工程里追 Bug 的同学，可以从症状表跳到对应的方法。六章成片和镜湖动图另有一页。 [六章主将的出场、退场和施法演出](https://github.com/Yokino337088/RevGame/wiki/%E5%85%AD%E7%AB%A0%E4%B8%BB%E5%B0%86%E7%9A%84%E5%87%BA%E5%9C%BA%E9%80%80%E5%9C%BA%E5%92%8C%E6%96%BD%E6%B3%95%E6%BC%94%E5%87%BA)
 
 - [先看第四章的三帧](#-先看第四章的三帧)
 - [先定最后一帧，再往前排分镜](#-先定最后一帧再往前排分镜)
@@ -22,7 +22,7 @@
 
 ## ✍ 先定最后一帧，再往前排分镜
 
-做之前写两句玩家要看懂的话。入场是“这是本章主将，他现在占在这里”。退场是“刚才那个主将确实败了，这个章节可以结算”。两句说清，再画首尾构图。用 HeroSkin 技术美术常用的审片办法，先把最后的角色姿态、武器方向、相机和舞台摆好，然后倒推怎么揭晓。RevGame 的活动区域是二维棋盘，最终构图还必须看清棋盘、手牌和交互入口。
+做之前写两句玩家要看懂的话。入场是“这是本章主将，他现在占在这里”。退场是“刚才那个主将确实败了，这个章节可以结算”。两句说清，再画首尾构图。先把演出结束时的角色姿态、武器方向、相机和舞台摆好。看得清最后要交还给玩家什么，再往前安排第一镜如何露面。RevGame 的活动区域是二维棋盘，最终构图还必须看清棋盘、手牌和交互入口。
 
 可以照下面的顺序制作。前三步拿几何体和临时背景就能试，画师还在画双刀，程序员照样可以开工。
 
@@ -49,6 +49,24 @@
 | --- | --- |
 | ![镜湖入场实录，水面倒影、水线和杖心依次进入镜头](https://raw.githubusercontent.com/wiki/Yokino337088/RevGame/media/boss-showcase/lake-entry.gif) | ![镜湖退场实录，主将和倒影朝水眼收拢](https://raw.githubusercontent.com/wiki/Yokino337088/RevGame/media/boss-showcase/lake-exit.gif) |
 
+### 先列制作顺序，再把每条轨接到同一次播放
+
+开工先做一张**可以复拍的最后画面**。用第四章的活主将、原棋盘机位和准备界面定一帧。写下中心格、画幅、手牌可点和镜头的角度。入场的最后要回到这套状态，正式退场的最后要看到能继续的结算。拿这两张结束画面倒推，越接近结束，镜头和玩家的控制权越要交回给当前场景。
+
+然后只做出战斗步骤 **准备事件 → 就绪 → 聚焦 → 主体 → 拉回 → 可操作**。在主体阶段随便放一束临时光，成功时能看见，取消时会关。用一次真实落牌去核对恢复。角色、灯、相机可以先用占位物。做到这儿先去点一张牌。牌仍处于冻结状态时，团队至少可以少画五章蒙眼特写来猜原因。
+
+确定步骤可来回跑之后，再依次装配四条表现轨。**先接主将中心和相机，接着接原画帧，最后把场景与音效放到具体拍点。** 镜头每加一个关键点，就暂停在那里确认脸或武器有足够空间。换帧时同时换掉这张原画的武器罩。雾、刀光与声音需要的是同一拍的输入，不需要分别抄一套秒数。最后在正向与中途取消两种结束各验一轮，逐项检查镜头、角色、面板和声音。
+
+第四章的资源单可以缩成五行。以后修改时可以逐行查这份资源的来源、写入环节和归还时机。图里看到的波纹、交刃和泥雾都能追到一项具体写入。
+
+| 装配项 | 实际来源 | 进度消费位置 |
+| --- | --- | --- |
+| 主将世界锚点 | 战斗给出的真实格坐标与体型 | 相机相对锚点取景，格面波浪也由此出发 |
+| 身体和武器表面 | 当前章的八帧原画与遮罩数据 | 同一帧同时提交颜色、透明轮廓和武器标记 |
+| 当章舞台 | 棋盘已载入的原画、舞台元素页 | 身体层、环境层读取同一个主体进度 |
+| 相机关键帧 | 按章分别编排的入场与退场表 | 聚焦、硬切、镜内缓动、归还棋盘 |
+| 声音与结束条件 | 该章武器或解体的接触键、战斗阶段 | 只触发一次的声部和结束时的一次业务交接 |
+
 ## 🔧 让 Revolution 按业务顺序播
 
 先认清三个名字。**定义** `RevSequenceDefinition` 是整条演出步骤，构建一次。**运行器** `RevSequenceRunner` 负责每帧推进。**句柄** `RevSequenceHandle` 标记这一次运行，离场可以停止它。眼下更重要的问题是，**谁告诉你可以开始**。入场等真实的 Boss 准备回合，退场等战斗的胜负事实。掉血、棋子死亡与积分归战斗业务，镜头、Shader、音效与横幅归演出。两个部门各自签字，省得一段镜头给存档又发一次奖励。 [动作序列公开门面](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/Revolution/Runtime/RevActionSequence/Facade/RevSequence.cs#L36) · [战斗胜利事实](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Services/Battle/Simulation/BattleService.cs#L769)
@@ -72,27 +90,24 @@ flowchart TD
 下面摘自 `GameFlow.BossIntro.cs`，为每步补上中文注释。`WaitTask` 接收一个返回任务的函数，以及步骤名。带 `Async` 的方法仍是业务自己的代码。Revolution 保证步骤相接、失败处理与收尾。“刀应该在哪一帧”“相机向哪偏”由各步骤实现。 [入场动作序列源码](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossIntro.cs#L16)
 
 ```csharp
-// 保存不可变定义。重复播放时复用步骤，给每次运行单独的上下文。
-private static readonly RevSequenceDefinition BossIntroSequence = RevSequence
-    // 同一定义与同一来源已经在播时，拒绝再开一条。
-    .Create("Boss回合入场", RevSequenceConcurrency.RejectPerSource)
-    // 等棋盘、章节背景、主将视图和过场。异常时走取消与收尾。
+// 缓存一份入场定义。同一 GameFlow 重复触发时，以同源拒绝策略保护正在运行的这条。
+private static readonly RevSequenceDefinition BossIntroSequence = RevSequence.Create("Boss回合入场", RevSequenceConcurrency.RejectPerSource)
+    // 等棋盘、章节背景与活主将到齐，任何等待失败交给取消收尾。
     .WaitTask(ctx => ctx.SourceAs<GameFlow>().IntroReadyAsync(), "等待真实棋盘与场景", cancelOnFailure: true)
-    // 先从正常棋盘构图拉到特写，分镜此时停在第一个机位。
+    // 先拉至特写机位，对焦这一场真实主将。
     .WaitTask(ctx => ctx.SourceAs<GameFlow>().IntroFocusAsync(), "主将特写", cancelOnFailure: true)
-    // 角色、镜头、武器接光共享同一次进度，声音在接触点起播。
+    // 从这一步开始推进主体时钟，武器光、镜头和原画同拍。
     .WaitTask(ctx => ctx.SourceAs<GameFlow>().IntroRevealAsync(), "武器接光与主将落位", cancelOnFailure: true)
-    // 恢复棋盘构图后，才允许横幅占屏幕空间。
+    // 等镜头完整回到棋盘，再给后续横幅留出画面。
     .WaitTask(ctx => ctx.SourceAs<GameFlow>().IntroReturnCameraAsync(), "镜头完整拉回", cancelOnFailure: true)
-    // 加载本次横幅，配合棋盘格舞动，然后关掉横幅。
+    // 配合格面舞动显示登场反馈，等待这一段结束。
     .WaitTask(ctx => ctx.SourceAs<GameFlow>().IntroAnnounceAsync(), "闪烁登场与棋盘舞动", cancelOnFailure: true)
-    // 收尾分组里的 Do 立即执行，完成与取消都归还被借走的状态。
+    // 正常结束和取消都把面板、声音和镜头通过同一条清理路径归还。
     .Finally(f => f.Do("恢复准备UI与镜头", ctx => ctx.SourceAs<GameFlow>().CleanupBossIntro()))
-    // 正常结束。释放运行门禁，记录 completed。
+    // 正常完成标记为 completed，解除入场门禁。
     .OnCompleted(run => run.Context.SourceAs<GameFlow>().FinishBossIntro(true))
-    // 取消结束。释放同一扇门，记录 cancelled。
-    .OnCancelled(run => run.Context.SourceAs<GameFlow>().FinishBossIntro(false))
-    .Build(); // 封存定义，真正开始要等 runner.Play。
+    // 取消标记为 cancelled，同样交还流程，并封存整张定义表。
+    .OnCancelled(run => run.Context.SourceAs<GameFlow>().FinishBossIntro(false)).Build();
 ```
 
 `Play(BossIntroSequence, this)` 把触发者传给序列。回调中的 `ctx.SourceAs<GameFlow>()` 正是从本次上下文取回它。`OnBossPrepare` 先终止旧演出，再看当前是否在 Boss 战斗场景，设置运行标志并挂上更新。`TickBossIntro` 用 `Time.unscaledDeltaTime` 推进。这个值是帧走过的真实秒数，不随 `Time.timeScale` 减速。这样，是否允许玩家布阵由业务门禁决定，演出几秒播完由演出定义决定。 [触发与更新方法](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossIntro.cs#L43) · [Unity 对 unscaledDeltaTime 的定义](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Time-unscaledDeltaTime.html)
@@ -100,6 +115,112 @@ private static readonly RevSequenceDefinition BossIntroSequence = RevSequence
 **场景加载完成、出现了一个 Sprite、精灵已经绑住像素**是三个不同的检查。`IntroReadyAsync` 等待过场、棋盘和章节背景，随后从敌方棋子数据里找活着的真实主将。棋盘持有 `PieceView`，图集加载和引擎绑定像素之间也可能相隔几帧。`BeginPortrait` 在更换材质之前还会防守 `sprite.texture == null`。这类错误用 `WaitTask(..., cancelOnFailure: true)` 中止，让准备回合恢复。给某台开发机凑出“先等 0.5 秒”的写法，换一台设备可能刚好就能看见主将先闪一帧、再消失、再登场。 [入场就绪屏障](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossIntro.cs#L69) · [图集像素绑定防守](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pieces/Boss/PieceView.BossDeath.cs#L134)
 
 **只把面板做成透明，按钮依旧可能拦住点击。** RevGame 的 `SetPrepareHidden` 同时设置 `CanvasGroup.alpha`、`interactable` 和 `blocksRaycasts`，保留准备面板和已经装好的手牌。恢复时归还三项。随后 `IsGameplayBlocked` 联合检查入场、胜利、剧情、过场等状态，给真正的战斗逻辑和输入一份答案。另开一个“演出版准备面板”只会让两套面板一起等着接手。 [准备面板三项设置](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossIntro.cs#L205) · [业务门禁](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/GameFlow.Scenes.cs#L165)
+
+### 从准备事件拿到这一局的镜头和角色
+
+入场定义存的是一份步骤表，**真正能改场景的是已经开始播放的那次运行**。事情从 `OnBossPrepare` 做起。它先处理旧演出，把这一局传给运行器，然后让更新回调带非缩放的帧间隔推进。下面是完整事件入口，逐行可以对上屏幕何时禁止操作、什么时候等资源、怎么保留这次播放的句柄。 [OnBossPrepare 完整入口](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossIntro.cs#L44)
+
+```csharp
+// 进入准备回合时收到事件。回合号由战斗发来，能否登场以实际业务状态为准。
+private void OnBossPrepare(int round)
+{
+    // 先让上一条入场归还镜头和面板，避免两个流程同时写。
+    CancelBossIntro();
+    // 取真实战斗服务，读取当前回合的主将标志。
+    var battle = RevServices.GetRequired<IBattleService>();
+
+    // 只有仍在战斗且确为 Boss 回合时接手。
+    if (_disposed || Screen != GameScreen.Battle || !battle.IsBossRound)
+    {
+        // 其它回合走普通准备流程。
+        return;
+    }
+    // 先立门禁，让准备输入和计时感知正在演出。
+    IsBossIntroPlaying = true;
+    // 将等待状态交给只读取证与调试界面。
+    BossIntroStage = "waiting";
+    // 加一代编号，为这一轮的异步等待留下身份。
+    ++_introVersion;
+    // 尽早隐藏准备按钮和手牌交互，面板仍保留供就绪检查。
+    SetPrepareHidden(true);
+    // 首次创建本流程的运行器，以后复用。
+    _introRunner ??= new RevSequenceRunner();
+    // 注册带所有者的更新，使运行器有时钟来源。
+    RevMono.AddUpdate(TickBossIntro, owner: this);
+    // 播放定义，并把当前实例作为 Source 传入，留下句柄供停止。
+    _introHandle = _introRunner.Play(BossIntroSequence, this);
+}
+```
+
+准备事件发出来的那一帧，场景还没挂齐。继续看完整的 `IntroReadyAsync`。先等渲染与流程的条件，再取真实主将。这里的等待用实际状态，避免动画开播的秒数靠开发机速度碰运气。打开关卡和资源真正就绪之间就算慢了几秒，分镜仍从自己的零点开始。 [IntroReadyAsync 实际就绪屏障](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossIntro.cs#L69)
+
+```csharp
+// 等待正在进入的场景，读取实际在棋盘上的活主将。
+private async RevTask IntroReadyAsync()
+{
+    // 保存这一次播放的代号，等待期间一直核对它。
+    int version = _introVersion;
+    // 用真实秒设置等待上限，设备再慢也有结束路径。
+    float deadline = Time.realtimeSinceStartup + 40;
+    // 每一帧重查上一个异步阶段有没有完成。
+    while (true)
+    {
+        // 换场、取消或下一次重播都会使这次等待失效。
+        CheckIntroVersion(version);
+
+        // 当前真实时间超过截止点就进入失败分支。
+        if (Time.realtimeSinceStartup > deadline)
+        {
+            // 异常交给 WaitTask 的取消路径，最终恢复准备操作。
+            throw new TimeoutException("Boss入场等待资源超时");
+        }
+        // 取场景实际装配的棋盘视图，准备事件发出时它可能还在加载。
+        var board = UnityEngine.Object.FindObjectOfType<BoardView>();
+
+        // 先要求正在切换和加载的流程结束，棋盘与呈现服务都存在。
+        if (!IsTransitioning && _loading == null && board != null && board.IsReady && _activePresentation != null
+            // 背景原画还得就绪，剧情也已经让出屏幕。
+            && _activePresentation.IsChapterBackgroundReady && !IsStoryPlaying)
+        {
+            // 记下通过上述检查的棋盘，后面几步都用同一个实例。
+            _introBoard = board;
+            // 同样记下本次演出使用的呈现组件。
+            _introPresentation = _activePresentation;
+            // 就绪后离开等待循环，开始找主将。
+            break;
+        }
+        // 让出当前帧，给加载和界面刷新执行机会。
+        await RevTask.Yield();
+    }
+    // 从真实战斗读敌方棋子，来源与正常玩法一致。
+    var battle = RevServices.GetRequired<IBattleService>();
+    // 按这场敌方阵容寻找活主将。
+    foreach (var piece in battle.EnemyPieces)
+    {
+        // 主将标记和存活两项都成立才采用。
+        if (piece.IsKing && piece.IsAlive)
+        {
+            // 保存章号、回合、身份、占格、体型和章节积分，后续使用这份事实。
+            _introInfo = new BossDefeatedInfo(battle.Chapter, battle.Round, piece.Id, piece.Pos, piece.Size, battle.ChapterScore, false);
+            // 已经找到本回合的主将，结束查找。
+            break;
+        }
+    }
+
+    // 视图就绪但规则没有提供活主将，也是明确的失败状态。
+    if (_introInfo == null)
+    {
+        // 及时走异常清理，避免后面的运镜读取空主将。
+        throw new InvalidOperationException("入场没有真实主将");
+    }
+    // 异步装好的准备面板也重新经过隐藏规则。
+    SetPrepareHidden(true);
+    // 让棋盘借当前活棋开始显形，并绑定本章背景。
+    _introBoard.BeginBossIntro(_introInfo, _introPresentation);
+}
+```
+
+新人可以在首次进一章和热重播各观察一次 `waiting → focus → reveal`。首次进入时资源需要时间，第二次复用已有棋盘。对照两次的主体进度，确认刀光都在相同的局部拍点触发。需要缩短等待时再看采样，区分哪个资源没好、页面切换在进行、还是剧情还持有屏幕。把门禁一删，玩家能快一拍点手牌，镜头可能紧接着一把切走，现场像同时拿了两个鼠标。
 
 ## 🎥 相机、Boss 和场景怎样对上同一拍
 
@@ -126,23 +247,34 @@ sequenceDiagram
 下面是 `IntroRevealAsync` 的核心。内部用 DOTween `SetUpdate(true)` 和 `Ease.Linear` 生成一段独立于慢动作的线性进度，不同的视觉轨可以各自用不同曲线。两层工具各有任务。动作序列决定**哪段在执行、接下来去哪**，补间决定**这一帧已经走了多少**。 [主将显形与联动](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossIntro.cs#L122) · [非缩放补间与完成检查](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossIntro.cs#L175)
 
 ```csharp
+// 前一段聚焦完成后，进入会真正推进分镜进度的主体段。
 private async RevTask IntroRevealAsync()
 {
-    BossIntroStage = "reveal"; // 记录实际阶段，开发工具能查到。
-    _introSound = RevSound.Play("BossEntrance", volume: .36f); // 手里留住本段声音的句柄。
-    bool sounded = false; // 接触点可能跨过很多帧，允许触发一次。
+    // 挂出 reveal 阶段，便于只读工具抓主体。
+    BossIntroStage = "reveal";
+    // 先播放本段的入场底音，句柄由本场持有。
+    _introSound = RevSound.Play("BossEntrance", volume: .36f);
+    // 一次播放单独留一面旗，武器重音最多触发一次。
+    bool sounded = false;
+    // 按当前章节的主体时长，用独立真实秒补间提供 t。
     await IntroTweenAsync(_introBoard.BossIntroSeconds, t =>
     {
-        _introBoard.SetBossIntroProgress(t); // 本次进度下的身体、武器和舞台。
+        // 角色按同一 t 换帧、调整武器光并更新舞台。
+        _introBoard.SetBossIntroProgress(t);
+        // 相机混合保持完整特写，进度 t 选入场轨的机位。
         _introPresentation.SetBossFocus(IntroCenter, _introInfo.BodySize, 1f, _introInfo.Chapter, t, false);
-        // 上一行的 1f 保持完整特写，t 才是分镜进度，false 选择入场轨。
+        // 首次到达或越过接触关键点才进入，跳过若干帧也仍能响。
         if (!sounded && BossPortraitShot.ContactAt(_introInfo.Chapter, false, t) is string cue)
         {
-            sounded = true; // 先记账，下帧音效不会再起一次。
-            _introContact = RevSound.Play(cue, volume: .38f); // 播当前章对应的武器音。
+            // 先记录这一场已播放重音，下一帧不会重复起播。
+            sounded = true;
+            // 启动章节重音并保存本次声音句柄。
+            _introContact = RevSound.Play(cue, volume: .38f);
         }
+    // 等待这一整段推进完，再由序列进入拉回。
     });
-    _introBoard.EndBossIntroVisual(); // 主体结束，活棋恢复待机画面与监听。
+    // 把活棋的渲染和待机监听交还棋盘。
+    _introBoard.EndBossIntroVisual();
 }
 ```
 
@@ -154,16 +286,85 @@ private async RevTask IntroRevealAsync()
 
 `BossPortraitShot.Sample` 返回 `Vector4(x, y, z, w)`。`x/y` 是按角色取景尺度计的横纵偏移，`z` 是正交景别的倍率，`w` 是屏幕平面里的旋转角（横滚）。这些值相对于主将中心写。下次把同一个 Boss 布到棋盘另一边，可以原样使用同一份偏移表。 [中心锚点](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossIntro.cs#L109) · [机位数据结构](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Scene/BossPortraitShot.cs#L8)
 
-下面摘取 `SetBossFocus` 的计算部分，中间的开发态统计、旋转借用和 HUD 代码在原文件。 [相机参数计算与实镜统计](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Scene/GamePresentation.BossFocus.cs#L31)
+下面是完整的 `SetBossFocus`。前半截开发态代码保存实际提交前的机位和镜号，末尾读取提交后的结果。中间真正调整镜头的代码还会在第一次接管时保留原旋转与 HUD。拿它调第四章时，分清 `blend` 是接管多少，`progress` 是分镜到了哪一拍。 [相机参数计算与实镜统计](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Scene/GamePresentation.BossFocus.cs#L31)
 
 ```csharp
-Vector4 shot = BossPortraitShot.Sample(chapter, exiting, progress); // 从本章正向入场或退场表取四个数。
-float size = Mathf.Max(1.25f, bodySize * .83f);                      // 小 Boss 也留足画面，防止近景裁掉轮廓。
-_bossFocusPosition = position + new Vector3(shot.x, shot.y, 0) * size; // 相对身体中心算 XY，原来相机的 Z 留给合成器。
-_bossFocusSize = size * shot.z;                                     // 值越小，单位角色在画面占得越大。
-_bossFocusBlend = Mathf.Clamp01(blend);                              // 把演出占比限制到 0～1。
-_portraitRoll = shot.w * _bossFocusBlend;                           // 从全景进入时，横滚也随占比加上来。
-FitCamera();                                                        // 用当前棋盘布局算出实际相机结果。
+// 输入主将世界中心、占格边长、接管权重、章号、主体进度和入退场方向。
+public void SetBossFocus(Vector3 position, int bodySize, float blend, int chapter, float progress, bool exiting)
+{
+    // 用本章分镜得到横纵偏移、景别倍率和横滚。
+    Vector4 shot = BossPortraitShot.Sample(chapter, exiting, progress);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || REV_AUTOMATION
+    // 开发态记住选中这台棋盘相机。
+    Camera measured = boardCamera;
+    // 记下提交之前的真实相机位置，用于现场取样。
+    Vector3 previous = measured == null ? Vector3.zero : measured.transform.position;
+    // 同样读取实际的正交大小。
+    float previousSize = measured == null ? 0f : measured.orthographicSize;
+    // 记录屏幕平面绕 Z 轴的朝向。
+    float previousRoll = measured == null ? 0f : measured.transform.eulerAngles.z;
+    // 从同一分镜数据读实际应到的镜号。
+    int shotNumber = (int)BossPortraitShot.Montage(chapter, exiting, progress).x;
+    // 尚未接管原旋转时，说明这一段的统计也要从头开始。
+    if (!_ownsPortraitRotation)
+    {
+        // 清空上一段的镜号。
+        _measuredPortraitShot = 0;
+        // 清空历史切镜计数。
+        ObservedPortraitCuts = 0;
+        // 清空上次报告的位置和景别跳变。
+        LastPortraitJump = 0;
+        // 清空上次报告的横滚跳变。
+        LastPortraitRollJump = 0;
+    }
+#endif
+    // 把体型换成取景尺度，小体型至少保留 1.25 个世界单位的基础值。
+    float size = Mathf.Max(1.25f, bodySize * .83f);
+    // 用相对偏移乘尺度，再加到主将中心上。
+    _bossFocusPosition = position + new Vector3(shot.x, shot.y, 0) * size;
+    // 用分镜景别倍率乘基础尺度，得到特写目标。
+    _bossFocusSize = size * shot.z;
+    // 接管权重限到 0～1，保证始终在全景和特写之间。
+    _bossFocusBlend = Mathf.Clamp01(blend);
+    // 本次第一次接管且能拿到真实相机时，才保存快照。
+    if (!_ownsPortraitRotation && boardCamera != null)
+    {
+        // 保存原始世界旋转。连续调用时不能覆盖成演出中的角度。
+        _beforePortraitRotation = boardCamera.transform.rotation;
+        // 记住一起调整显隐的战斗 HUD。
+        _portraitHud = Revolution.RevUI.Get<RevGame.UI.BattleHudPanel>();
+        // 标记这条表现流程现在拥有相机横滚的写入权。
+        _ownsPortraitRotation = true;
+    }
+    // 横滚按接管权重缩放，拉回时也会平滑归零。
+    _portraitRoll = shot.w * _bossFocusBlend;
+    // HUD 有可能当时还没打开，空值时相机可以照常工作。
+    if (_portraitHud != null)
+    {
+        // 按同一接管权重调整需要淡出的战斗读数。
+        _portraitHud.SetPortraitBlend(_bossFocusBlend);
+    }
+    // 用当前棋盘布局和演出参数合成，再一次提交给真实相机。
+    FitCamera();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || REV_AUTOMATION
+    // 只有观察到镜号确实前进时，才统计切镜幅度。
+    if (measured != null && _measuredPortraitShot > 0 && shotNumber > _measuredPortraitShot)
+    {
+        // 位置位移与正交大小变化合计为这一处的跳变量。
+        LastPortraitJump = Vector3.Distance(previous, measured.transform.position) + Mathf.Abs(previousSize - measured.orthographicSize);
+        // 用最短角度差算横滚，避免跨过 0 度时算成转了一整圈。
+        LastPortraitRollJump = Mathf.Abs(Mathf.DeltaAngle(previousRoll, measured.transform.eulerAngles.z));
+        // 开发验收有可观察阈值。位置与景别合计过 .05，或横滚超过 2 度。
+        if (LastPortraitJump > .05f || LastPortraitRollJump > 2f)
+        {
+            // 符合阈值才记一次真实跳变，单独镜号变化不能充数。
+            ObservedPortraitCuts++;
+        }
+    }
+    // 把当前镜号留给下一帧比较。
+    _measuredPortraitShot = shotNumber;
+#endif
+}
 ```
 
 正交相机的 `orthographicSize` 是画面在世界单位里的**一半高度**。从 `6.23` 改到 `1.20`，世界里可见的竖直范围从约 `12.46` 缩到 `2.40`，所以角色在画面里变大。把这种相机沿 Z 推近，物体的投影大小不会因此改变。生产 `FitCamera` 先按分辨率、安全区和棋盘宽高求基础构图，再将能量震动与主将特写按顺序合成，最后只提交发生变化的位置、大小与旋转。缩放时顺手跟随重算背景构图，狭长窗口也有对应的基础布局。 [Unity 正交相机大小](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Camera-orthographicSize.html) · [棋盘相机合成](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Scene/GamePresentation.cs#L161)
@@ -171,24 +372,31 @@ FitCamera();                                                        // 用当前
 **镜头之间可以切，镜头之内可以走。** 第四章入场有三处 `CutIn`，在 `.21`、`.43` 和 `.73`。前一镜还在低处，到了切点可以直接跳到刀背或面罩的视角。下面的 `Sample` 说明了不连续的机位怎么做。 [第四章入场数据](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Scene/BossPortraitShot.cs#L42) · [Sample 原实现](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Scene/BossPortraitShot.cs#L129)
 
 ```csharp
+// 给出章节、演出方向和这段已经走过的比例，返回一帧相机姿态。
 internal static Vector4 Sample(int chapter, bool exiting, float time)
 {
-    Key[] track = (exiting ? Exits : Entries)[chapter - 1]; // 章节从 1 开始，数组从 0 开始。
-    for (int i = 1; i < track.Length; i++)                   // 每次看相邻两枚拍点，所以从第 2 枚找起。
+    // 先选入场或退场，再用从零开始的下标取章节。
+    Key[] track = (exiting ? Exits : Entries)[chapter - 1];
+    // 从第二个键开始找区间，因为每个区间都需要前一个键。
+    for (int i = 1; i < track.Length; i++)
     {
-        if (time < track[i].Time)                          // 找到第一枚还没到的关键点。
+        // 第一个时间还大于当前进度的键，就是这一段的右端。
+        if (time < track[i].Time)
         {
-            if (track[i].CutIn)                             // 下一枚是切镜。
+            // 右端如果是切点，中间这段留在前一个姿态。
+            if (track[i].CutIn)
             {
-                return track[i - 1].Pose;                  // 切点之前留在上一镜，省略两机位之间的路。
+                // 到切点前保持上一镜。等于切点时，外层严格小于的条件会跳过此分支。
+                return track[i - 1].Pose;
             }
+            // 把当前进度映射成两个键之间的 0 到 1，例如半程得到 .5。
             float local = Mathf.InverseLerp(track[i - 1].Time, track[i].Time, time);
-            // 把整段的 t 重算成相邻两枚关键点之间的 0～1。
+            // 镜内逐项插值。三次曲线让位移、景别和横滚在两端放慢。
             return Vector4.LerpUnclamped(track[i - 1].Pose, track[i].Pose, local * local * (3f - 2f * local));
-            // 三次 SmoothStep 让镜内移动在起点和终点放慢。
         }
     }
-    return track[track.Length - 1].Pose;                    // 越过最后关键点，保持最后一个构图。
+    // 抵达最后的键后，保持这一镜的姿态。
+    return track[track.Length - 1].Pose;
 }
 ```
 
@@ -196,7 +404,7 @@ internal static Vector4 Sample(int chapter, bool exiting, float time)
 
 ### 横屏构图好看了，换个窗口再试一次
 
-把开发机上的一张大图审过，再把同一段放进更宽和更窄的画面。用同样的 `chapter`、`t` 和角色尺寸比较三处：首个镜头的主体有没有进入安全区，最紧的一镜能不能同时读到武器和动作方向，返回棋盘后左右两列是否完整。按住屏幕中间只看脸，很容易错过手牌在侧边被裁掉。正交相机的横向世界范围等于纵向范围乘屏幕宽高比。比例缩小一截，横向留白也少一截。入场时已经占据全屏的大刀，在窄画面里最先出界。布局和镜头关键帧在这里一起决定结果。 [棋盘宽高比和安全区计算](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Scene/GamePresentation.cs#L168)
+把开发机上的一张大图审过，再把同一段放进更宽和更窄的画面。固定 `chapter`、`t` 和角色尺寸，先看首个镜头的主体是否进入安全区。切到最紧的一镜时，确认能同时读到武器和动作方向。最后检查棋盘两列边缘是否完整。按住屏幕中间只看脸，很容易错过手牌在侧边被裁掉。正交相机的横向世界范围等于纵向范围乘屏幕宽高比。比例缩小一截，横向留白也少一截。入场时已经占据全屏的大刀，在窄画面里最先出界。布局和镜头关键帧在这里一起决定结果。 [棋盘宽高比和安全区计算](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Scene/GamePresentation.cs#L168)
 
 新章节作者还要把武器锚点画在对应坐标系里。Shader 特写里的 `WeaponPivot()` 是原画内的局部位置，适合算哪片像素先亮。玩法特效的 `BossPortraitShot.Weapon(chapter)` 也查章节锚点，用到发射位置时还要跟着精灵变换，最后才能投到屏幕。两个入口可以都服务于同一把刀，屏幕像素、图内位置和世界坐标要各翻译一次。排查时先把锚点画成一个静止点，单看一帧是否钉在刀锋上，再开动画。 [原画里的武器点](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameShader/BossDeath/BossShowcaseStage.cginc#L39) · [武器世界挂点入口](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Scene/BossPortraitShot.cs#L74)
 
@@ -204,44 +412,162 @@ internal static Vector4 Sample(int chapter, bool exiting, float time)
 
 RevGame 这个实际效果用 **二维原画换帧、Shader 取样偏移和相机变化**。入场先借用棋盘里那个真实 `PieceView`，占格和碰撞规则继续认原来的棋子。`HoldBossDefeat` 停止旧待机和移动更新，暂停血条、底座等附属渲染。`SetPortraitProgress` 每帧决定眼下取八帧原画中的哪一张，与镜头一起改变角色的视觉位置。完成后，活棋恢复普通材质、帧序和监听。正式击败有单独的死亡视图生命周期，下一节接着讲。 [借现有主将视图](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Board/Boss/BoardView.BossIntro.cs#L17) · [保留与隐藏附属层](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pieces/Boss/PieceView.BossDeath.cs#L95)
 
-这段是 `SetPortraitProgress` 的重点。原实现还会检查入口状态、控舞台可见性并提交图集矩形。最值得对照的是，**换帧时，原画像素和武器数据必须换成同一张**。一张显示第三帧，另一张还在给第二帧的刀刃照灯，会在画面上表现为发光跑出刀口。 [身体帧、表面数据与完整提交](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pieces/Boss/PieceView.BossDeath.cs#L237)
+下面是完整的 `SetPortraitProgress`。从入口检查、原画换帧、舞台显隐，到给两个渲染器提交参数，都发生在同一次更新里。最值得对照的是，**换帧时，原画像素和武器数据必须换成同一张**。一张显示第三帧，另一张还在给第二帧的刀刃照灯，会在画面上表现为发光跑出刀口。 [身体帧、表面数据与完整提交](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pieces/Boss/PieceView.BossDeath.cs#L237)
 
 ```csharp
-float time = Mathf.Clamp01(progress); // 统一合法时间范围。
-int stride = _bossArriving ? Mathf.RoundToInt(Mathf.Sin(time * Mathf.PI) * 6f)
-                           : Mathf.FloorToInt(time * 6f);
-                                     // 入场帧序先往前再回来，退场帧序沿正时间递进。
-int index = 7 - Mathf.Abs((_portraitFirstFrame + stride) % 14 - 7);
-                                     // 把起帧加步数折回 0～7，走到末帧后折返。
-Sprite frame = _bossArt.Frames[index]; // 当前章实际显示的原画。
-if (bodyRenderer.sprite != frame)
+// 把当前进度同步给身体原画与舞台两个渲染器。
+public void SetPortraitProgress(float progress)
 {
-    bodyRenderer.sprite = frame;     // 身体采这张图。
-    _bossDeathAura.sprite = frame;   // 舞台层在需要轮廓时也采同一张。
+    // 未开始演出或身体渲染器不存在时跳过本帧。
+    if (!_bossDeathActive || bodyRenderer == null)
+    {
+        // 旧的回调到达这里，不能把新阶段重新改成特写。
+        return;
+    }
+    // 把传入进度限制到 Shader 和分镜都能使用的范围。
+    float time = Mathf.Clamp01(progress);
+    // 入场用正弦跨帧再回落，退场随时间向前取整数步数。
+    int stride = _bossArriving ? Mathf.RoundToInt(Mathf.Sin(time * Mathf.PI) * 6f) : Mathf.FloorToInt(time * 6f);
+    // 把帧号折回 0 到 7，超过末帧时按往返顺序折返。
+    int index = 7 - Mathf.Abs((_portraitFirstFrame + stride) % 14 - 7);
+    // 身体、武器数据与场景轮廓都用这个实际帧号。
+    Sprite frame = _bossArt.Frames[index];
+    // 换到新帧才改两个 Sprite 引用，连续帧可复用。
+    if (bodyRenderer.sprite != frame)
+    {
+        // 身体渲染器换到新原画。
+        bodyRenderer.sprite = frame;
+        // 舞台需要原画轮廓时，读取同一帧。
+        _bossDeathAura.sprite = frame;
+    }
+    // 从 Unity 取这张图在精灵图集里的外边界。
+    Vector4 uv = UnityEngine.Sprites.DataUtility.GetOuterUV(frame);
+    // 清空上次的参数值，重用这块内存，避免沿用前一拍的背景。
+    _bossDeathProperties.Clear();
+    // 把入场或退场的选择给 Shader，两种状态各读自己的轨道。
+    _bossDeathProperties.SetFloat(ArrivalId, _bossArriving ? 1f : 0f);
+    // 把统一进度给着色程序，武器、溶解和环境都由它决定。
+    _bossDeathProperties.SetFloat("_Progress", time);
+    // 让大舞台知道它与角色原画的缩放比。
+    _bossDeathProperties.SetFloat("_ShellScale", PortraitRoomScale);
+    // 用同一方向和时间计算遮镜数据，把最近切点交给舞台。
+    _bossDeathProperties.SetVector("_Montage", BossPortraitShot.Montage(_bossArt.Chapter, !_bossArriving, time));
+    // 用实际精灵和编号找表面数据矩形，保证武器光贴住刀口。
+    _bossDeathProperties.SetVector(SurfaceTileId, SurfaceRect(frame, index));
+    // 章节背景装配完成时才提供给舞台采样。
+    if (_portraitScenery != null)
+    {
+        // 写入这局已经加载的章节原画纹理。
+        _bossDeathProperties.SetTexture("_StageScenery", _portraitScenery);
+        // 同时写入原画在纹理中的有效区域，防止背景串格。
+        _bossDeathProperties.SetVector("_SceneryRect", _portraitSceneryRect);
+    }
+    // 主体接近首尾时关舞台，避免占着画面影响交接。
+    _bossDeathAura.enabled = time > .001f && time < .999f;
+    // 把外边界转换为左下坐标与宽高，让 Shader 在当前帧矩形内反查。
+    _bossDeathProperties.SetVector("_FrameUV", new Vector4(uv.x, uv.y, uv.z - uv.x, uv.w - uv.y));
+    // 提交精灵实际绑定的图集纹理。
+    _bossDeathProperties.SetTexture("_MainTex", bodyRenderer.sprite.texture);
+    // 让身体沿用共享演出材质，读取本棋子的临时参数。
+    bodyRenderer.SetPropertyBlock(_bossDeathProperties);
+    // 把同一快照交给舞台层，使轮廓、背景和身体对在同一拍。
+    _bossDeathAura.SetPropertyBlock(_bossDeathProperties);
 }
-_bossDeathProperties.Clear();                                   // 重用当前视图的参数块。
-_bossDeathProperties.SetFloat(ArrivalId, _bossArriving ? 1f : 0f);   // 一位开关选择两套正向画法。
-_bossDeathProperties.SetFloat("_Progress", time);               // 本帧唯一的主体时间。
-_bossDeathProperties.SetFloat("_ShellScale", PortraitRoomScale); // 舞台网格的缩放比例。
-_bossDeathProperties.SetVector("_Montage", BossPortraitShot.Montage(_bossArt.Chapter, !_bossArriving, time));
-                                     // 把同一分镜导出的遮镜时序交给 Shader。
-_bossDeathProperties.SetVector(SurfaceTileId, SurfaceRect(frame, index));
-                                     // 查出这张原画在表面数据页里的格子。
-bodyRenderer.SetPropertyBlock(_bossDeathProperties);  // 每个渲染器拿一份参数，沿用章节共享材质。
-_bossDeathAura.SetPropertyBlock(_bossDeathProperties); // 舞台和主将同时知道这一拍的角色数据。
 ```
 
 如果主将真的要走进场，先定用途。**演出专用代理或显示子节点**可以用 `MoveTo` 改世界位置，文末的胶囊就是这种方案。进了战斗的主将要从 A 格走到 B 格，则由规则系统确认落格和碰撞，再让视图追过去。把 `MoveTo` 直接指向战斗棋子的根节点，能让画面位置、可选中位置、攻击距离各说各话。定位时给格中心加可视参照，盯住占格记录与显示节点，先看是哪一处在移动。
 
 在原画上做位移的关键是**反向查像素**。想让某一点看起来向右走，屏幕当前位置就去原画更左的地方找颜色。Shader 还需了解这张精灵在图集上的矩形。`PortraitSource` 先把局部 `q` 映射到 `_FrameUV`，再把局部越界的像素变透明。这样位移不会把隔壁精灵拽过来。第四章入场用交刃时段 `sweep` 改身体和刀周围的取样，轨道走到末尾时回到原图。退场 `ExitCoordinates` 在 `t=.14` 之后加大向上的取样偏移，所以画面里可见轮廓向下沉，同时给横向一点随高度变化的晃动。 [图集内的像素反查](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameShader/BossDeath/BossShowcaseStage.cginc#L14) · [入场和退场坐标轨](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameShader/BossDeath/BossShowcaseStage.cginc#L56)
 
+下面把生产的两套坐标函数列全。`uv` 是片元（等待计算颜色的画面点）在角色图上的局部位置，Shader 返回的位置才用于反查源图。计算结果越偏，画面看起来动得越多。同一个 `t` 的入退场时间都正向推进，选择哪一种位移由正在播放的轨道决定。阅读时可以先沿第四章的分支，再对照镜湖的杖心为什么要写成环绕。 [入场反向取样坐标](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameShader/BossDeath/BossShowcaseStage.cginc#L57) · [独立的解体坐标](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameShader/BossDeath/BossShowcaseStage.cginc#L83)
+
 ```hlsl
-// 摘自 ExitCoordinates。这个分支在第四章的材质使用的 Shader 中编译。
-float drift = smoothstep(.14, 1, t); // 先让观众认清是谁，再把下沉幅度平滑增大。
-return uv + float2(
-    sin(uv.y * 19 + t * 7) * .027 * drift, // 不同高度的像素横向摆动略有不同。
-    drift * .40);                         // 去原画更上方取样，画面上的原画像素就往下移。
+// 返回屏幕这一点应该去源图哪里取样。t 从入场头正向走到尾。
+float2 ArrivalCoordinates(float2 uv, float t)
+{
+    // 开始保留大幅偏移，到 .77 左右归零，最后能与原画对齐。
+    float left = 1 - smoothstep(.02,.77,t);
+#if SHOWCASE_CHAPTER == 1
+    // 星辰先偏向斜线一侧，再用高度和正弦带出沿剑的轻扭。
+    return uv - float2(-.20,.15)*left - float2(.065,-.024)*sin(3.14159*t)*left*(uv.y-.24);
+#elif SHOWCASE_CHAPTER == 2
+    // 烈阳拉弓的短波，早段升起再落回。
+    float draw = sin(3.14159*saturate(t/.52)) * .12;
+    // 放弦后增加另一段短促回弹。
+    float recoil = sin(3.14159*saturate((t-.46)/.25)) * .046;
+    // 合上斜入的位移、靠近弓身的形变和回弹。
+    return uv + float2(.15*left + draw*(1-saturate(abs(uv.y-.5)*2)) - recoil, .035*left);
+#elif SHOWCASE_CHAPTER == 3
+    // 镜湖绕杖心移动，先把取样坐标换成以杖心为原点。
+    float2 p = uv-WeaponPivot();
+    // 按距杖心远近改变旋转量，再给同一拍的水流加一段扰动。
+    return WeaponPivot()+DeathRotate(p, left*(.19-length(p)*.28)) + float2(sin(uv.y*18-t*9)*.026,.10)*left;
+#elif SHOWCASE_CHAPTER == 4
+    // 沼泽交刃波形从 .19 升起，.44 后回落，尾段完整归零。
+    float sweep = smoothstep(.19,.43,t) - smoothstep(.44,.65,t);
+    // 按原画高度修改横移方向和幅度，叠加交刃剪切与小幅竖移。
+    return uv + float2((.24-.36*smoothstep(.25,.70,uv.y))*left + .10*sweep*(uv.y-.46), .052*left);
+#elif SHOWCASE_CHAPTER == 5
+    // 极地的盾击短波从 .47 左右起，约 .23 个主体进度后消退。
+    float strike = sin(3.14159*saturate((t-.47)/.23));
+    // 让盾击期间角色在宽高上受压并归位。
+    return float2((uv.x-.5)/(1+.058*strike)+.5, (uv.y-.12)/(1-.09*strike)+.12+.20*left);
+#else
+    // 神殿把杖心作为形变支点。
+    float2 pivot = WeaponPivot();
+    // 把坐标改成相对支点的偏移。
+    float2 p = uv-pivot;
+    // 加入轻微倾斜与上移，再放回原图支点。
+    return pivot + float2(p.x/(1-left*.26)-left*.12*p.y,p.y+left*.08);
+#endif
+}
 ```
+
+```hlsl
+// 正式退场使用独立变形，t 从完整角色正向走到消失。
+float2 ExitCoordinates(float2 uv, float t)
+{
+    // 前 .14 先读清角色，随后逐渐增大散开或沉没的幅度。
+    float drift = smoothstep(.14,1,t);
+    // 准备以原画中心为基准的坐标，供部分章节切片。
+    float2 p=uv-.5;
+#if SHOWCASE_CHAPTER == 1
+    // 星辰把主将沿斜向划为多条碎片带。
+    float band = floor((p.x*.62+p.y)*12);
+    // 每条带带着不同横纵偏移，形成星尘分离。
+    return uv - float2(.28,.17)*(frac(band*.618+.34)-.23)*drift;
+#elif SHOWCASE_CHAPTER == 2
+    // 烈阳用另一个斜向网格分出火羽。
+    float feather = floor((p.x*.48+p.y)*9);
+    // 让各组像素朝不同方向下落。
+    return uv + float2((frac(feather*.618)-.44)*.28, .12+frac(feather*.414)*.27)*drift;
+#elif SHOWCASE_CHAPTER == 3
+    // 在镜湖原画下方定位漩涡中心。
+    float2 drain = float2(.51,.36);
+    // 把从屏幕点到中心的距离放大去取样，画面上会见到图像缩到中心。
+    p = (uv-drain)/lerp(1,.24,drift);
+    // 不同半径用不同旋转量，让原画带着扭转卷进去。
+    return drain + DeathRotate(p, drift*(2.6-saturate(length(p))*1.8));
+#elif SHOWCASE_CHAPTER == 4
+    // 沼泽往原画上方反查，让看见的身体下沉，并按高度轻摆。
+    return uv + float2(sin(uv.y*19+t*7)*.027*drift,drift*.40);
+#elif SHOWCASE_CHAPTER == 5
+    // 极地把原画分块。
+    float2 tile=floor(float2(uv.x*6.8+uv.y*1.9,uv.y*5));
+    // 同一块用固定散列值，让位移在相邻帧稳定。
+    float seed=DeathHash(tile);
+    // 用这个数给冰片不同的横向偏移与落下幅度。
+    return uv+float2((seed-.46)*.24, (.07+.48*seed)*drift)*drift;
+#else
+    // 神殿按斜向分出叶片带。
+    float leaf=floor((uv.x+uv.y*.33)*11);
+    // 让各组沿不同距离上浮，后段逐渐远离身体。
+    return uv-float2(sin(leaf*2.4+drift*2)*.15,.10+.31*frac(leaf*.618))*drift;
+#endif
+}
+```
+
+若自己做一段三维主将进场，画面真的需要从门口走到中间，就把时间轴的 `MoveTo` 接到演出代理。脚底接地高度固定，武器位置跟随子节点，结束落到一份事先约定的站位。正式规则的移动则通过格坐标和合法性来提交。核对是否“移对了”时，画一个不会跟随原画动的格中心，边看角色相对它的位移，边读棋盘视图的占位。两条数据对上后，再接落地光和地面烟。
 
 ### 生产代码五 · 场景里哪些东西分别在动
 
@@ -275,9 +601,114 @@ return ExitBody(i, uv, screen, t); // 身体层退场，使用独立的位移与
 
 开发时还可以重点看**大面积透明像素画了几层**。舞台虽然由一张 SpriteRenderer 画，接近满屏时每个画面像素仍要过一遍片元着色。复制三张雾层，不能按“就三个物体，应该很便宜”来估。保持静止段关掉舞台，读取纹理时复用已绑定的章节材质、背景和属性块。若要加厚雾或增加采样，在同机同镜头用 GPU 时间、绘制事件和真机实录对比。只数 Draw Call 很容易漏掉这里的成本。 [演出舞台启闭和共享属性](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Pieces/Boss/PieceView.BossDeath.cs#L154)
 
+### 从目前这一帧的背景提取颜色
+
+下面是生产中的完整 `StageLandscape`。`p` 是靠近主将的局部位置，`screen` 是当前视口位置，`t` 是入场或退场共用的主体进度。聚焦后还能看见同章的场景，是因为 `_StageScenery` 仍指向加载好的真实原画。环境函数先计算当前章的光色、轻微屏幕扰动和前景遮挡，再把这些结果合进采样。它可以扭动背景看起来的位置，棋盘的实际背景节点仍接受正常布局管理。 [StageLandscape 完整方法](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameShader/BossDeath/BossShowcaseStage.cginc#L199)
+
+```hlsl
+// 给出角色附近坐标、屏幕坐标、主体进度、入退场方向和主题光，返回这一点的场景颜色。
+half3 StageLandscape(float2 p,float2 screen,float t,bool entering,half3 key)
+{
+    // 把这章的元素数据、分镜遮挡和同一个进度算成颜色、密度、扰动和前景。
+    StageField element=ElementStage(SHOWCASE_CHAPTER,screen,p,t,_Montage,entering);
+    // 景别改变时远处地平线只轻微跟随镜头。宽景保留边缘的屋顶、岸线和柱廊。
+    // 将跟屏幕的宽构图与附近局部坐标混合。镜头越近，背景也只轻微跟随。
+    float2 q=lerp(float2(.5,.50)+(screen-.5)*float2(.96,.91),float2(.5,.48)+p*float2(.25,.33),.23);
+    // 用贴近脚下的局部高度控制每种地面效果。
+    float foot=p.y+.38;
+    // 先把额外反光清为零，各章在自己的分支决定如何添加。
+    half air=0;
+#if SHOWCASE_CHAPTER == 1
+    // 星辰用一条随时间横斜移动的光带。
+    air=(1-smoothstep(.014,.11,abs(p.y-p.x*.56-.38+t*.35)))*.16;
+#elif SHOWCASE_CHAPTER == 2
+    // 烈阳用随位置和时间变化的正弦做微弱的热光。
+    air=smoothstep(.70,.97,sin(p.x*3.8+p.y*1.9+t*.85))*.12;
+#elif SHOWCASE_CHAPTER == 3
+    // 镜湖用波形偏移背景的横向取样位置，水面随这一拍抖动。
+    q.x+=sin(q.y*34-t*5)*.005;
+    // 让靠脚下的环纹更明显，离开水面后快速衰减。
+    air=(1-smoothstep(.012,.048,abs(frac(length(float2(p.x,foot*3))*2.4-t*1.7)-.5)))*exp2(-abs(foot)*8)*.32;
+#elif SHOWCASE_CHAPTER == 4
+    // 沼泽在横向原画取样加入微小波动。
+    q.x+=sin(q.y*24+t*4)*.004;
+    // 用椭圆距离取水纹位置，退场时水纹中心轻微移动。
+    float pool=length(float2(p.x,(foot+(entering?0:t*.15))*3.3));
+    // 让波峰半径从 .12 长到 .83，再加入横向轻微摆动。
+    float crest=pool-lerp(.12,.83,t)+.022*sin(p.x*16+t*2);
+    // 用两个窄带形成主环和较弱的副环。
+    float ripple=(1-smoothstep(.004,.028,abs(crest)))+.44*(1-smoothstep(.005,.019,abs(crest+.064)));
+    // 用局部噪声保留一些断开的波纹段。
+    float broken=smoothstep(.27,.78,DeathNoise(p*float2(7,13)+t*.32));
+    // 波峰主要扭动泥水原画，只在迎光的断弧上留下微小反射。
+    // 波峰经过时沿竖向微调背景取样，只在演出包络内生效。
+    q.y+=ripple*broken*.013*Envelope(t);
+    // 逐渐远离脚底时减弱这些波纹的反光。
+    air=ripple*broken*exp2(-abs(foot)*5)*.13;
+#elif SHOWCASE_CHAPTER == 5
+    // 极地高亮靠近脚下、随时间向外移动的冰裂。
+    air=(1-smoothstep(.01,.10,abs(foot+.045*sin(p.x*11))))*exp2(-abs(abs(p.x)-t*.84)*5)*.43;
+#else
+    // 神殿从材质读主束与外光宽度，最少留出可见范围。
+    float aperture=max(.025,_BeamWidth)+max(.03,_BeamGlowWidth);
+    // 求当前点在一束周期性光中的相对位置。
+    float shaft=abs(frac((p.x+p.y*.14-t*.065)/max(.5,_AuraScale))-.5);
+    // 用光宽和输入亮度确定这一束的局部强度。
+    air=(1-smoothstep(aperture*.15,aperture,shaft))*saturate(_BeamBrightness*.28)*.18
+        // 按高度和长度裁掉远离光源的部分。
+        *smoothstep(-.65,-.65+max(.2,_BeamLength),p.y);
+#endif
+    // 扰动全算完再映射到本章背景矩形，限制在纹理格内沿。
+    float2 uv=_SceneryRect.xy + clamp(q+element.warp,.008,.992)*_SceneryRect.zw;
+    // 到已加载的实际章节原画采颜色。
+    half3 painting=tex2D(_StageScenery,uv).rgb;
+    // 按 RGB 权重计算一份亮度，后面可染成章节光色。
+    half value=dot(painting,half3(.29,.57,.14));
+    // 从中心向外围拉低曝光，让演员更易读。
+    half exposure=.72-smoothstep(.32,1.8,length(p*float2(.67,1)))*.38;
+    // 计算脚底接触区的暗部，把人物放回地面。
+    half contact=exp2(-p.x*p.x*12-foot*foot*180)*.50;
+    // 混合章节染色与原画颜色，再应用曝光。
+    half3 landscape=lerp(value*(.33+key*.58),painting,.79)*exposure;
+    // 按元素密度混入本章环境色。
+    landscape=lerp(landscape,element.color,saturate(element.density));
+    // 叠加靠近观众的材质颜色，屏幕里能看见前后层次。
+    landscape=lerp(landscape,element.color*.68+key*.11,element.front*.73);
+    // 应用接触阴影，再把随时间开关的章节反光加回来。
+    return landscape*(1-contact)+lerp(key,_Primary.rgb,.25)*air*Envelope(t);
+}
+```
+
+要调第四章余波时，先在同一拍降低 `q.y` 的扰动大小，观察背景是否还像水面动。再只改 `air` 的强度，观察断开的亮弧。这两个量分别管取样位置和反光。如果只是嫌主将脸太亮，先查身体的表面材质，调暗整个景深层可能连脚下的水线也一起看不见。
+
 ## 🧹 退场之后谁继续接管
 
 入场与退场各有自己的 `RevSequenceDefinition`。前者讲“谁来了”，后者讲“已经发生了什么，并把结果交还给玩家”。退场的相机从完整主将起拍，之后找身体退出的方向，最后回棋盘。把入场曲线倒过来，只能得到“主将从来时那边走回去”。战斗里真正需要的是把注意力从主将交给棋盘和结算。 [独立退场分镜](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Scene/BossPortraitShot.cs#L57) · [退场步骤定义](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossVictory.cs#L16)
+
+**退场定义把顺序也写进了代码。** 游戏先得出胜负，外部表现依序等聚焦、解体、棋盘回拍和横幅，最后才交剧情。每个 `WaitTask` 都可以调用一个跨帧的方法。只要前一步还占着镜头，后一段就没有机会先把横幅弹到主将脸上。 [BossVictorySequence 完整定义](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossVictory.cs#L16)
+
+```csharp
+// 为这份流程定义退场步骤，同一个 GameFlow 同时只能播一条相同序列。
+private static readonly RevSequenceDefinition BossVictorySequence = RevSequence.Create("Boss击败章节演出", RevSequenceConcurrency.RejectPerSource)
+    // 先聚焦并取得真实死亡视图或预演借用的活棋。
+    .WaitTask(ctx => ctx.SourceAs<GameFlow>().VictoryFocusAsync(), "慢动作主将特写", cancelOnFailure: true)
+    // 等待本章的镜头、解体、武器重音一起跑完。
+    .WaitTask(ctx => ctx.SourceAs<GameFlow>().VictoryDeathAsync(), "本章专属死亡", cancelOnFailure: true)
+    // 让视线随着棋盘波浪回到正常构图。
+    .WaitTask(ctx => ctx.SourceAs<GameFlow>().VictoryWaveAsync(), "棋盘胜利波浪", cancelOnFailure: true)
+    // 世界视图复位以后再显示胜利和章节积分。
+    .WaitTask(ctx => ctx.SourceAs<GameFlow>().VictoryBannerAsync(), "击败与章节积分", cancelOnFailure: true)
+    // 正式胜利接剧情，预演直接跳过这一步。
+    .WaitTask(ctx => ctx.SourceAs<GameFlow>().VictoryStoryAsync(), "章节收尾剧情", cancelOnFailure: true)
+    // 两种结束都立即归还时间、镜头、声音和视图。
+    .Finally(f => f.Do("恢复时间镜头与视图", ctx => ctx.SourceAs<GameFlow>().CleanupVictoryVisuals()))
+    // 完成后把正常结果交给流程处理。
+    .OnCompleted(run => run.Context.SourceAs<GameFlow>().FinishVictory(true))
+    // 取消时也通知流程。已经发生的胜利继续走真实结算。
+    .OnCancelled(run => run.Context.SourceAs<GameFlow>().FinishVictory(false))
+    // 创建可重复播放的定义，后续每次调用 Play 才开一次运行。
+    .Build();
+```
 
 ### 生产代码六 · 死亡表现从真实战斗结果接手
 
@@ -301,19 +732,33 @@ private void OnBossDefeated(BossDefeatedInfo info)
 正式死亡之前，棋盘会摘下可演出的主将视图，停止生命同步与普通移动，由 `_victoryBoss` 持有到主体退场结束。预演通过 `BorrowVictoryBossForPreview` 借活棋，棋盘活棋字典继续认它。退场结束时，两条路径根据自己的归属归还。这几行在真结算和工具预演里共用，按钮按下去时差别就在这儿。 [借活棋与释放视图](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Board/Boss/BoardView.BossVictory.cs#L55)
 
 ```csharp
-PieceView view = _victoryBoss;    // 先在本地保存本次持有的视图。
-_victoryBoss = null;             // 清空持有字段，收尾重复进入也拿不到老视图。
-bool preview = _victoryBossPreview;
-_victoryBossPreview = false;     // 标志和对象一同交接。
-if (view != null)
+// 把持有中的演出视图交还给活棋或对象池。
+public void ReleaseVictoryBoss()
 {
-    if (preview)
+    // 用局部变量保住本次要处理的对象。
+    PieceView view = _victoryBoss;
+    // 先清空字段，事件回调或重复收尾进来也不会再归还同一张视图。
+    _victoryBoss = null;
+    // 保存这次是不是借活棋。
+    bool preview = _victoryBossPreview;
+    // 清掉借用标志，避免影响下一轮正式死亡。
+    _victoryBossPreview = false;
+
+    // 中途取消时可能还没借到棋，空引用可直接结束。
+    if (view != null)
     {
-        view.FinishBossBirth(); // 复用活棋恢复方法，找回待机材质和计时。
-    }
-    else
-    {
-        RevPool.Return(view, 0); // 正式胜利的临时演出视图归池。
+        // 预演结束后应恢复仍在战场上的活棋。
+        if (preview)
+        {
+            // 归还原材质和待机监听，显示库存还是原来的活棋。
+            view.FinishBossBirth();
+        }
+        // 正式战斗的演出视图已经从活棋显示字典摘出。
+        else
+        {
+            // 把临时持有的视图返回对象池，由回池路径做归位。
+            RevPool.Return(view, 0);
+        }
     }
 }
 ```
@@ -330,6 +775,179 @@ if (view != null)
 6. **胜利继续。** `Finally` 两种结果都收视觉，`FinishVictory` 再看是否为真实战斗。演出失败但胜利已经发生，仍开放真实结算。预演标志则阻止演出完成事件被当成一次真实通关。 [正式结算恢复](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossVictory.cs#L256) · [结算界面监听](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Combat/BattlePresentation.cs#L144)
 
 一个容易踩的细节是 `handle.Stop()` 只登记取消。生产入场与退场在取消入口接一个 `runner.Tick(0)`，把这一轮的收尾落下去。`Finally` 放立刻能完成的操作，长等待应在运行步骤里做。文末 Demo 独占一个运行器，直接用 `StopAll()` 收尾，所以禁用组件后也能立即还镜头。 [句柄停止与清理顺序](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/Revolution/Runtime/RevActionSequence/Implementation/RevSequenceRunner.cs#L181) · [退场取消入口](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossVictory.cs#L288)
+
+### 主体退场结束这一刻，演出和战斗如何交接
+
+`VictoryDeathAsync` 是退场的主体段。典型战斗下，胜负已经确认，镜头和解体不会再发一次伤害。这个方法让身体、环境和相机读同一条正向进度。离开主体段之前，要释放手里的视图，恢复进段前保存的真实时间倍率，再由下一步带着棋盘上的波浪回全景。 [VictoryDeathAsync 完整方法](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossVictory.cs#L111)
+
+```csharp
+// 已进入主将死亡表现，使用退场轨和本章真实时长。
+private async RevTask VictoryDeathAsync()
+{
+    // 记下解体阶段，供验收工具读取。
+    BossVictoryStage = "death";
+    // 切到本章死亡材质并绑定当前战场背景，继续使用此前持有的视图。
+    _victoryBoard.BeginVictoryDeath(_victoryInfo, _victoryPresentation);
+    // 启动短退场音，音源稍后由此流程归还。
+    _victorySound = RevSound.Play("BossExit", volume: .33f);
+    // 每次退场单独记录解体重音是否响过。
+    bool sounded = false;
+    // 按当前章的死亡时间提供一段 0～1 的真实进度。
+    await VictoryTweenAsync(_victoryBoard.VictoryDeathSeconds, value =>
+    {
+        // 主将原画、破碎和环境跟这一个值推进。
+        _victoryBoard.SetVictoryDeathProgress(value);
+        // 保持特写接管，最后一个参数为 true 以读取独立退场分镜。
+        _victoryPresentation.SetBossFocus(VictoryCenter, _victoryInfo.BodySize, 1f, _victoryInfo.Chapter, value, true);
+        // 跑到此章解体接触点首次返回的声音别名时起播。
+        if (!sounded && BossPortraitShot.ContactAt(_victoryInfo.Chapter, true, value) is string cue)
+        {
+            // 在启动音效前标记已触发。
+            sounded = true;
+            // 记住这个声部，离场时可以只停自己的声音。
+            _victoryContact = RevSound.Play(cue, volume: .34f);
+        }
+    // 主体段走完，才允许回收视图并接棋盘波浪。
+    });
+    // 依据正式胜利或预演归还当前持有的主将视图。
+    _victoryBoard.ReleaseVictoryBoss();
+    // 交还这场开始前的倍率，后面的波浪继续走真实秒。
+    Time.timeScale = _victoryOldTimeScale;
+}
+```
+
+**身体一消失，玩家的视线还需要有人引回棋盘。** 下面是中间的波浪步骤。`value` 是波浪局部的进度，`value * 4` 让镜头只花前四分之一段就回来，波浪还可以向远格继续传播。照搬时，把格子动画和相机各自的混合值都写清。想把拉回延长一倍，可以改变混合计算的速度，格子还是按原来的走。 [VictoryWaveAsync 完整方法](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossVictory.cs#L130)
+
+```csharp
+// 主体退场完成后，将反馈转到整盘，先给相机一个回全景的时段。
+private async RevTask VictoryWaveAsync()
+{
+    // 记录棋盘波浪阶段，现有调试指令可以读取。
+    BossVictoryStage = "wave";
+    // 在 1.7 秒真实时间里连续推进棋盘反馈。
+    await VictoryTweenAsync(1.7f, value =>
+    {
+        // 用前四分之一把接管权重降到零，镜头保持退场轨终点直到交还。
+        _victoryPresentation.SetBossFocus(VictoryCenter, _victoryInfo.BodySize, 1f - Mathf.SmoothStep(0, 1, Mathf.Clamp01(value * 4)), _victoryInfo.Chapter, 1f, true);
+        // 棋盘用这次胜利的世界中心和完整波浪进度计算每格动作。
+        _victoryBoard.SetVictoryBoardWave(value, VictoryCenter);
+    // 等待这一段完成以后，才能打开结算横幅。
+    });
+    // 强制把格面全部归位并恢复静态深度遮挡。
+    _victoryBoard.ClearVictoryBoardWave();
+    // 胜利弹幕也只在镜头回到棋盘全景之后显示。
+    // 归还相机和 HUD 的写入权，横幅入口得到稳定全景。
+    _victoryPresentation.ClearBossFocus();
+}
+```
+
+### 中途返回时沿同一个入口收干净
+
+正在切镜时离开要停止补间，正在等面板时离开要使旧请求过期。**先让旧代号失效，再让运行器走到收尾。** `Stop` 只登记取消，随后用零时间推进这次运行器，能在当前调用流程里真正触发收尾。恢复镜头和时间也就不依赖下一帧还会不会来。 [CancelBossVictory 完整方法](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossVictory.cs#L288)
+
+```csharp
+// 这个入口负责中途离场或终止当前退场演出。
+private void CancelBossVictory()
+{
+    // 这条退场没有在播时，离场不需要再碰它。
+    if (!IsBossVictoryPlaying)
+    {
+        // 保持重复取消可以安全返回。
+        return;
+    }
+    // 先让那些还没返回的等待、UI 请求全部过期。
+    ++_victoryVersion;
+    // 让对应运行句柄登记一次停止。
+    _victoryHandle.Stop();
+    // 以 0 秒推进运行器，把收尾立刻落下，时间不再往前推进。
+    _victoryRunner?.Tick(0);
+}
+```
+
+**Finally 适合当场能完成的归还。** 对同一次播放，正常的主体段已经归还过角色，取消时则可能只播到一半。清理函数都从当前字段知道自己手里还有什么，角色归还可以安全重复调用。保存原倍率以后，游戏其他系统设成的速度也能在离场时接回原值。 [CleanupVictoryVisuals 完整方法](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/Boss/GameFlow.BossVictory.cs#L229)
+
+```csharp
+// 演出完成或取消后，同一个 Finally 都会执行这段。
+private void CleanupVictoryVisuals()
+{
+    // 停止本片的补间，不强跳到结束帧。
+    _victoryTween?.Kill(false);
+    // 放开引用，后面再清一次也找不到旧补间。
+    _victoryTween = null;
+    // 停止本片退场底音。
+    RevSound.Stop(_victorySound);
+    // 再停止独立的解体重音。
+    RevSound.Stop(_victoryContact);
+    // 清除重音句柄。
+    _victoryContact = default;
+    // 清除底音句柄。
+    _victorySound = default;
+    // 交还退场底音的加载引用。
+    RevSound.Unload("BossExit");
+    // 慢动作交还到进入前的原倍率。
+    Time.timeScale = _victoryOldTimeScale;
+
+    // 相机即使在中途离场也要给仍存在的呈现组件归还。
+    if (_victoryPresentation != null)
+    {
+        // 放回原相机旋转、棋盘构图和 HUD。
+        _victoryPresentation.ClearBossFocus();
+    }
+    // 已经拿到棋盘时，再做视觉和对象收尾。
+    if (_victoryBoard != null)
+    {
+        // 正式视图归池，预演视图还活棋。
+        _victoryBoard.ReleaseVictoryBoss();
+        // 清掉临时抬起的格面，恢复静止背景遮挡。
+        _victoryBoard.ClearVictoryBoardWave();
+    }
+    // 关闭本次的胜利横幅。
+    RevUI.Close<BossVictoryPanel>();
+
+    // 预演借过准备 UI，正式战斗的结算由后续业务接手。
+    if (_victoryPreview)
+    {
+        // 准备面板归还透明度、交互和射线状态。
+        SetPrepareHidden(false);
+    }
+}
+```
+
+镜头回到棋盘时有个容易误解的点。退出画幅按**当下**的屏幕和安全区重新计算。相机的原始旋转需要记下来，位置和正交大小由当前布局重新生成，测试时可以在特写中调整 Game View 宽高比再返回。手动存一个固定全景坐标，宽屏可能没问题，窄窗口最后一列就莫名失踪了。 [ClearBossFocus 完整方法](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Scene/GamePresentation.BossFocus.cs#L97)
+
+```csharp
+// 把取景权和 HUD 恢复给当前布局。
+public void ClearBossFocus()
+{
+    // 接管权重归零，棋盘布局重新决定画面范围。
+    _bossFocusBlend = 0;
+    // 先撤掉横滚叠加，避免沿用最后一个镜头的倾角。
+    _portraitRoll = 0;
+    // 只在这一场曾保存过旋转且相机仍在时写回。
+    if (_ownsPortraitRotation && boardCamera != null)
+    {
+        // 写回借用前的实际旋转。
+        boardCamera.transform.rotation = _beforePortraitRotation;
+    }
+    // 取消相机写入权，后续普通布局可照常推进。
+    _ownsPortraitRotation = false;
+    // 有借来的 HUD 就归还可见度。
+    if (_portraitHud != null)
+    {
+        // 让准备和战斗读数回到完整显示。
+        _portraitHud.SetPortraitBlend(0f);
+        // 放开本次引用，避免下场继续动旧面板。
+        _portraitHud = null;
+    }
+
+    // 换场时相机可能已销毁，有效时才布局。
+    if (boardCamera != null)
+    {
+        // 按此刻分辨率和安全区重算正常棋盘，窗口尺寸中途改过也能复原。
+        FitCamera();
+    }
+}
+```
 
 ## 🧪 纯代码最小 Demo
 
@@ -358,24 +976,37 @@ public sealed class CodeBossEntranceDemo : MonoBehaviour
 
     // 定义构建一次。每次播放时，从 ctx.Source 取得本次要控制的组件。
     private static readonly RevSequenceDefinition Entrance = RevSequence
+        // 用同一宿主重播时，拒绝覆盖当前还在运行的序列。
         .Create("Boss 走进舞台", RevSequenceConcurrency.RejectPerSource)
+        // 先重置角色、光盘和相机，再允许会跨帧的动作开始。
         .Do("准备镜头和起点", ctx => ctx.SourceAs<CodeBossEntranceDemo>().ResetRun())
+        // 把位移和镜头组成并行步骤，同一运行器负责两条轨的时间。
         .Parallel("Boss 走近，同时推镜", group => group
             // MoveTo 启动时读取 Boss 当前世界坐标，0.9 秒走到脚下标记。
             .MoveTo("走到标记", BossMark, .9f, RevEase.OutQuad,
+                // 指向本次播放的 Boss 显示节点，位置插值写在它自己的 Transform 上。
                 target: ctx => ctx.SourceAs<CodeBossEntranceDemo>()._boss)
             // 镜头也用 0.9 秒。两个子步骤都跑完，才到下一行点亮地面。
             .Tween("运镜至特写", .9f,
+                // 使用缓动后的 t 混合远近镜头，镜头两端的速度平缓。
                 (ctx, t) => ctx.SourceAs<CodeBossEntranceDemo>().SetCameraBlend(t), RevEase.InOutQuad))
+        // 角色与相机都到标记后，才开颜色醒目的地面反馈。
         .Do("到达时点亮地面", ctx => ctx.SourceAs<CodeBossEntranceDemo>()._pulse.gameObject.SetActive(true))
+        // 扩大光盘局部缩放，开始扩得快，临近边缘减速。
         .ScaleTo("光盘向外铺开", PulseEnd, .45f, RevEase.OutQuad,
+            // 缩放只写光盘，舞台地板保持静止。
             target: ctx => ctx.SourceAs<CodeBossEntranceDemo>()._pulse)
+        // 光盘铺开的等候结束后，马上关掉这一层。
         .Do("光盘熄灭", ctx => ctx.SourceAs<CodeBossEntranceDemo>()._pulse.gameObject.SetActive(false))
+        // 另开一段 .65 秒的补间，逐步恢复全景构图。
         .Tween("把全景交还给玩家", .65f,
+            // t 从 0 到 1，特写权重从 1 到 0，回程复用同一个相机函数。
             (ctx, t) => ctx.SourceAs<CodeBossEntranceDemo>().SetCameraBlend(1f - t), RevEase.InOutQuad)
         // 两种结束路径都关灯、归还镜头。取消另有一步，负责把未走完的 Boss 藏起来。
         .Finally(cleanup => cleanup.Do("归还机位与灯效", ctx => ctx.SourceAs<CodeBossEntranceDemo>().RestoreStage()))
+        // 完成时胶囊留场，取消时藏好尚未完成位移的胶囊。
         .OnCancelled(run => run.Context.SourceAs<CodeBossEntranceDemo>().HideBoss())
+        // 封存本次步骤表。真正播放发生在组件的 PlayEntrance。
         .Build();
 
     private readonly RevSequenceRunner _runner = new RevSequenceRunner();  // 该组件独占一个运行器。
@@ -402,10 +1033,12 @@ public sealed class CodeBossEntranceDemo : MonoBehaviour
 
         // 地板顶面在 Y=0，靠近地面的薄圆柱放在 Y=.05 以免和地板重叠。
         MakeShape(PrimitiveType.Cube, "Stage", new Vector3(0f, -.1f, 0f),
-            new Vector3(9f, .2f, 4f), new Color(.28f, .31f, .39f));
+            new Vector3(9f, .2f, 4f), new Color(.28f, .31f, .39f)); // 让地板横向够宽，留出清楚的入口。
+        // 创建角色代理并保存它的 Transform，后续由 MoveTo 推进。
         _boss = MakeShape(PrimitiveType.Capsule, "Boss", BossStart, Vector3.one, new Color(1f, .64f, .22f));
+        // 舞台中央准备一个独立光盘，随后只更改显隐与缩放。
         _pulse = MakeShape(PrimitiveType.Cylinder, "Ground Pulse", new Vector3(0f, .05f, 0f),
-            PulseStart, new Color(.22f, .92f, 1f));
+            PulseStart, new Color(.22f, .92f, 1f)); // 初始光盘很小，从胶囊脚下铺开。
         HideBoss(); // 等 ResetRun 把它摆回起点才亮相。
         _pulse.gameObject.SetActive(false); // 等 MoveTo 完成才显示光盘。
     }
@@ -416,17 +1049,20 @@ public sealed class CodeBossEntranceDemo : MonoBehaviour
     // 用真实帧间隔推进。项目有慢动作时，这条演出仍按自己的秒数走。
     private void Update() => _runner.Tick(Time.unscaledDeltaTime);
 
+    // 把入口挂到 Inspector 的组件菜单，方便重复比较。
     [ContextMenu("播放 Boss 入场")]
     public void PlayEntrance()
     {
         // 在编辑态、组件禁用或序列已经在播时，忽略菜单触发。
         if (!Application.isPlaying || !isActiveAndEnabled || _active.IsValid)
         {
-            return;
+            return; // 保住当前正在播的演出，下次空闲时可以重播。
         }
+        // this 随运行上下文交给步骤，返回句柄用于挡住再次触发。
         _active = _runner.Play(Entrance, this);
     }
 
+    // 用同一个入口测试手动停止和组件禁用两种路径。
     [ContextMenu("取消 Boss 入场")]
     public void CancelEntrance()
     {
@@ -446,6 +1082,7 @@ public sealed class CodeBossEntranceDemo : MonoBehaviour
         RestoreStage(); // 先还全景并关光盘。
         _pulse.localScale = PulseStart; // 重播时从小光盘开始。
         _boss.position = BossStart; // 先摆好，再显示，避免闪出上一轮终点。
+        // 站位重置完成后再显示角色，让下一帧从正确的位置起播。
         _boss.gameObject.SetActive(true);
     }
 
@@ -459,21 +1096,26 @@ public sealed class CodeBossEntranceDemo : MonoBehaviour
     // 清理允许重复调用，卸载场景时也能应对子节点先被销毁。
     private void RestoreStage()
     {
+        // 卸载场景时相机可能先被清掉，只归还仍存活的对象。
         if (_camera != null)
         {
+            // 接管权重为零，位置和正交大小一起回到全景。
             SetCameraBlend(0f);
         }
+        // 临时光盘也独立检查，便于收尾重复到达。
         if (_pulse != null)
         {
-            _pulse.gameObject.SetActive(false);
+            _pulse.gameObject.SetActive(false); // 收掉尚未播完的地面反馈。
         }
     }
 
     // 成功时 Boss 留在舞台中央。只有取消路径会再次隐藏它。
+    // 角色归属仍是这个示例，取消时只改它的可见状态。
     private void HideBoss()
     {
         if (_boss != null)
         {
+            // 取消后隐藏在半途的角色，下一次从起点重新显示。
             _boss.gameObject.SetActive(false);
         }
     }
@@ -529,6 +1171,13 @@ public sealed class CodeBossEntranceDemo : MonoBehaviour
 | Demo | 文章与下载件是同一份源码，使用该项目的 Revolution.Runtime 和 Unity 2022.3 运行时程序集作编译验证。Live Play 取证针对上面的实际远征演出。 |
 
 **“这种态度，就是实事求是的态度。”** 图中预演的主将会恢复，刚好方便反复查镜头和材质。要验真实结算，再从正常战斗打出一次击败或达成擒王，检查结算前置事实、通关记录、结算事件和流程推进，搭配一次中途离场。关卡回执中的 `accepted` 表示命令已接收，`completed` 表示演出完成，真实胜利由正常战斗的结果判定。 [关卡与演出状态定义](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Bootstrap/Diagnostics/GameGmCommands.BossChapters.cs#L96) · [Boss 胜利业务验证入口](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Services/Battle/Diagnostics/Boss/BattleService.BossVictoryChecks.cs#L12)
+
+### 在开发版里按顺序亲手复看
+
+1. 用 `RevGame/进入Boss关卡 4` 进入第四章，等 `RevGame/Boss关卡就绪 4` 返回 `ready`。零基础读者可以先确认看得到棋盘、主将与手牌，才开始重播。
+2. 执行 `RevGame/Boss出场测试`，在特写中调用 `RevGame/Boss分镜取样 4`。看 `stage=entry`、`shot` 和 `sourceFrame`。想对某次切镜的真实数值取证，可重复播放，在同一个切点两侧各留一帧。
+3. 用 `RevGame/Boss演出状态` 等到 `playing=False`，再输入 `RevGame/Boss退场测试`。在主将退场时重复分镜取样，这次会读到 `stage=exit`。等它结束，看准备手牌和活主将回到原位。
+4. 跟着同一条开发入口再做一遍，观察到入场进入显形阶段后，用开发指令 `RevGame/返回主界面` 中断。回到大厅后重新进入第四章，确认新演出从首镜起步、上一场的横幅与环境都没有闯进来。工具的 `accepted` 只表示请求通过第一步，验收要等实际回执。 [实际注册的开发版指令](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Bootstrap/Diagnostics/GameGmCommands.BossChapters.cs#L56) · [返回大厅时取消演出](https://github.com/Yokino337088/RevGame/blob/847f662dd12b6ddfc6138b83abed007f0afeb527/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/GameFlow.cs#L126)
 
 ### 现场遇到症状，先观察哪个值
 

@@ -13,24 +13,37 @@ public sealed class CodeBossEntranceDemo : MonoBehaviour
 
     // 定义构建一次。每次播放时，从 ctx.Source 取得本次要控制的组件。
     private static readonly RevSequenceDefinition Entrance = RevSequence
+        // 用同一宿主重播时，拒绝覆盖当前还在运行的序列。
         .Create("Boss 走进舞台", RevSequenceConcurrency.RejectPerSource)
+        // 先重置角色、光盘和相机，再允许会跨帧的动作开始。
         .Do("准备镜头和起点", ctx => ctx.SourceAs<CodeBossEntranceDemo>().ResetRun())
+        // 把位移和镜头组成并行步骤，同一运行器负责两条轨的时间。
         .Parallel("Boss 走近，同时推镜", group => group
             // MoveTo 启动时读取 Boss 当前世界坐标，0.9 秒走到脚下标记。
             .MoveTo("走到标记", BossMark, .9f, RevEase.OutQuad,
+                // 指向本次播放的 Boss 显示节点，位置插值写在它自己的 Transform 上。
                 target: ctx => ctx.SourceAs<CodeBossEntranceDemo>()._boss)
             // 镜头也用 0.9 秒。两个子步骤都跑完，才到下一行点亮地面。
             .Tween("运镜至特写", .9f,
+                // 使用缓动后的 t 混合远近镜头，镜头两端的速度平缓。
                 (ctx, t) => ctx.SourceAs<CodeBossEntranceDemo>().SetCameraBlend(t), RevEase.InOutQuad))
+        // 角色与相机都到标记后，才开颜色醒目的地面反馈。
         .Do("到达时点亮地面", ctx => ctx.SourceAs<CodeBossEntranceDemo>()._pulse.gameObject.SetActive(true))
+        // 扩大光盘局部缩放，开始扩得快，临近边缘减速。
         .ScaleTo("光盘向外铺开", PulseEnd, .45f, RevEase.OutQuad,
+            // 缩放只写光盘，舞台地板保持静止。
             target: ctx => ctx.SourceAs<CodeBossEntranceDemo>()._pulse)
+        // 光盘铺开的等候结束后，马上关掉这一层。
         .Do("光盘熄灭", ctx => ctx.SourceAs<CodeBossEntranceDemo>()._pulse.gameObject.SetActive(false))
+        // 另开一段 .65 秒的补间，逐步恢复全景构图。
         .Tween("把全景交还给玩家", .65f,
+            // t 从 0 到 1，特写权重从 1 到 0，回程复用同一个相机函数。
             (ctx, t) => ctx.SourceAs<CodeBossEntranceDemo>().SetCameraBlend(1f - t), RevEase.InOutQuad)
         // 两种结束路径都关灯、归还镜头。取消另有一步，负责把未走完的 Boss 藏起来。
         .Finally(cleanup => cleanup.Do("归还机位与灯效", ctx => ctx.SourceAs<CodeBossEntranceDemo>().RestoreStage()))
+        // 完成时胶囊留场，取消时藏好尚未完成位移的胶囊。
         .OnCancelled(run => run.Context.SourceAs<CodeBossEntranceDemo>().HideBoss())
+        // 封存本次步骤表。真正播放发生在组件的 PlayEntrance。
         .Build();
 
     private readonly RevSequenceRunner _runner = new RevSequenceRunner();  // 该组件独占一个运行器。
@@ -57,10 +70,12 @@ public sealed class CodeBossEntranceDemo : MonoBehaviour
 
         // 地板顶面在 Y=0，靠近地面的薄圆柱放在 Y=.05 以免和地板重叠。
         MakeShape(PrimitiveType.Cube, "Stage", new Vector3(0f, -.1f, 0f),
-            new Vector3(9f, .2f, 4f), new Color(.28f, .31f, .39f));
+            new Vector3(9f, .2f, 4f), new Color(.28f, .31f, .39f)); // 让地板横向够宽，留出清楚的入口。
+        // 创建角色代理并保存它的 Transform，后续由 MoveTo 推进。
         _boss = MakeShape(PrimitiveType.Capsule, "Boss", BossStart, Vector3.one, new Color(1f, .64f, .22f));
+        // 舞台中央准备一个独立光盘，随后只更改显隐与缩放。
         _pulse = MakeShape(PrimitiveType.Cylinder, "Ground Pulse", new Vector3(0f, .05f, 0f),
-            PulseStart, new Color(.22f, .92f, 1f));
+            PulseStart, new Color(.22f, .92f, 1f)); // 初始光盘很小，从胶囊脚下铺开。
         HideBoss(); // 等 ResetRun 把它摆回起点才亮相。
         _pulse.gameObject.SetActive(false); // 等 MoveTo 完成才显示光盘。
     }
@@ -71,17 +86,20 @@ public sealed class CodeBossEntranceDemo : MonoBehaviour
     // 用真实帧间隔推进。项目有慢动作时，这条演出仍按自己的秒数走。
     private void Update() => _runner.Tick(Time.unscaledDeltaTime);
 
+    // 把入口挂到 Inspector 的组件菜单，方便重复比较。
     [ContextMenu("播放 Boss 入场")]
     public void PlayEntrance()
     {
         // 在编辑态、组件禁用或序列已经在播时，忽略菜单触发。
         if (!Application.isPlaying || !isActiveAndEnabled || _active.IsValid)
         {
-            return;
+            return; // 保住当前正在播的演出，下次空闲时可以重播。
         }
+        // this 随运行上下文交给步骤，返回句柄用于挡住再次触发。
         _active = _runner.Play(Entrance, this);
     }
 
+    // 用同一个入口测试手动停止和组件禁用两种路径。
     [ContextMenu("取消 Boss 入场")]
     public void CancelEntrance()
     {
@@ -101,6 +119,7 @@ public sealed class CodeBossEntranceDemo : MonoBehaviour
         RestoreStage(); // 先还全景并关光盘。
         _pulse.localScale = PulseStart; // 重播时从小光盘开始。
         _boss.position = BossStart; // 先摆好，再显示，避免闪出上一轮终点。
+        // 站位重置完成后再显示角色，让下一帧从正确的位置起播。
         _boss.gameObject.SetActive(true);
     }
 
@@ -114,21 +133,26 @@ public sealed class CodeBossEntranceDemo : MonoBehaviour
     // 清理允许重复调用，卸载场景时也能应对子节点先被销毁。
     private void RestoreStage()
     {
+        // 卸载场景时相机可能先被清掉，只归还仍存活的对象。
         if (_camera != null)
         {
+            // 接管权重为零，位置和正交大小一起回到全景。
             SetCameraBlend(0f);
         }
+        // 临时光盘也独立检查，便于收尾重复到达。
         if (_pulse != null)
         {
-            _pulse.gameObject.SetActive(false);
+            _pulse.gameObject.SetActive(false); // 收掉尚未播完的地面反馈。
         }
     }
 
     // 成功时 Boss 留在舞台中央。只有取消路径会再次隐藏它。
+    // 角色归属仍是这个示例，取消时只改它的可见状态。
     private void HideBoss()
     {
         if (_boss != null)
         {
+            // 取消后隐藏在半途的角色，下一次从起点重新显示。
             _boss.gameObject.SetActive(false);
         }
     }
