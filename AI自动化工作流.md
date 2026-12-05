@@ -17,6 +17,10 @@
 | 07 | [怎样把新功能接成可验收的流程](https://github.com/Yokino337088/RevGame/wiki/AI%E8%87%AA%E5%8A%A8%E5%8C%96%E5%B7%A5%E4%BD%9C%E6%B5%81-07-%E6%80%8E%E6%A0%B7%E6%8A%8A%E6%96%B0%E5%8A%9F%E8%83%BD%E6%8E%A5%E6%88%90%E5%8F%AF%E9%AA%8C%E6%94%B6%E7%9A%84%E6%B5%81%E7%A8%8B) | 设计可观察的提交、首屏、退出、存档恢复，让新功能一开始就可验 |
 | 08 | [怎样在不同设备上把结果测准](https://github.com/Yokino337088/RevGame/wiki/AI%E8%87%AA%E5%8A%A8%E5%8C%96%E5%B7%A5%E4%BD%9C%E6%B5%81-08-%E6%80%8E%E6%A0%B7%E5%9C%A8%E4%B8%8D%E5%90%8C%E8%AE%BE%E5%A4%87%E4%B8%8A%E6%8A%8A%E7%BB%93%E6%9E%9C%E6%B5%8B%E5%87%86) | 按问题选择离线规则、Editor、Windows 游戏包、安卓或网页，读懂性能采样及证据 |
 
+## 实战案例
+
+🧪 改完规则看到 GitHub 红灯，可以用这次远征案例从编译报错查起，再练习按表推导断言、制造有效反例以及读懂工作流。 [远征回归实战](https://github.com/Yokino337088/RevGame/wiki/%E8%BF%9C%E5%BE%81%E5%9B%9E%E5%BD%92%E5%AE%9E%E6%88%98-%E4%BB%8EGitHub-Actions%E7%BA%A2%E7%81%AF%E6%9F%A5%E5%88%B0%E8%A7%84%E5%88%99)
+
 ## 总结
 
 🧪 用「第一章进得去、退得回、再进还能玩」做一次交接练习，附可直接改写给 Agent 的任务模板。 [AI自动化工作流总结](https://github.com/Yokino337088/RevGame/wiki/AI%E8%87%AA%E5%8A%A8%E5%8C%96%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%80%BB%E7%BB%93)
