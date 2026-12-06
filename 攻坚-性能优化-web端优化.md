@@ -2,6 +2,10 @@
 
 🌐 WebGL（浏览器给游戏用的画图方式）跑在网页里。**按钮点下去要等资源，画面卡住还可能在等浏览器。** 先从你看见的现象找文章。
 
+## 🧪 正式版性能验收
+
+- [2026-12-06 公网正式版远征全章回与无尽性能验收](https://github.com/Yokino337088/RevGame/wiki/WebGL%E6%AD%A3%E5%BC%8F%E7%89%88%E8%BF%9C%E5%BE%81%E5%85%A8%E7%AB%A0%E5%9B%9E%E4%B8%8E%E6%97%A0%E5%B0%BD%E6%80%A7%E8%83%BD%E9%AA%8C%E6%94%B6-2026-12-06)
+
 ## 🚪 点开面板、画布又大又卡
 
 - 查大厅第一次开面板，哪些资源值得先拿，以及网页看着一样大、实际少画一些点能不能快一点。 [让网页版点得快、打得顺](https://github.com/Yokino337088/RevGame/wiki/%E8%AE%A9%E7%BD%91%E9%A1%B5%E7%89%88%E7%82%B9%E5%BE%97%E5%BF%AB%E3%80%81%E6%89%93%E5%BE%97%E9%A1%BA) · [原始网页性能报告](https://github.com/Yokino337088/RevGame/blob/942dffb2cd22f336e61edd8910429cadba67236c/RevGame_Client/%E6%96%87%E6%A1%A3/%E6%88%98%E6%96%97%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E8%A7%84%E5%88%99/web%E7%AB%AF%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/RevGame_Web%E7%AB%AF%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AE%9E%E8%B7%B5_2026-11-21.html)
