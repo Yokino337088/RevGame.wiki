@@ -27,4 +27,18 @@
 | `鸦鸦/互动状态` | — | 只读当前评价、是否弹出、气泡和图片租约 |
 | `鸦鸦/测试评价` | 档位&#124;整数(默认 1) | 仅隔离局输入1夸奖/2鞭策/3嘲讽事实窗口，经正式控频与资源播放 |
 
+## 📖 大厅书本怎样逐页摊开
+
+🪶 在大厅打开「鸦鸦点滴」或「项目开源」，先看到立起来的皮革封面，随后**四张纸从右向左依次翻过书脊**。第 1.82 秒，书身对齐阅读区，进入收藏插画或项目总览。
+
+![项目开源入场，纸页绕书脊翻起](media/lobby-book-opening-2026-12-06/project-leaves.png)
+
+🔎 单次卷曲材质可以画出一条纸边。要让几张纸各自抬起、翻过、落下，`GameBookOpening` 给每一张纸错开起始时间，`GameBookOpeningGraphic` 把纸页沿弧线分成小段后计算透视。原有封面和纸纹分别提供皮革与纸面。临时绘制节点在交接后停用，书角、按钮和插画由各自面板接回。 [入场时序](https://github.com/Yokino337088/RevGame/blob/01acc8e2ecef03518b3a6c50a6371b5a558cfd23/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/UI/Panels/GameBookOpening.cs#L11) · [纸页绘制](https://github.com/Yokino337088/RevGame/blob/01acc8e2ecef03518b3a6c50a6371b5a558cfd23/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/UI/Panels/GameBookOpeningGraphic.cs#L62)
+
+🧪 原工程隔离 Play 中，使用 `RevGame/鸦鸦点滴/打开`，或者给 `RevGame/点击` 传 `HomePanel/btnProjectOpenSource`。通过 `memories.state` 和 `project-book.state` 查看 `entrance`。入场结束时两处都返回 **4 张已起动、4 张已落下**，随后都能进入下一页、合书和重新打开。收藏书退出后六章插画的引用数均为 0。
+
+![鸦鸦点滴摊开后，第一章插画与翻页按钮就绪](media/lobby-book-opening-2026-12-06/yaya-open.png)
+
+🛠️ 图中是 Unity 2022.3.15f1c1 原工程的 1920 × 1080 游戏画面。首轮走完时间轴时，截帧里只有背景。用 `render.inspect` 才定位到动态纸页缺少 `CanvasRenderer`。遇到同类问题，可以同时看状态和实拍，再到渲染绑定里核对网格由哪个组件提交。 [翻页动作参考](https://www.bilibili.com/video/BV1sg4y1x7Ei)
+
 ↩️ [返回《GM指令对照表》](https://github.com/Yokino337088/RevGame/wiki/GM%E6%8C%87%E4%BB%A4%E5%AF%B9%E7%85%A7%E8%A1%A8)
