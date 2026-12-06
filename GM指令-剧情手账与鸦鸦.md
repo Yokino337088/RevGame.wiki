@@ -38,13 +38,13 @@
 
 ## 📖 大厅书本怎样逐页摊开
 
-🪶 打开「鸦鸦点滴」或「项目开源」，**封面从第一帧铺满阅读区**。封面揭开后，四张纸依次从右向左绕书脊翻过。点击「合上书」，四张纸从左向右翻回，封面合拢后返回大厅。完整开书与合书各 **1.82 秒**。开书途中按返回，从当前页姿态向后播放。
+🪶 打开「鸦鸦点滴」或「项目开源」，**封面从第一帧铺满阅读区**。封面揭开后，四张纸依次从右向左绕书脊翻过。点击「合上书」，四张纸从左向右翻回，封面合拢后返回大厅。完整开书与合书各 **0.91 秒**，封面、纸页和阅读交接一起按 **2 倍速度**播放。开书途中按返回，从当前页姿态向后播放。
 
 ![项目开源开书中间帧，纸页从右侧抬起，四角与书脊固定](media/lobby-book-flat-2026-12-06/project-opening-image.png)
 
 ![鸦鸦点滴合书中间帧，纸页向右翻回，书框仍填满画面](media/lobby-book-flat-2026-12-06/yaya-closing-image.png)
 
-🔎 先前的入场画面缩放了整本书，并用带透视的坐标绘纸。现在 `GameBookOpening` 固定在阅读区，开合共用一条时间轴，`GameBookOpeningGraphic` 只生成在途纸页的弯折几何。阅读页重新出现时，临时纸面在相同位置交接。大厅使用开窗票据识别早退，再由面板回收翻页与贴图引用。 [开合时间轴](https://github.com/Yokino337088/RevGame/blob/b8d408003079e099117e3e8a286d18966ce2ae66/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/UI/Panels/GameBookOpening.cs#L122) · [纸面网格](https://github.com/Yokino337088/RevGame/blob/b8d408003079e099117e3e8a286d18966ce2ae66/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/UI/Panels/GameBookOpeningGraphic.cs#L42)
+🔎 先前的入场画面缩放了整本书，并用带透视的坐标绘纸。现在 `GameBookOpening` 固定在阅读区，开合共用一条时间轴，`GameBookOpeningGraphic` 只生成在途纸页的弯折几何。阅读页重新出现时，临时纸面在相同位置交接。大厅使用开窗票据识别早退，再由面板回收翻页与贴图引用。 [开合时间轴](https://github.com/Yokino337088/RevGame/blob/01125b69612cb8e92a8edcc47f07bd90b7e5abfd/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/UI/Panels/GameBookOpening.cs#L17) · [纸面网格](https://github.com/Yokino337088/RevGame/blob/b8d408003079e099117e3e8a286d18966ce2ae66/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/UI/Panels/GameBookOpeningGraphic.cs#L42)
 
 🧪 在 Unity 2022.3.15f1c1、Direct3D11 的原工程中，从大厅运行 `RevGame/鸦鸦点滴/打开`，或给 `RevGame/点击` 传 `HomePanel/btnProjectOpenSource`。通过 `memories.state` 和 `project-book.state` 检查 `entrance`。两处摊平时均为 **4 张已起动、4 张已落下**。反向合书过程中方向变为 `LeftToRight`。项目总览可以进入作者页。收藏书六张插画都能实际加载，关闭后六章贴图引用均归零。
 
