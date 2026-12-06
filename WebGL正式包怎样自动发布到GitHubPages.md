@@ -1,5 +1,13 @@
 🚀 **想更新 RevGame 的官方试玩站，在 Actions 点一次正式 WebGL 出包就够了。** 打好的包还可以在这轮运行里下载。验包通过后，同一条工作流整理网页文件、整套更新 `gh-pages`、请求 GitHub Pages 部署，再去玩家的试玩地址取文件对照。 [进入《Web 端构建》](https://github.com/Yokino337088/RevGame/wiki/Web%E7%AB%AF%E6%9E%84%E5%BB%BA) · [打开正式出包工作流](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-webgl.yml)
 
+## 🧪 让正式网页接入 Edge 测试
+
+🌐 **包含 Revolution Edge 的版本完成正式出包和 Pages 部署后，站点会多一个 `/RevGame/automation/` 测试入口。** 普通试玩继续使用原网址。转换器为测试目录生成一个入口 HTML，两个入口共享同一轮的 Unity 程序和 WebGL AB。正式出包的 Pages 任务会同时核对两个公网首页与资源清单。 [同一成品的转换规则](https://github.com/Yokino337088/RevGame/blob/main/tools/WebGLPreview/prepare-github-pages.mjs) · [发布和公网回读任务](https://github.com/Yokino337088/RevGame/blob/main/.github/workflows/revgame-webgl-publish-pages.yml)
+
+🎮 **打开测试入口，再在当前 Edge 确认绑定。** 测试入口传入隔离会话启动参数，RevGame 才会装配正式包中的测试 GM 和性能服务。配对后用项目 RevMCP 发现 `RevGame/流程状态`、`web.viewport` 和已获准的 `web.input`，把输入、业务断言和退出回收组合在同一个计划里。 [在已打开的 Edge 中接线](https://github.com/Yokino337088/Revolution/wiki/%E5%9C%A8%E5%B7%B2%E6%9C%89Edge%E6%A0%87%E7%AD%BE%E9%A1%B5%E9%87%8C%E6%B5%8B%E8%AF%95WebGL) · [RevGame 交付说明](https://github.com/Yokino337088/RevGame/blob/main/.codex/skills/revgame-development/references/webgl-delivery.md)
+
+🧪 **本次接线以转换回归检查共用文件与独立目录，按相同流程部署的公网版本要用该轮 Actions 及真实浏览器回执复核。** 两轮出包可以分别从 WebGL 正式包或全平台总出包入口启动。 [转换回归](https://github.com/Yokino337088/RevGame/blob/main/tools/WebGLPreview/test-github-pages.mjs) · [总出包入口](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-bundle-release.yml)
+
 ## 🖱️ 先跟着现成的工作流走一遍
 
 1. 📌 **把准备好的源码和 WebGL AB 推到 `main`。** AB（AssetBundle，装图片、声音等内容的资源包）放在 Unity 工程的 `Assets/StreamingAssets/WebGL/`。本轮改过的资源连同映射和清单一起提交，云端构建才会读到它。 [WebGL 交付约定](https://github.com/Yokino337088/RevGame/blob/b0cb2b4b5e10c72bfaf56473aec42bea1375fe24/.codex/skills/revgame-development/references/webgl-delivery.md)
