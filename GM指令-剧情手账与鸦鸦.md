@@ -2,10 +2,19 @@
 
 🪶 大厅的「鸦鸦点滴」可直接打开或交给 GM 点击。进入小屋交互剧情用 `RevGame/旮旯给木/打开`，逐句检查字幕和节点后以 `RevGame/旮旯给木/返回大厅` 收尾。
 
+## 🔓 在 Editor Play 直接看六章
+
+🧪 在 Unity 里按 Play，从大厅点击「远征」。六个章节按钮都显示「开始挑战」。同一次 Play 的起始手牌池包含 **9 种配置棋子**。大厅还开放六章插画和小屋续篇，并提供「回看序章」「重玩教学」两个入口。
+
+![Editor Play 的六章按钮均可交互](media/lobby-book-flat-2026-12-06/editor-chapters-image.png)
+
+🔎 用 GM `测试包/开放状态` 查看 `editorPreview`、`unlockedChapter` 和棋种数。这里的开放指**访问许可**。通关、插画已阅和续篇访问位仍按各自的真实流程记账。需要回归原有门禁时，在编辑态启用 `game.story.test-arm` 的隔离存档。单独传 `openContent=true` 可在同一内存档测试 Editor 的开放访问。结束 Play 后执行 `game.story.test-disarm`。
+
 ## 📋 指令表
 
 | 完整指令 | 参数顺序 | 用途 |
 | --- | --- | --- |
+| `测试包/开放状态` | — | 查看 Editor 预览、章节、棋种、插画和续篇开放状态 |
 | `剧情/篇章清单` | — | 只读当前StoryBook所有篇章ID、标题和背景章节 |
 | `剧情/重播开场` | — | 正式开场重播，不改首次存档或启动实操教学；accepted表示接受 |
 | `剧情/播放篇章` | 篇章ID&#124;文本(默认 opening) | 按篇章配置原地预览对白与背景，不写进度。ID见剧情/篇章清单 |
@@ -29,16 +38,18 @@
 
 ## 📖 大厅书本怎样逐页摊开
 
-🪶 在大厅打开「鸦鸦点滴」或「项目开源」，先看到立起来的皮革封面，随后**四张纸从右向左依次翻过书脊**。第 1.82 秒，书身对齐阅读区，进入收藏插画或项目总览。
+🪶 打开「鸦鸦点滴」或「项目开源」，**封面从第一帧铺满阅读区**。封面揭开后，四张纸依次从右向左绕书脊翻过。点击「合上书」，四张纸从左向右翻回，封面合拢后返回大厅。完整开书与合书各 **1.82 秒**。开书途中按返回，从当前页姿态向后播放。
 
-![项目开源入场，纸页绕书脊翻起](media/lobby-book-opening-2026-12-06/project-leaves.png)
+![项目开源开书中间帧，纸页从右侧抬起，四角与书脊固定](media/lobby-book-flat-2026-12-06/project-opening-image.png)
 
-🔎 单次卷曲材质可以画出一条纸边。要让几张纸各自抬起、翻过、落下，`GameBookOpening` 给每一张纸错开起始时间，`GameBookOpeningGraphic` 把纸页沿弧线分成小段后计算透视。原有封面和纸纹分别提供皮革与纸面。临时绘制节点在交接后停用，书角、按钮和插画由各自面板接回。 [入场时序](https://github.com/Yokino337088/RevGame/blob/01acc8e2ecef03518b3a6c50a6371b5a558cfd23/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/UI/Panels/GameBookOpening.cs#L11) · [纸页绘制](https://github.com/Yokino337088/RevGame/blob/01acc8e2ecef03518b3a6c50a6371b5a558cfd23/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/UI/Panels/GameBookOpeningGraphic.cs#L62)
+![鸦鸦点滴合书中间帧，纸页向右翻回，书框仍填满画面](media/lobby-book-flat-2026-12-06/yaya-closing-image.png)
 
-🧪 原工程隔离 Play 中，使用 `RevGame/鸦鸦点滴/打开`，或者给 `RevGame/点击` 传 `HomePanel/btnProjectOpenSource`。通过 `memories.state` 和 `project-book.state` 查看 `entrance`。入场结束时两处都返回 **4 张已起动、4 张已落下**，随后都能进入下一页、合书和重新打开。收藏书退出后六章插画的引用数均为 0。
+🔎 先前的入场画面缩放了整本书，并用带透视的坐标绘纸。现在 `GameBookOpening` 固定在阅读区，开合共用一条时间轴，`GameBookOpeningGraphic` 只生成在途纸页的弯折几何。阅读页重新出现时，临时纸面在相同位置交接。大厅使用开窗票据识别早退，再由面板回收翻页与贴图引用。 [开合时间轴](https://github.com/Yokino337088/RevGame/blob/b8d408003079e099117e3e8a286d18966ce2ae66/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/UI/Panels/GameBookOpening.cs#L122) · [纸面网格](https://github.com/Yokino337088/RevGame/blob/b8d408003079e099117e3e8a286d18966ce2ae66/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/UI/Panels/GameBookOpeningGraphic.cs#L42)
 
-![鸦鸦点滴摊开后，第一章插画与翻页按钮就绪](media/lobby-book-opening-2026-12-06/yaya-open.png)
+🧪 在 Unity 2022.3.15f1c1、Direct3D11 的原工程中，从大厅运行 `RevGame/鸦鸦点滴/打开`，或给 `RevGame/点击` 传 `HomePanel/btnProjectOpenSource`。通过 `memories.state` 和 `project-book.state` 检查 `entrance`。两处摊平时均为 **4 张已起动、4 张已落下**。反向合书过程中方向变为 `LeftToRight`。项目总览可以进入作者页。收藏书六张插画都能实际加载，关闭后六章贴图引用均归零。
 
-🛠️ 图中是 Unity 2022.3.15f1c1 原工程的 1920 × 1080 游戏画面。首轮走完时间轴时，截帧里只有背景。用 `render.inspect` 才定位到动态纸页缺少 `CanvasRenderer`。遇到同类问题，可以同时看状态和实拍，再到渲染绑定里核对网格由哪个组件提交。 [翻页动作参考](https://www.bilibili.com/video/BV1sg4y1x7Ei)
+![鸦鸦点滴正常摊开并显示第一章实际插画](media/lobby-book-flat-2026-12-06/yaya-reading-image.png)
+
+🛠️ 在 `ta.frame-events` 里定位 `Canvas.RenderOverlays`，再用 `ta.frame-analyze` 查看纸面对应的绘制。在项目书代表性开合帧中，**颜色目标均为 1920 × 1080**，纸底和两张正在卷动的纸共用一次 `UI/Default` 绘制、80 个顶点，绑定 `OpenBook`。摊平后由 `RevGame/YayaMemories/PaperCurl` 的纸面绘制接手。这里的顶点数只描述所选绘制事件。对照两本书每个转场的四个 64 × 64 角块，16,384 个像素中只有 5 个出现色值差异，最大通道差值为 1。 [纸面 Shader](https://github.com/Yokino337088/RevGame/blob/b8d408003079e099117e3e8a286d18966ce2ae66/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameShader/YayaMemories/YayaBookPaper.shader#L20) · [UnityBookPageCurl](https://github.com/Dandarawy/UnityBookPageCurl) · [StPageFlip](https://github.com/Nodlik/StPageFlip)
 
 ↩️ [返回《GM指令对照表》](https://github.com/Yokino337088/RevGame/wiki/GM%E6%8C%87%E4%BB%A4%E5%AF%B9%E7%85%A7%E8%A1%A8)
