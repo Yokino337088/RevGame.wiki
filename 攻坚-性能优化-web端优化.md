@@ -14,6 +14,7 @@
 - 🔬 用框架自带的页内桥和帧时拆分，在真实 WebGL 包里复测。 [网页卡顿怎么自动拆开测](https://github.com/Yokino337088/RevGame/wiki/%E7%BD%91%E9%A1%B5%E5%8D%A1%E9%A1%BF%E6%80%8E%E4%B9%88%E8%87%AA%E5%8A%A8%E6%8B%86%E5%BC%80%E6%B5%8B)
 
 - 🖼️ 普通浏览器怎样选实际画布像素、试降、判断收益和归还清晰度。 [网页怎样给画布分配像素](https://github.com/Yokino337088/RevGame/wiki/%E7%BD%91%E9%A1%B5%E6%80%8E%E6%A0%B7%E7%BB%99%E7%94%BB%E5%B8%83%E5%88%86%E9%85%8D%E5%83%8F%E7%B4%A0)
+- 🖥️ 跟着 4K 发糊和 1080p 性能回退的两轮实测，学会量画布、给显示分档，并核对 Windows 全屏。 [大屏画面清楚，小屏游戏跑得顺](https://github.com/Yokino337088/RevGame/wiki/%E5%A4%A7%E5%B1%8F%E7%94%BB%E9%9D%A2%E6%B8%85%E6%A5%9A%EF%BC%8C%E5%B0%8F%E5%B1%8F%E6%B8%B8%E6%88%8F%E8%B7%91%E5%BE%97%E9%A1%BA)
 
 ## 满盘战斗里的几种慢
 
