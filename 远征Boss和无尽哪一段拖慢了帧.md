@@ -200,3 +200,8 @@ _heads[cell] = slot;                     // 把新来的敌人放到链表头
 🧭 这些实现共用 Windows、Android、WebGL 的 C# 路径（同一份运行逻辑），不依赖平台专有的工作线程或渲染特性。Windows 编辑器的数据有显示环境和调度波动。Android 真机、浏览器要分别用同版同画质采样，确认设备上的初次施法、GPU 尖峰和内存变化。看未归因比例很大的慢帧时，先把 Unity 引擎准备、绘图提交和等待的证据补齐，再谈削哪个特效。
 
 [回《性能优化 · 通用》](https://github.com/Yokino337088/RevGame/wiki/%E9%80%9A%E7%94%A8%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
+## 🌐 在正式网页版复测
+
+正式试玩根地址同样可以用于测试。先用已授权的 Revolution Edge 打开隔离实例，`game.snapshot` 显示 `isolated=true` 后进入要看的Boss 战或无尽局。要测帧时，把该测试页保持可见，再使用 `runtime.frame-budget.begin/state/cancel`。它返回与正文相同的逻辑和渲染准备字段。切到后台会结束这轮，避免把后台定时器当成真实绘制。
+
+用更新后的 Edge 扩展另测一轮 `web.frames.start` / `web.frames.stop`。它补充浏览器绘制间隔和可选的 GPU 命令用时，`measureGpu: true` 只有浏览器支持扩展时才有读数。正文里的毫秒数仍属于原先的 Windows 编辑器实测。[试玩入口](https://yokino337088.github.io/RevGame/) · [发布与自动化用法](https://github.com/Yokino337088/RevGame/blob/main/.codex/skills/revgame-development/references/webgl-delivery.md)
