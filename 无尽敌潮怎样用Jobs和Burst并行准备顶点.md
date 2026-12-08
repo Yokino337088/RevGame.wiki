@@ -199,3 +199,5 @@ return sameSample; // 对不上时，Submit 会回到原有位置计算
 3. 🔁 **重新开局，换顺序再量。** 回大厅后用同棋阵、敌人数、分辨率和采样时长复跑。顺便试一轮 240 只，检查自动档能走小批次。要判断玩家能不能感到差别，还要录整帧 P95。 [GM 注册与参数](https://github.com/Yokino337088/RevGame/blob/a9026d4cd7a9fa9ef6e9325b44d234e628da44db/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Bootstrap/Diagnostics/GameGmCommands.Modes.cs#L96-L137) · [Windows 编辑器怎么查卡顿](https://github.com/Yokino337088/RevGame/wiki/Windows编辑器里怎么查卡顿)
 
 ✅ **“真理的标准只能是社会的实践。”** 搬到别的项目时，先找一批独立、相似、能用同一套输入对照的计算。把数据交给工作线程，让主线程先做别的，到读取结果时再等。最后把坐标和渲染顺序核对一遍，再用目标设备的整帧数据决定在哪个负载开它。
+
+🧪 同样的办法搬到 81 格的 Boss 棋盘里，分行 Jobs 的开销反而盖过了计算。这里有普通远征裁边、移动端与网页的做法，以及一套可以照做的优化步骤。 [远征和 Boss 危险格怎样少算一遍](https://github.com/Yokino337088/RevGame/wiki/%E8%BF%9C%E5%BE%81%E5%92%8CBoss%E5%8D%B1%E9%99%A9%E6%A0%BC%E6%80%8E%E6%A0%B7%E5%B0%91%E7%AE%97%E4%B8%80%E9%81%8D)

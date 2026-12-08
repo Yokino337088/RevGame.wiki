@@ -145,6 +145,7 @@
       - ⚔️ [远征 Boss 战](https://github.com/Yokino337088/RevGame/wiki/%E8%BF%9C%E5%BE%81Boss%E6%88%98)
         - [Boss 放出持续技能后棋盘怎么算](https://github.com/Yokino337088/RevGame/wiki/Boss%E6%94%BE%E5%87%BA%E6%8C%81%E7%BB%AD%E6%8A%80%E8%83%BD%E5%90%8E%E6%A3%8B%E7%9B%98%E6%80%8E%E4%B9%88%E7%AE%97)
         - [Boss 的危险格怎样一起亮起来](https://github.com/Yokino337088/RevGame/wiki/Boss%E7%9A%84%E5%8D%B1%E9%99%A9%E6%A0%BC%E6%80%8E%E6%A0%B7%E4%B8%80%E8%B5%B7%E4%BA%AE%E8%B5%B7%E6%9D%A5)
+        - [远征和 Boss 危险格怎样少算一遍](https://github.com/Yokino337088/RevGame/wiki/%E8%BF%9C%E5%BE%81%E5%92%8CBoss%E5%8D%B1%E9%99%A9%E6%A0%BC%E6%80%8E%E6%A0%B7%E5%B0%91%E7%AE%97%E4%B8%80%E9%81%8D)
         - [Boss 技能的透明边角能少算多少](https://github.com/Yokino337088/RevGame/wiki/Boss%E6%8A%80%E8%83%BD%E7%9A%84%E9%80%8F%E6%98%8E%E8%BE%B9%E8%A7%92%E8%83%BD%E5%B0%91%E7%AE%97%E5%A4%9A%E5%B0%91)
     - 🗂️ [平台](https://github.com/Yokino337088/RevGame/wiki/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96-%E5%B9%B3%E5%8F%B0)
       - 🖥️ [Windows 优化](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96-Windows%E4%BC%98%E5%8C%96)

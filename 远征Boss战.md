@@ -6,6 +6,7 @@
 
 - 🧠 **冻住、灼烧、领域消失，棋盘什么时候要重算？** [Boss 放出持续技能后棋盘怎么算](https://github.com/Yokino337088/RevGame/wiki/Boss%E6%94%BE%E5%87%BA%E6%8C%81%E7%BB%AD%E6%8A%80%E8%83%BD%E5%90%8E%E6%A3%8B%E7%9B%98%E6%80%8E%E4%B9%88%E7%AE%97)
 - ✨ **地面一片危险格都要亮，哪些绘图准备能一起做？** [Boss 的危险格怎样一起亮起来](https://github.com/Yokino337088/RevGame/wiki/Boss%E7%9A%84%E5%8D%B1%E9%99%A9%E6%A0%BC%E6%80%8E%E6%A0%B7%E4%B8%80%E8%B5%B7%E4%BA%AE%E8%B5%B7%E6%9D%A5)
+- 🧵 **普通远征和 Boss 的危险格怎样少算，Android 和 WebGL 各用哪条路？** 本篇附 Jobs 与 Burst 的选择方法和同负载数据。 [远征和 Boss 危险格怎样少算一遍](https://github.com/Yokino337088/RevGame/wiki/%E8%BF%9C%E5%BE%81%E5%92%8CBoss%E5%8D%B1%E9%99%A9%E6%A0%BC%E6%80%8E%E6%A0%B7%E5%B0%91%E7%AE%97%E4%B8%80%E9%81%8D)
 - 🎨 **透明的技能边角还在算什么？** [Boss 技能的透明边角能少算多少](https://github.com/Yokino337088/RevGame/wiki/Boss%E6%8A%80%E8%83%BD%E7%9A%84%E9%80%8F%E6%98%8E%E8%BE%B9%E8%A7%92%E8%83%BD%E5%B0%91%E7%AE%97%E5%A4%9A%E5%B0%91)
 
 ## 同一回合换设备怎样看
