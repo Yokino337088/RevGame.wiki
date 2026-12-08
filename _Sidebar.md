@@ -125,6 +125,7 @@
         - [无尽保存和九路试算怎样减少卡顿](https://github.com/Yokino337088/RevGame/wiki/%E6%97%A0%E5%B0%BD%E4%BF%9D%E5%AD%98%E5%92%8C%E4%B9%9D%E8%B7%AF%E8%AF%95%E7%AE%97%E6%80%8E%E6%A0%B7%E5%87%8F%E5%B0%91%E5%8D%A1%E9%A1%BF)
         - [九路人机怎样把试算分给多个核心](https://github.com/Yokino337088/RevGame/wiki/%E4%B9%9D%E8%B7%AF%E4%BA%BA%E6%9C%BA%E6%80%8E%E6%A0%B7%E6%8A%8A%E8%AF%95%E7%AE%97%E5%88%86%E7%BB%99%E5%A4%9A%E4%B8%AA%E6%A0%B8%E5%BF%83)
         - [无尽敌潮怎样少排序和少传位置](https://github.com/Yokino337088/RevGame/wiki/%E6%97%A0%E5%B0%BD%E6%95%8C%E6%BD%AE%E6%80%8E%E6%A0%B7%E5%B0%91%E6%8E%92%E5%BA%8F%E5%92%8C%E5%B0%91%E4%BC%A0%E4%BD%8D%E7%BD%AE)
+        - [无尽敌潮怎样用 Jobs 和 Burst 并行准备顶点](https://github.com/Yokino337088/RevGame/wiki/%E6%97%A0%E5%B0%BD%E6%95%8C%E6%BD%AE%E6%80%8E%E6%A0%B7%E7%94%A8Jobs%E5%92%8CBurst%E5%B9%B6%E8%A1%8C%E5%87%86%E5%A4%87%E9%A1%B6%E7%82%B9)
         - [远征和无尽怎样少做两种重复计算](https://github.com/Yokino337088/RevGame/wiki/%E8%BF%9C%E5%BE%81%E5%92%8C%E6%97%A0%E5%B0%BD%E6%80%8E%E6%A0%B7%E5%B0%91%E5%81%9A%E4%B8%A4%E7%A7%8D%E9%87%8D%E5%A4%8D%E8%AE%A1%E7%AE%97)
         - [远征怎样少抄目标名单，无尽怎样少扫空槽](https://github.com/Yokino337088/RevGame/wiki/%E8%BF%9C%E5%BE%81%E6%80%8E%E6%A0%B7%E5%B0%91%E6%8A%84%E7%9B%AE%E6%A0%87%E5%90%8D%E5%8D%95%EF%BC%8C%E6%97%A0%E5%B0%BD%E6%80%8E%E6%A0%B7%E5%B0%91%E6%89%AB%E7%A9%BA%E6%A7%BD)
         - 🧩 [战斗表现与界面](https://github.com/Yokino337088/RevGame/wiki/%E6%88%98%E6%96%97%E8%A1%A8%E7%8E%B0%E4%B8%8E%E7%95%8C%E9%9D%A2)

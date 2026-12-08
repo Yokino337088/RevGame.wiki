@@ -7,4 +7,6 @@
 
 - 🎮 **机器装了两张显卡时**，用适配器编号确认这一局使用核显还是独显。 [Windows 怎样识别实际使用的核显和独显](https://github.com/Yokino337088/RevGame/wiki/Windows%E6%80%8E%E6%A0%B7%E8%AF%86%E5%88%AB%E5%AE%9E%E9%99%85%E4%BD%BF%E7%94%A8%E7%9A%84%E6%A0%B8%E6%98%BE%E5%92%8C%E7%8B%AC%E6%98%BE)
 
+- 🧵 **想看 Windows DX11 中密集敌潮的 CPU 顶点准备。** 同条件对照量了局部提交，也量了真实对局的整帧，用来判断收益能传到哪里。 [无尽 Jobs + Burst 实测](https://github.com/Yokino337088/RevGame/wiki/%E6%97%A0%E5%B0%BD%E6%95%8C%E6%BD%AE%E6%80%8E%E6%A0%B7%E7%94%A8Jobs%E5%92%8CBurst%E5%B9%B6%E8%A1%8C%E5%87%86%E5%A4%87%E9%A1%B6%E7%82%B9#-快了多少为什么帧时间差别很小)
+
 [回《平台》](https://github.com/Yokino337088/RevGame/wiki/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96-%E5%B9%B3%E5%8F%B0) · [性能优化导论](https://github.com/Yokino337088/RevGame/wiki/%F0%9F%A7%AD-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AF%BC%E8%AE%BA) · [回《性能优化》](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
