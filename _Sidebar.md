@@ -191,6 +191,7 @@
       - 🖥️ [高端机 01 · 让显卡接手无尽敌潮](https://github.com/Yokino337088/RevGame/wiki/%E9%AB%98%E7%AB%AF%E6%9C%BA%E6%80%8E%E6%A0%B7%E8%AE%A9%E6%98%BE%E5%8D%A1%E6%8E%A5%E6%89%8B%E6%97%A0%E5%B0%BD%E6%95%8C%E6%BD%AE)
       - 🌡️ [高端机 02 · 高刷升档与发热退档](https://github.com/Yokino337088/RevGame/wiki/%E9%AB%98%E5%88%B7%E6%89%8B%E6%9C%BA%E6%80%8E%E6%A0%B7%E5%8D%87%E6%A1%A3%E5%B9%B6%E5%9C%A8%E5%8F%91%E7%83%AD%E6%97%B6%E9%80%80%E6%A1%A3)
       - 🎞️ [帧率 · 设备怎样按最高可用刷新率运行](https://github.com/Yokino337088/RevGame/wiki/%E8%AE%BE%E5%A4%8705-%E8%AE%BE%E5%A4%87%E6%80%8E%E6%A0%B7%E6%8C%89%E6%9C%80%E9%AB%98%E5%8F%AF%E7%94%A8%E5%88%B7%E6%96%B0%E7%8E%87%E8%BF%90%E8%A1%8C)
+      - 🎛️ [Windows 垂直同步怎么选](https://github.com/Yokino337088/RevGame/wiki/%E8%AE%BE%E5%A4%8706-Windows%E5%9E%82%E7%9B%B4%E5%90%8C%E6%AD%A5%E6%80%8E%E4%B9%88%E9%80%89)
       - 🧪 [设备总结](https://github.com/Yokino337088/RevGame/wiki/%E8%AE%BE%E5%A4%87%E6%80%BB%E7%BB%93)
 - 📦 [构建](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
   - 🧭 [构建总论](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA%E6%80%BB%E8%AE%BA)
