@@ -171,6 +171,7 @@
           - [81 棋测得顺时安卓普通局为什么还会卡](https://github.com/Yokino337088/RevGame/wiki/81%E6%A3%8B%E6%B5%8B%E5%BE%97%E9%A1%BA%E6%97%B6%E5%AE%89%E5%8D%93%E6%99%AE%E9%80%9A%E5%B1%80%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%98%E4%BC%9A%E5%8D%A1)
           - [章节背景和棋盘的渲染优化](https://github.com/Yokino337088/RevGame/wiki/%E7%AB%A0%E8%8A%82%E8%83%8C%E6%99%AF%E5%92%8C%E6%A3%8B%E7%9B%98%E7%9A%84%E6%B8%B2%E6%9F%93%E4%BC%98%E5%8C%96)
       - 🌐 [Web 端优化](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96-web%E7%AB%AF%E4%BC%98%E5%8C%96)
+        - [大屏大厅和转场为什么会糊](https://github.com/Yokino337088/RevGame/wiki/%E5%A4%A7%E5%B1%8F%E5%A4%A7%E5%8E%85%E5%92%8C%E8%BD%AC%E5%9C%BA%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E7%B3%8A)
           - [2026-12-06 公网正式版远征全章回与无尽性能验收](https://github.com/Yokino337088/RevGame/wiki/WebGL%E6%AD%A3%E5%BC%8F%E7%89%88%E8%BF%9C%E5%BE%81%E5%85%A8%E7%AB%A0%E5%9B%9E%E4%B8%8E%E6%97%A0%E5%B0%BD%E6%80%A7%E8%83%BD%E9%AA%8C%E6%94%B6-2026-12-06)
         - [让网页版点得快、打得顺](https://github.com/Yokino337088/RevGame/wiki/%E8%AE%A9%E7%BD%91%E9%A1%B5%E7%89%88%E7%82%B9%E5%BE%97%E5%BF%AB%E3%80%81%E6%89%93%E5%BE%97%E9%A1%BA)
         - ⏱️ [网页卡顿怎么量](https://github.com/Yokino337088/RevGame/wiki/%E7%BD%91%E9%A1%B5%E6%B8%B8%E6%88%8F%E5%8D%A1%E9%A1%BF%E6%80%8E%E4%B9%88%E9%87%8F)
