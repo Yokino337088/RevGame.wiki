@@ -205,6 +205,7 @@
   - ☁️ [云端自动出包](https://github.com/Yokino337088/RevGame/wiki/%E4%BA%91%E7%AB%AF%E8%87%AA%E5%8A%A8%E5%87%BA%E5%8C%85)
     - [第一篇 · 从配置密钥到下载游戏包](https://github.com/Yokino337088/RevGame/wiki/GitHub%E4%BA%91%E7%AB%AF%E6%80%8E%E6%A0%B7%E6%8A%8ARevGame%E6%89%93%E6%88%90%E6%B8%B8%E6%88%8F%E5%8C%85)
     - [第二篇 · 怎样让下一次云端出包更快](https://github.com/Yokino337088/RevGame/wiki/%E6%80%8E%E6%A0%B7%E8%AE%A9%E4%B8%8B%E4%B8%80%E6%AC%A1%E4%BA%91%E7%AB%AF%E5%87%BA%E5%8C%85%E6%9B%B4%E5%BF%AB)
+    - [第三篇 · 一项 iOS 设置为什么让 WebGL 重新导入](https://github.com/Yokino337088/RevGame/wiki/%E4%B8%80%E9%A1%B9iOS%E8%AE%BE%E7%BD%AE%E4%B8%BA%E4%BB%80%E4%B9%88%E8%AE%A9WebGL%E9%87%8D%E6%96%B0%E5%AF%BC%E5%85%A5)
   - 📦 [怎么用 GitHub 打正式包（中国版 Unity）](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA-%E6%80%8E%E4%B9%88%E7%94%A8GitHub%E6%89%93%E6%AD%A3%E5%BC%8F%E5%8C%85)
   - 🔍 [下载到的游戏包怎么验](https://github.com/Yokino337088/RevGame/wiki/%E4%B8%8B%E8%BD%BD%E5%88%B0%E7%9A%84%E6%B8%B8%E6%88%8F%E5%8C%85%E6%80%8E%E4%B9%88%E9%AA%8C)
     - [怎样验出包里的资源是不是新版](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E5%AE%9E%E6%88%9807-%E6%80%8E%E6%A0%B7%E9%AA%8C%E5%87%BA%E4%BA%91%E7%AB%AF%E5%8C%85%E9%87%8C%E7%9A%84%E8%B5%84%E6%BA%90%E6%98%AF%E4%B8%8D%E6%98%AF%E6%96%B0%E7%89%88)
