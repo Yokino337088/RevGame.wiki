@@ -85,6 +85,7 @@
     - [分论 08 · 三种游戏包怎样构建和发布](https://github.com/Yokino337088/RevGame/wiki/%E8%B7%A8%E5%B9%B3%E5%8F%B008-%E4%B8%89%E7%A7%8D%E6%B8%B8%E6%88%8F%E5%8C%85%E6%80%8E%E6%A0%B7%E6%9E%84%E5%BB%BA%E5%92%8C%E5%8F%91%E5%B8%83)
     - [分论 09 · 三端出问题怎样定位和验收](https://github.com/Yokino337088/RevGame/wiki/%E8%B7%A8%E5%B9%B3%E5%8F%B009-%E4%B8%89%E7%AB%AF%E5%87%BA%E9%97%AE%E9%A2%98%E6%80%8E%E6%A0%B7%E5%AE%9A%E4%BD%8D%E5%92%8C%E9%AA%8C%E6%94%B6)
     - [分论 10 · 安卓 16 KB 兼容试做复盘](https://github.com/Yokino337088/RevGame/wiki/%E8%B7%A8%E5%B9%B3%E5%8F%B010-%E5%AE%89%E5%8D%93%E6%80%8E%E6%A0%B7%E5%85%BC%E5%AE%B916KB%E5%86%85%E5%AD%98%E9%A1%B5)
+    - 🔐 [DeepSeek Key 怎样在三端加密保存](https://github.com/Yokino337088/RevGame/wiki/DeepSeek-Key%E6%80%8E%E6%A0%B7%E5%9C%A8%E4%B8%89%E7%AB%AF%E5%8A%A0%E5%AF%86%E4%BF%9D%E5%AD%98)
     - ✅ [跨平台总结](https://github.com/Yokino337088/RevGame/wiki/%E8%B7%A8%E5%B9%B3%E5%8F%B0%E6%80%BB%E7%BB%93)
   - 📐 [屏幕分辨率](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E5%B1%8F%E5%B9%95%E5%88%86%E8%BE%A8%E7%8E%87)
     - [总论 · 看懂画幅和锚点](https://github.com/Yokino337088/RevGame/wiki/%E5%B1%8F%E5%B9%95%E5%88%86%E8%BE%A8%E7%8E%87%E6%80%BB%E8%AE%BA)
