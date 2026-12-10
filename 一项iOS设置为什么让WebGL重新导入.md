@@ -100,6 +100,14 @@ flowchart LR
 
 ✅ 重跑同一次推送的缓存工作流后，**三端都记录了两个精确键命中，许可证检查和 Unity 导入全部跳过**。这是判断「已预热就不重复」的实测口径。 [Windows 复测](https://github.com/Yokino337088/RevGame/actions/runs/48476246777/job/148916431502) · [Android 复测](https://github.com/Yokino337088/RevGame/actions/runs/48476246777/job/148916432027) · [WebGL 复测](https://github.com/Yokino337088/RevGame/actions/runs/48476246777/job/148916432182)
 
+### 🧰 Windows 预热在 Unity 授权处退出 199
+
+🔎 在失败的 Windows 作业里，先找「验证 Unity 导入并预热缓存」。账号登录已经通过，容器也启动了 `LicensingClient`。编辑器等待 `LicenseClient-ContainerAdministrator` 的本地通信通道，5 秒后仍没连上，最终退出 199。GameCI 步骤最后显示的是外层退出码 1。此时项目的导入方法还没运行，所以排查应从容器里的许可证连接开始。Android 和 WebGL 两个作业在同一轮成功。 [故障日志](https://github.com/Yokino337088/RevGame/actions/runs/48510190307/job/149026163423) · [GameCI 的同类故障](https://github.com/game-ci/unity-builder/issues/651)
+
+🛠️ Windows 确实需要启动 Unity 做预热时，流程单独检出相同的 GameCI v5.0.1 提交。在该次 Runner 的许可证模板中，把 `clientConnectTimeoutSec` 从 5 秒恢复为 Unity 默认的 60 秒。GameCI 继续生成并挂载实际配置，照常验证许可，再调用 `VerifyImport`。精确缓存均命中时仍直接跳过。Android、WebGL 和 Player 构建走各自原有入口。 [工作流改动](https://github.com/Yokino337088/RevGame/commit/3db7a640a1f42e3a377082be136d6a262751a7e5)
+
+🧪 要确认完整路径，在 Windows 日志依次找 60 秒配置、激活成功以及「核对本轮导入回执和资产缓存」。回执里的编辑器版本、平台和本轮导入标识应与运行一致，`Artifacts`、`ArtifactDB`、`SourceAssetDB` 都应具备。两个精确键都命中时，可通过「Unity 编译检查」的 `windows-cache` 手动入口实际验证授权和导入。这条入口专用于导入预热。 [修复提交的预热运行](https://github.com/Yokino337088/RevGame/actions/runs/48513410148)
+
 <a id="storage"></a>
 
 ## 🗃️ 缓存到底要不要入库
