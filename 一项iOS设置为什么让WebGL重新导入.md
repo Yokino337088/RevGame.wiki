@@ -108,6 +108,8 @@ flowchart LR
 
 🧪 要确认完整路径，在 Windows 日志依次找 60 秒配置、激活成功以及「核对本轮导入回执和资产缓存」。回执里的编辑器版本、平台和本轮导入标识应与运行一致，`Artifacts`、`ArtifactDB`、`SourceAssetDB` 都应具备。两个精确键都命中时，可通过「Unity 编译检查」的 `windows-cache` 手动入口实际验证授权和导入。这条入口专用于导入预热。 [修复提交的预热运行](https://github.com/Yokino337088/RevGame/actions/runs/48513410148)
 
+✅ 修复提交的 Windows 单平台复验实际进入容器。Unity 日志读到了 60 秒设置，随后记录授权成功。复用精确导入缓存时，编辑器仍完成项目导入并通过本轮回执与缓存检查。 [Windows 真实复验日志](https://github.com/Yokino337088/RevGame/actions/runs/48514167642/job/149039783461)
+
 <a id="storage"></a>
 
 ## 🗃️ 缓存到底要不要入库
