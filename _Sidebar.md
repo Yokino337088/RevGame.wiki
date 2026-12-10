@@ -113,6 +113,7 @@
     - [04. 实时决斗为什么要房主封帧](https://github.com/Yokino337088/RevGame/wiki/%E5%B1%80%E5%9F%9F%E7%BD%9104-%E5%AE%9E%E6%97%B6%E5%86%B3%E6%96%97%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E6%88%BF%E4%B8%BB%E5%B0%81%E5%B8%A7)
     - [05. 服务器匹配和直连差在哪](https://github.com/Yokino337088/RevGame/wiki/%E5%B1%80%E5%9F%9F%E7%BD%9105-%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%8C%B9%E9%85%8D%E5%92%8C%E7%9B%B4%E8%BF%9E%E5%B7%AE%E5%9C%A8%E5%93%AA)
     - [06. 从零搭起并排查一局](https://github.com/Yokino337088/RevGame/wiki/%E5%B1%80%E5%9F%9F%E7%BD%9106-%E4%BB%8E%E9%9B%B6%E6%90%AD%E8%B5%B7%E5%B9%B6%E6%8E%92%E6%9F%A5%E4%B8%80%E5%B1%80)
+    - ♟ [九路围棋怎样在第13手吞子扩张](https://github.com/Yokino337088/RevGame/wiki/%E4%B9%9D%E8%B7%AF%E5%9B%B4%E6%A3%8B%E6%80%8E%E6%A0%B7%E5%9C%A8%E7%AC%AC13%E6%89%8B%E5%90%9E%E5%AD%90%E6%89%A9%E5%BC%A0)
     - ✅ [局域网联机总结](https://github.com/Yokino337088/RevGame/wiki/%E5%B1%80%E5%9F%9F%E7%BD%91%E8%81%94%E6%9C%BA%E6%80%BB%E7%BB%93)
   - 🎯 [帧同步](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A5)
     - 🧭 [帧同步总论](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A5%E6%80%BB%E8%AE%BA)
