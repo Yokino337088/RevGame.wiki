@@ -262,6 +262,7 @@
   - ⚡ [实战 · 棋子升星的雷暴是怎么画的](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E5%AE%9E%E6%88%98-%E6%A3%8B%E5%AD%90%E5%8D%87%E6%98%9F%E7%9A%84%E9%9B%B7%E6%9A%B4%E6%98%AF%E6%80%8E%E4%B9%88%E7%94%BB%E7%9A%84)
   - 🔥 [实战 · 落子火焰怎么跟着棋子换帧](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E5%AE%9E%E6%88%98-%E8%90%BD%E5%AD%90%E7%81%AB%E7%84%B0%E6%80%8E%E4%B9%88%E8%B7%9F%E7%9D%80%E6%A3%8B%E5%AD%90%E6%8D%A2%E5%B8%A7)
   - 🧪 [技术美术总结](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E6%80%BB%E7%BB%93)
+  - ✨ [实战 · 卡牌怎样跟着鼠标倾斜和流光](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF%E5%AE%9E%E6%88%98-%E5%8D%A1%E7%89%8C%E6%80%8E%E6%A0%B7%E8%B7%9F%E7%9D%80%E9%BC%A0%E6%A0%87%E5%80%BE%E6%96%9C%E5%92%8C%E6%B5%81%E5%85%89)
 - 🛠️ [技术实战](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E5%AE%9E%E6%88%98)
   - 🧭 [技术实战总论](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E5%AE%9E%E6%88%98%E6%80%BB%E8%AE%BA)
   - [01. 鸦鸦待机为什么会顿一下](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E5%AE%9E%E6%88%9801-%E9%B8%A6%E9%B8%A6%E5%BE%85%E6%9C%BA%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E9%A1%BF%E4%B8%80%E4%B8%8B)
