@@ -133,6 +133,7 @@
     - 🧭 [性能优化导论](https://github.com/Yokino337088/RevGame/wiki/%F0%9F%A7%AD-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AF%BC%E8%AE%BA)
     - 🧰 [通用](https://github.com/Yokino337088/RevGame/wiki/%E9%80%9A%E7%94%A8%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
       - ⚔️ [远征 Boss 和无尽哪一段拖慢了帧](https://github.com/Yokino337088/RevGame/wiki/%E8%BF%9C%E5%BE%81Boss%E5%92%8C%E6%97%A0%E5%B0%BD%E5%93%AA%E4%B8%80%E6%AE%B5%E6%8B%96%E6%85%A2%E4%BA%86%E5%B8%A7)
+      - ♟️ [无尽后期满盘棋子怎样少做重复工作](https://github.com/Yokino337088/RevGame/wiki/%E6%97%A0%E5%B0%BD%E5%90%8E%E6%9C%9F%E6%BB%A1%E7%9B%98%E6%A3%8B%E5%AD%90%E6%80%8E%E6%A0%B7%E5%B0%91%E5%81%9A%E9%87%8D%E5%A4%8D%E5%B7%A5%E4%BD%9C)
       - 📦 [进战斗前为什么要加载资源和预热对象池](https://github.com/Yokino337088/RevGame/wiki/%E8%BF%9B%E6%88%98%E6%96%97%E5%89%8D%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E5%8A%A0%E8%BD%BD%E8%B5%84%E6%BA%90%E5%92%8C%E9%A2%84%E7%83%AD%E5%AF%B9%E8%B1%A1%E6%B1%A0)
       - [CPU](https://github.com/Yokino337088/RevGame/wiki/CPU-%E5%B0%91%E5%81%9A%E9%87%8D%E5%A4%8D%E8%AE%A1%E7%AE%97)
         - [棋子能打到谁，什么时候要重新算](https://github.com/Yokino337088/RevGame/wiki/%E6%A3%8B%E5%AD%90%E8%83%BD%E6%89%93%E5%88%B0%E8%B0%81%EF%BC%8C%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E8%A6%81%E9%87%8D%E6%96%B0%E7%AE%97)
