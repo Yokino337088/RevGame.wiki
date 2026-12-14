@@ -13,6 +13,7 @@
 - 📦 **想把游戏交给玩家**，先看为什么推荐用 GitHub 云端出包，再跟着两篇教程完成配置、构建、验包和提速。 [构建总论](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA%E6%80%BB%E8%AE%BA) · [《构建》目录](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
 - 🎨 **想知道游戏画面怎么画出来**，从 CPU、GPU 和 Shader 读到水波、弹幕、UI，跟着项目里的效果动手。 [《技术美术》](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E7%BE%8E%E6%9C%AF)
 - 🛠️ **想跟着新手例子做一次**，从动画、音效读到开局、拖牌、暂停，以及存档和新版资源验包。 [《技术实战》](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%80%E6%9C%AF%E5%AE%9E%E6%88%98)
+- ⚫ **想让 AI 陪你下棋或替你落子**，从一颗被围住的黑棋读懂 API 请求、选点、托管和联机同步。 [《如何让DeepSeek帮你下围棋》](https://github.com/Yokino337088/RevGame/wiki/%E5%A6%82%E4%BD%95%E8%AE%A9DeepSeek%E5%B8%AE%E4%BD%A0%E4%B8%8B%E5%9B%B4%E6%A3%8B)
 - 🐛 **遇到过的问题怎么查和修**，从玩家现象、复现步骤和真实回归找到原因。 [《Bug修复记录》](https://github.com/Yokino337088/RevGame/wiki/Bug%E4%BF%AE%E5%A4%8D%E8%AE%B0%E5%BD%95)
 - 🎮 **想快一点进到要测的玩法**，按模块查游戏内的指令、参数和操作例子。 [《GM指令对照表》](https://github.com/Yokino337088/RevGame/wiki/GM%E6%8C%87%E4%BB%A4%E5%AF%B9%E7%85%A7%E8%A1%A8)
 - **想查哪天改了什么**，看按日期更新的实测和版本记录。 [《开发日志》](https://github.com/Yokino337088/RevGame/wiki/%E5%BC%80%E5%8F%91%E6%97%A5%E5%BF%97)
