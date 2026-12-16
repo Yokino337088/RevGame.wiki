@@ -132,6 +132,7 @@
   - ⚡ [性能优化](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
     - 🧭 [性能优化导论](https://github.com/Yokino337088/RevGame/wiki/%F0%9F%A7%AD-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AF%BC%E8%AE%BA)
     - ⚖️ [性能优化的取舍：画质、特效和帧率怎么选](https://github.com/Yokino337088/RevGame/wiki/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E7%9A%84%E5%8F%96%E8%88%8D-%E7%94%BB%E8%B4%A8%E7%89%B9%E6%95%88%E5%92%8C%E5%B8%A7%E7%8E%87%E6%80%8E%E4%B9%88%E9%80%89)
+    - 🎛️ [高清画面与低特效怎样一起生效](https://github.com/Yokino337088/RevGame/wiki/高清画面与低特效怎样一起生效)
     - 🧰 [通用](https://github.com/Yokino337088/RevGame/wiki/%E9%80%9A%E7%94%A8%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
       - ⚔️ [远征 Boss 和无尽哪一段拖慢了帧](https://github.com/Yokino337088/RevGame/wiki/%E8%BF%9C%E5%BE%81Boss%E5%92%8C%E6%97%A0%E5%B0%BD%E5%93%AA%E4%B8%80%E6%AE%B5%E6%8B%96%E6%85%A2%E4%BA%86%E5%B8%A7)
       - ♟️ [无尽后期满盘棋子怎样少做重复工作](https://github.com/Yokino337088/RevGame/wiki/%E6%97%A0%E5%B0%BD%E5%90%8E%E6%9C%9F%E6%BB%A1%E7%9B%98%E6%A3%8B%E5%AD%90%E6%80%8E%E6%A0%B7%E5%B0%91%E5%81%9A%E9%87%8D%E5%A4%8D%E5%B7%A5%E4%BD%9C)
