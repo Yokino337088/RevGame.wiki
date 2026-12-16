@@ -418,55 +418,25 @@ on:                  # 在自己的测试包入口声明两种触发方式。
 
 ## 📦 Android 完整离线压缩怎么选
 
-**想让玩家一次安装就拥有全部资源**，打开 [Android 测试包](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-test-android.yml)、[Android 正式包](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-gameci-personal-android.yml) 或 [全平台总出包](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-bundle-release.yml)，在 Run workflow 中勾选 `offline_android`。默认关闭，普通包继续使用入库的原始 AB。总出包只把这个选项交给 Android 测试包和正式包，Windows、WebGL、导入预热和推送后的三端资源补包不启用。
+📱 Android 测试包、正式包和全平台总出包可勾选 `offline_android`。默认关闭。开启后，工作流先核对仓库原件，再对交付副本和最终 APK 分别验包。首次启动在本地准备缓存，无需另下资源。
+
+🧮 这次完整 Android 资源目录少了 **30.12 MB**。签名 APK 还包含引擎、代码等内容。 [第四篇 · 详细测算、工作流入口和真机检查清单](https://github.com/Yokino337088/RevGame/wiki/%E5%AE%89%E5%8D%93%E5%8C%85%E4%BD%93%E4%BC%98%E5%8C%96-%E5%AE%8C%E6%95%B4%E8%B5%84%E6%BA%90%E6%80%8E%E6%A0%B7%E6%97%A0%E6%8D%9F%E5%8E%8B%E7%BC%A9) · [Revolution 封装实现](https://github.com/Yokino337088/Revolution/wiki/Android%E7%A6%BB%E7%BA%BF%E8%B5%84%E6%BA%90%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%A6%96%E6%AC%A1%E5%90%AF%E5%8A%A8%E7%BC%93%E5%AD%98)
 
 ### 体积究竟少了多少
 
-2026 年 12 月 16 日，用资源版本 `b324abdba81316dc35968afe52df2a4c38132fbe23ca56c7771cf744546e3cb4` 的 Android 产物做交付副本。下表按实际文件字节计数，1 MB 等于 1,000,000 字节，不含 Unity 的 .meta。
-
-| 项目 | 仓库原件 | 离线交付副本 |
-| --- | ---: | ---: |
-| Android 业务包数 | 125 | 125 |
-| 业务包总字节数 | 122,374,258 | 92,237,757 |
-| 含主包和清单的完整目录 | 122,594,398 | 92,474,099 |
-| 无尽场地 endless_arena | 26,029,583 | 17,071,228 |
-| 战斗图集 atlas_uibattle | 8,094,194 | 5,703,979 |
-| 回忆录 ui_yaya_memories | 7,073,358 | 4,794,479 |
-
-保留了原始资源质量，66 个业务包换成 LZMA 容器，其余 59 个维持原文件。Unity 编辑器实际完成 66 份 LZMA → LZ4 → 未压缩内容的 CRC 复核。两个目录各 253 个文件，变化的是 66 个业务包和 BuildManifest.json。业务 AB 节省 30,136,501 字节，算上额外校验记录后目录净省 30,120,299 字节。
-
-**92.47 MB 仅是资源目录。** [历史正式包 #8](https://github.com/Yokino337088/RevGame/releases/tag/revgame-bundle-49096844384) 的 APK 为 156,184,421 字节，其中 Android 资源目录以外约 36 MB。如果这部分规模接近，完整 APK 仍可能约 128 MB。此处未生成新 APK。100 MB 设为告警线，80 MB 仍是目标。最终读 Actions 验包步骤的签名 APK 字节数，不以估计值作验收。
+📏 完整资源目录从 122,594,398 降到 92,474,099 字节。APK 还要加上程序和引擎，最终以签名成品为准。
 
 ### 为什么旧流水线还能验
 
-```mermaid
-flowchart TD
-    A[先核对目标平台入库清单和 SHA-256] --> B{Android 出包并显式勾选}
-    B -->|否| C[保留原始目录]
-    B -->|是| D[生成独立副本并核对解码字节]
-    D -->|候选不可用且原件复验通过| C
-    D -->|通过| E[暂存原件并切换交付副本]
-    C --> F[GameCI 构建及签名]
-    E --> F
-    F --> G[验实际文件集合与摘要、ABI、产品身份和签名]
-    G --> H[恢复原件并清除临时密钥]
-```
-
-[准备和恢复脚本](https://github.com/Yokino337088/RevGame/blob/4fa45545/tools/UnityCI/offline_delivery.py) 在同一 Actions 临时检出中工作。源包校验失败时必须停止。可选候选生成失败时重新核对原件，确认无误才允许走普通包，日志会给出警告。选择压缩副本后，构建前的原件摘要和交付摘要分别留存。验收时再读两套文件，逐个核对展开的节点、内容和依赖，最后检查 APK 里的实际字节。验包失败不放行。无论构建成败，都由工作流的恢复步骤处理隔离目录。需要回退时下次手动运行取消勾选即可。
+🔐 普通包与入库原件比对。离线包同时保留源清单和交付清单，还原核对内容后，再验 APK 中的文件集合与摘要。
 
 ### 玩家第一次打开会发生什么
 
-[首屏入口](https://github.com/Yokino337088/RevGame/blob/4fa45545/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/Flow/States/GameFlow.Scenes.cs) 先显示加载面板。工具沿 ui_loading 的依赖保留加载图集、字库、材质与共用着色器。玩家看到准备进度时，客户端从 APK 逐个提取资源，在本地转换为 LZ4 缓存。这个流程不需要 CDN，不降低图片分辨率，不重新编码音乐，也不要求进入玩法后再下载。
-
-安装包更小意味着多一份运行缓存。首次打开需要额外时间和可写磁盘空间，第二次会读盘核对已有缓存。缓存失败时仍可读取 APK 内的原生包，可能增加加载开销。这个开关只针对资源交付，联网对战本身仍需要网络。
+📱 加载页先显示，客户端在本机准备 LZ4 缓存。后续启动仍需读取摘要，首次和再次等待时长要分开记录。
 
 ### 真机交付时怎么复核
 
-1. 先看本次运行的提交号、开关、封装日志与签名 APK 大小。若出现候选回退警告，按普通包记录。
-2. 在专用测试设备上断网冷启动，进入大厅、远征、无尽和回忆录，确认资源没有缺失。开发版打开 GM 执行 `资源/离线首包状态`，记录 total、created、reused、active。整套缓存接管时应是 ready 且 active 等于 total。
-3. 重启后核对 reused，再检查首次准备中断、磁盘不足和版本更新。只处理测试用缓存，不清玩家进度。记录冷启动、二次启动及磁盘占用，两者的收益和成本都要报告。
-
-[Revolution 原生离线包制作和复核命令](https://github.com/Yokino337088/Revolution/wiki/资源加载系统使用说明#-android-全资源离线压缩)
+🧪 用开发版执行无参数 GM `资源/离线首包状态`，核对首次、重启和中断恢复。详见[第四篇的设备验收清单](https://github.com/Yokino337088/RevGame/wiki/安卓包体优化-完整资源怎样无损压缩)。
 
 ## 🧯 红在哪一步，就从哪一步查
 
