@@ -73,6 +73,7 @@
     - [远征 81 棋的长帧和首条伤害字](https://github.com/Yokino337088/RevGame/wiki/%E7%AE%97%E6%B3%95%E4%BC%98%E5%8C%96-%E8%BF%9C%E5%BE%8181%E6%A3%8B%E7%9A%84%E9%95%BF%E5%B8%A7%E5%92%8C%E9%A6%96%E6%9D%A1%E4%BC%A4%E5%AE%B3%E5%AD%97)
     - 🧪 [算法优化总结](https://github.com/Yokino337088/RevGame/wiki/%E7%AE%97%E6%B3%95%E4%BC%98%E5%8C%96%E6%80%BB%E7%BB%93)
 - [攻坚](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A)
+  - [旧面板、迟到的领主和刚断开的棋友](https://github.com/Yokino337088/RevGame/wiki/%E5%BC%82%E6%AD%A5%E6%94%BB%E5%9D%9A-%E6%8D%A2%E9%A1%B5%E9%87%8D%E8%AF%95%E4%B8%8E%E9%87%8D%E8%BF%9E)
   - 🌐 [跨平台适配](https://github.com/Yokino337088/RevGame/wiki/%E8%B7%A8%E5%B9%B3%E5%8F%B0%E9%80%82%E9%85%8D)
     - 🧭 [跨平台总论](https://github.com/Yokino337088/RevGame/wiki/%E8%B7%A8%E5%B9%B3%E5%8F%B0%E6%80%BB%E8%AE%BA)
     - [分论 01 · 存档怎样写到三端](https://github.com/Yokino337088/RevGame/wiki/%E8%B7%A8%E5%B9%B3%E5%8F%B001-%E5%AD%98%E6%A1%A3%E6%80%8E%E6%A0%B7%E5%86%99%E5%88%B0%E4%B8%89%E7%AB%AF)
