@@ -130,6 +130,7 @@
     - [09. 检查点怎样校验后一次性恢复](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A509-%E6%A3%80%E6%9F%A5%E7%82%B9%E6%80%8E%E6%A0%B7%E6%A0%A1%E9%AA%8C%E5%90%8E%E4%B8%80%E6%AC%A1%E6%80%A7%E6%81%A2%E5%A4%8D)
     - [10. 输入已确认为什么招式还会等待](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A510-%E8%BE%93%E5%85%A5%E5%B7%B2%E7%A1%AE%E8%AE%A4%E4%B8%BA%E4%BB%80%E4%B9%88%E6%8B%9B%E5%BC%8F%E8%BF%98%E4%BC%9A%E7%AD%89%E5%BE%85)
     - [11. 决斗怎样做到无缓冲帧同步](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A511-%E5%86%B3%E6%96%97%E6%80%8E%E6%A0%B7%E5%81%9A%E5%88%B0%E6%97%A0%E7%BC%93%E5%86%B2%E5%B8%A7%E5%90%8C%E6%AD%A5)
+    - [12. 弱网抖动时怎样补帧和追帧](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A512-%E5%BC%B1%E7%BD%91%E6%8A%96%E5%8A%A8%E6%97%B6%E6%80%8E%E6%A0%B7%E8%A1%A5%E5%B8%A7%E5%92%8C%E8%BF%BD%E5%B8%A7)
     - ✅ [帧同步总结](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A5%E6%80%BB%E7%BB%93)
     - 🧪 [从零实现一场 RevGame 帧同步决斗](https://github.com/Yokino337088/RevGame/wiki/%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0%E4%B8%80%E5%9C%BARevGame%E5%B8%A7%E5%90%8C%E6%AD%A5%E5%86%B3%E6%96%97)
   - ⚡ [性能优化](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
