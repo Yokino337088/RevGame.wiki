@@ -136,6 +136,7 @@
     - [15. 按键怎样提前发送和换网时怎样继续封帧](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A515-%E6%8C%89%E9%94%AE%E6%80%8E%E6%A0%B7%E6%8F%90%E5%89%8D%E5%8F%91%E9%80%81%E5%92%8C%E6%8D%A2%E7%BD%91%E6%97%B6%E6%80%8E%E6%A0%B7%E7%BB%A7%E7%BB%AD%E5%B0%81%E5%B8%A7)
     - [16. 切网时怎样补发按键并保持技能顺序](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A516-%E5%88%87%E7%BD%91%E6%97%B6%E6%80%8E%E6%A0%B7%E8%A1%A5%E5%8F%91%E6%8C%89%E9%94%AE%E5%B9%B6%E4%BF%9D%E6%8C%81%E6%8A%80%E8%83%BD%E9%A1%BA%E5%BA%8F)
     - [17. 断线后怎样恢复原局并避免重复出招](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A517-%E6%96%AD%E7%BA%BF%E5%90%8E%E6%80%8E%E6%A0%B7%E6%81%A2%E5%A4%8D%E5%8E%9F%E5%B1%80%E5%B9%B6%E9%81%BF%E5%85%8D%E9%87%8D%E5%A4%8D%E5%87%BA%E6%8B%9B)
+    - [18. 游戏闪退后怎样找回原来的决斗](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A518-%E6%B8%B8%E6%88%8F%E9%97%AA%E9%80%80%E5%90%8E%E6%80%8E%E6%A0%B7%E6%89%BE%E5%9B%9E%E5%8E%9F%E6%9D%A5%E7%9A%84%E5%86%B3%E6%96%97)
     - ✅ [帧同步总结](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A5%E6%80%BB%E7%BB%93)
     - 🧪 [从零实现一场 RevGame 帧同步决斗](https://github.com/Yokino337088/RevGame/wiki/%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0%E4%B8%80%E5%9C%BARevGame%E5%B8%A7%E5%90%8C%E6%AD%A5%E5%86%B3%E6%96%97)
   - ⚡ [性能优化](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
