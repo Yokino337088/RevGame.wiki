@@ -133,6 +133,7 @@
     - [12. 弱网抖动时怎样补帧和追帧](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A512-%E5%BC%B1%E7%BD%91%E6%8A%96%E5%8A%A8%E6%97%B6%E6%80%8E%E6%A0%B7%E8%A1%A5%E5%B8%A7%E5%92%8C%E8%BF%BD%E5%B8%A7)
     - [13. 弱网时怎样切换读链并只补缺段](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A513-%E5%BC%B1%E7%BD%91%E6%97%B6%E6%80%8E%E6%A0%B7%E5%88%87%E6%8D%A2%E8%AF%BB%E9%93%BE%E5%B9%B6%E5%8F%AA%E8%A1%A5%E7%BC%BA%E6%AE%B5)
     - [14. 安卓决斗怎样在 WiFi 和移动网络之间切换](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A514-%E5%AE%89%E5%8D%93%E5%86%B3%E6%96%97%E6%80%8E%E6%A0%B7%E5%9C%A8WiFi%E5%92%8C%E7%A7%BB%E5%8A%A8%E7%BD%91%E7%BB%9C%E4%B9%8B%E9%97%B4%E5%88%87%E6%8D%A2)
+    - [15. 按键怎样提前发送和换网时怎样继续封帧](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A515-%E6%8C%89%E9%94%AE%E6%80%8E%E6%A0%B7%E6%8F%90%E5%89%8D%E5%8F%91%E9%80%81%E5%92%8C%E6%8D%A2%E7%BD%91%E6%97%B6%E6%80%8E%E6%A0%B7%E7%BB%A7%E7%BB%AD%E5%B0%81%E5%B8%A7)
     - ✅ [帧同步总结](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A5%E6%80%BB%E7%BB%93)
     - 🧪 [从零实现一场 RevGame 帧同步决斗](https://github.com/Yokino337088/RevGame/wiki/%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0%E4%B8%80%E5%9C%BARevGame%E5%B8%A7%E5%90%8C%E6%AD%A5%E5%86%B3%E6%96%97)
   - ⚡ [性能优化](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
