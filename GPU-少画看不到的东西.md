@@ -21,3 +21,13 @@
 🖼️ 遇到绘制批次多，还可以固定画面查看贴图、材质和排序怎样打断合批，再检查图集是不是带进了额外内存。 [把小图拼成图集，为什么内存反而变大了](https://github.com/Yokino337088/RevGame/wiki/%E6%8A%8A%E5%B0%8F%E5%9B%BE%E6%8B%BC%E6%88%90%E5%9B%BE%E9%9B%86%EF%BC%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E5%86%85%E5%AD%98%E5%8F%8D%E8%80%8C%E5%8F%98%E5%A4%A7%E4%BA%86)
 
 [回《通用》](https://github.com/Yokino337088/RevGame/wiki/%E9%80%9A%E7%94%A8%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
+
+## V · 无尽密集渲染分层采样
+
+进入隔离炎环阵，执行 `性能/无尽渲染造局`，待出生视图交还后执行 `性能/无尽渲染采样`，用 `性能/无尽渲染结果` 读到 done。三条均无参数。24 道三星剑气、12 个环绕盾、480 名受伤敌人和 480 根血条的固定场景里，32×18 采样网格峰值为 22 层剑气。RTX 4060 DX11 重启复测的单批中位数依次为 0.2934、0.0463、0.0192、0.0067 毫秒，组合 0.3615 毫秒。计时只覆盖指定透明批次，不含整帧和动态技能。退出隔离局恢复正常流程。
+
+![无尽压力局](https://raw.githubusercontent.com/wiki/Yokino337088/RevGame/assets/endless-gpu-v/arena.png)
+
+*Windows Editor，1920×1080，合成后期密度布阵局。观察棋心附近交叠的剑气和两侧敌群。*
+
+[RevGame 1fbbd6de](https://github.com/Yokino337088/RevGame/commit/1fbbd6de) · [Revolution ae827c1](https://github.com/Yokino337088/Revolution/commit/ae827c1)
