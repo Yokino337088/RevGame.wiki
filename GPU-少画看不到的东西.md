@@ -100,3 +100,5 @@
 - [伤害数字和四层描边能否一起画](https://github.com/Yokino337088/RevGame/wiki/伤害数字和四层描边能否一起画)
 
 - [箭在飞，哪些数据可以复用](https://github.com/Yokino337088/RevGame/wiki/箭在飞，哪些数据可以复用)
+
+- [伤害数字提前画好能省多少时间](https://github.com/Yokino337088/RevGame/wiki/伤害数字提前画好能省多少时间)
