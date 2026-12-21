@@ -171,6 +171,7 @@
           - [盾牌和剑气怎样少交绘图数据](https://github.com/Yokino337088/RevGame/wiki/%E7%9B%BE%E7%89%8C%E5%92%8C%E5%89%91%E6%B0%94%E6%80%8E%E6%A0%B7%E5%B0%91%E4%BA%A4%E7%BB%98%E5%9B%BE%E6%95%B0%E6%8D%AE)
           - [远征棋格和弹道怎样按变化刷新](https://github.com/Yokino337088/RevGame/wiki/%E8%BF%9C%E5%BE%81%E6%A3%8B%E6%A0%BC%E5%92%8C%E5%BC%B9%E9%81%93%E6%80%8E%E6%A0%B7%E6%8C%89%E5%8F%98%E5%8C%96%E5%88%B7%E6%96%B0)
       - [GPU](https://github.com/Yokino337088/RevGame/wiki/GPU-%E5%B0%91%E7%94%BB%E7%9C%8B%E4%B8%8D%E5%88%B0%E7%9A%84%E4%B8%9C%E8%A5%BF)
+        - [伤害数字和四层描边能否一起画](https://github.com/Yokino337088/RevGame/wiki/伤害数字和四层描边能否一起画)
         - [齐射时怎样把箭身轮廓和拖尾一起测](https://github.com/Yokino337088/RevGame/wiki/齐射时怎样把箭身轮廓和拖尾一起测)
         - [为什么两支相同的箭有时不能一起画](https://github.com/Yokino337088/RevGame/wiki/为什么两支相同的箭有时不能一起画)
         - [无尽与远征交火时显卡在画什么](https://github.com/Yokino337088/RevGame/wiki/无尽与远征交火时显卡在画什么)
