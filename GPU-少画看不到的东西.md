@@ -49,3 +49,9 @@
 用 `性能/敌群裁边 true` 查看每帧安全包围盒保留面积。本机三帧返回 [1,1,1]，原图与候选的敌群中位数均为 0.018944 毫秒，组合图逐点相同。当前资源保留原边界，编辑器工具供换图后复验。
 
 [RevGame a9db689f](https://github.com/Yokino337088/RevGame/commit/a9db689f) · [Revolution 3b04605](https://github.com/Yokino337088/Revolution/commit/3b04605)
+
+## Y · 无尽敌群视口保守裁剪
+
+同一局执行 `性能/敌群视口 false` 和 `性能/敌群视口 true`，分别采样。120 名移到屏外的敌人及血条被安全排除，提交量各从 480 降至 360，组合图四通道逐点相同。两次敌群 GPU 中位数均为 0.014592 毫秒。普通压力局 240 敌推进 100 步，246 次击杀、297 条攻击回执、541 条受击回执，状态指纹 994ca3636dff15fe。
+
+[RevGame ab5a0cad](https://github.com/Yokino337088/RevGame/commit/ab5a0cad) · [Revolution bb29c66](https://github.com/Yokino337088/Revolution/commit/bb29c66)
