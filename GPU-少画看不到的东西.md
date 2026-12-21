@@ -76,3 +76,17 @@
 四向方案在 1.25 秒仅 404 个像素颜色不同，最大差三级。50% 闪光时取 1233、1250、1267 毫秒三个相邻相位，都维持约 0.126 毫秒。把时钟直接设到 3600000 毫秒，出现 117970 个不同颜色像素，最大差十一级。这是着色器相位对照，不代表持续运行一小时。对比[参考图](https://raw.githubusercontent.com/wiki/Yokino337088/RevGame/assets/endless-gpu-t/reference.png)与[四向图](https://raw.githubusercontent.com/wiki/Yokino337088/RevGame/assets/endless-gpu-t/packed.png)。正式路径另跑一百个固定步，战斗指纹仍为 994ca3636dff15fe。
 
 [RevGame 06784a92](https://github.com/Yokino337088/RevGame/commit/06784a92) · [Revolution bf3feea](https://github.com/Yokino337088/Revolution/commit/bf3feea)
+
+## T2 · 逐刃独立方向与长相位验收
+
+**Windows DX11 正式启用逐刃独立采样。** 原来把四个方向共用一次旋转坐标的实验仍保留为 256 对照。它能省掉大约 55% 的剑气时间，但在大角度下，各方向的浮点舍入不同，旧图会逐渐偏离。现在保留原先每片剑刃和近远拖尾的独立角度，先把原贴图的透明度绘到一张 256×256 的线性 R8 纹理，单位圆内直接钳制采样。适用条件和释放见 [PrepareBladeMask](https://github.com/Yokino337088/RevGame/blob/deade456/RevGame_Client/UnityProject/RevGame.Unity/Assets/GameScripts/View/Endless/EndlessArena.Feel.cs#L652)。
+
+![本次实际压力局](https://raw.githubusercontent.com/wiki/Yokino337088/RevGame/assets/endless-gpu-t2/arena.png)
+
+*Windows Unity 2022.3.15f1c1，RTX 4060，DX11，1920×1080。沿用 24 名三星剑士、12 盾、480 敌和 480 根血条。峰值 22 层为圆形覆盖估计。*
+
+按上面的 V 造局。执行 `性能/剑气分层 0 3600000 0`，读完 `性能/无尽渲染结果` 后执行 `性能/剑气分层 262 3600000 0`。第二条采样用场地当前材质，必须确认 productionR8 为真。第二个参数是着色器相位毫秒，第三个是闪光百分数。用 [同相位原图](https://raw.githubusercontent.com/wiki/Yokino337088/RevGame/assets/endless-gpu-t2/reference.png) 和 [实际路径图](https://raw.githubusercontent.com/wiki/Yokino337088/RevGame/assets/endless-gpu-t2/actual.png) 逐通道核对。
+
+十一组相位和闪光条件各取二十四个有效样本。剑气各组 P50 的中位数从 0.283392 降到 0.271872 毫秒，四层组合从 0.350208 降到 0.338688 毫秒。十组首次四通道完全相同，两小时满闪组首次极少量像素相差一级，交换先后顺序后相同，原图自比也有同样波动。长相位由指定时钟采样，不代表实际连续运行两小时。另跑种子 1101 的一百个固定步，击杀 246，攻击和受击回执 297、541，指纹 994ca3636dff15fe。
+
+[RevGame deade456](https://github.com/Yokino337088/RevGame/commit/deade456) · [Revolution bf4fd6d](https://github.com/Yokino337088/Revolution/commit/bf4fd6d)
