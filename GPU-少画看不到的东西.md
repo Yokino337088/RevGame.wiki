@@ -94,3 +94,5 @@
 - [无尽与远征交火时显卡在画什么](https://github.com/Yokino337088/RevGame/wiki/无尽与远征交火时显卡在画什么)
 
 - [为什么两支相同的箭有时不能一起画](https://github.com/Yokino337088/RevGame/wiki/为什么两支相同的箭有时不能一起画)
+
+- [齐射时怎样把箭身轮廓和拖尾一起测](https://github.com/Yokino337088/RevGame/wiki/齐射时怎样把箭身轮廓和拖尾一起测)
