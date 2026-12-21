@@ -37,3 +37,9 @@
 光环权重为零时跳过极角与流动短划线计算。相同负载下剑气中位数由 0.2934 降到 0.2857 毫秒，复测 0.2821 毫秒。固定相位四层组合图 RGB 完全一致，一个像素的 Alpha 相差一级。结果只适用于这次设备与负载。
 
 [RevGame fb7f6141](https://github.com/Yokino337088/RevGame/commit/fb7f6141) · [Revolution c0f9b54](https://github.com/Yokino337088/Revolution/commit/c0f9b54)
+
+## S · 剑气外切几何对照
+
+同一局按 `性能/剑气几何 false`、true、false 做对照。剑气中位数 0.2816、0.2852、0.2826 毫秒。十六边形在 1080p 组合图有 6235 个像素 RGB 改变，18 个像素至少一个通道差值大于三级。恢复四角后逐像素相同。因此正式版本保留四角。
+
+[RevGame 0c8460eb](https://github.com/Yokino337088/RevGame/commit/0c8460eb) · [Revolution 87ad25f](https://github.com/Yokino337088/Revolution/commit/87ad25f)
