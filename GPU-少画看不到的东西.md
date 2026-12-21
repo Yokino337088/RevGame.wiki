@@ -31,3 +31,9 @@
 *Windows Editor，1920×1080，合成后期密度布阵局。观察棋心附近交叠的剑气和两侧敌群。*
 
 [RevGame 1fbbd6de](https://github.com/Yokino337088/RevGame/commit/1fbbd6de) · [Revolution ae827c1](https://github.com/Yokino337088/Revolution/commit/ae827c1)
+
+## R · 剑气外圈按贡献计算
+
+光环权重为零时跳过极角与流动短划线计算。相同负载下剑气中位数由 0.2934 降到 0.2857 毫秒，复测 0.2821 毫秒。固定相位四层组合图 RGB 完全一致，一个像素的 Alpha 相差一级。结果只适用于这次设备与负载。
+
+[RevGame fb7f6141](https://github.com/Yokino337088/RevGame/commit/fb7f6141) · [Revolution c0f9b54](https://github.com/Yokino337088/Revolution/commit/c0f9b54)
