@@ -55,3 +55,24 @@
 同一局执行 `性能/敌群视口 false` 和 `性能/敌群视口 true`，分别采样。120 名移到屏外的敌人及血条被安全排除，提交量各从 480 降至 360，组合图四通道逐点相同。两次敌群 GPU 中位数均为 0.014592 毫秒。普通压力局 240 敌推进 100 步，246 次击杀、297 条攻击回执、541 条受击回执，状态指纹 994ca3636dff15fe。
 
 [RevGame ab5a0cad](https://github.com/Yokino337088/RevGame/commit/ab5a0cad) · [Revolution bb29c66](https://github.com/Yokino337088/Revolution/commit/bb29c66)
+
+## T · 剑刃缓存与能量场分层对照
+
+**同一组剑气绘制用时下降约 55%，长相位画面仍有差异，正式场景保留原实现。**
+
+![本次单局压力造景](https://raw.githubusercontent.com/wiki/Yokino337088/RevGame/assets/endless-gpu-t/arena.png)
+
+*Unity 2022.3.15f1c1，RTX 4060，DX11，1920×1080。24 道三星剑气、12 盾、480 敌和 480 根血条。此图是场景本身，临时变体只在独立目标绘制。*
+
+从隔离布阵局执行 `性能/无尽渲染造局`，等出生接管结束。先执行 `性能/剑气分层 0 1250 0`，轮询 `性能/无尽渲染结果`，确认 done 和有效样本。再执行 `性能/剑气分层 256 1250 0`，取同相位结果。三项参数依次为缓存边长、时钟毫秒和闪光百分数。最后返回大厅再退出隔离 Play。
+
+| 1.25 秒相位 | 剑气 P50 | 剑气 P95 | 组合 P50 | 首次缓存 GPU |
+|---|---:|---:|---:|---:|
+| 原绘制 | 0.284416 | 0.294656 | 0.356608 | 无 |
+| 四向 RGBA8 | 0.127232 | 0.127744 | 0.197888 | 0.020480 |
+
+时间单位均为毫秒。每组预热四轮后取二十四个样本，一批四次重绘再折算单次。组合只包含上图所列四层。另试了 512 至 4096 的双通道预合成，1024 时剑气中位数为 0.1344 毫秒，但有 41793 个像素颜色不同。2048 时用时已升到 0.3681 毫秒。
+
+四向方案在 1.25 秒仅 404 个像素颜色不同，最大差三级。50% 闪光时取 1233、1250、1267 毫秒三个相邻相位，都维持约 0.126 毫秒。把时钟直接设到 3600000 毫秒，出现 117970 个不同颜色像素，最大差十一级。这是着色器相位对照，不代表持续运行一小时。对比[参考图](https://raw.githubusercontent.com/wiki/Yokino337088/RevGame/assets/endless-gpu-t/reference.png)与[四向图](https://raw.githubusercontent.com/wiki/Yokino337088/RevGame/assets/endless-gpu-t/packed.png)。正式路径另跑一百个固定步，战斗指纹仍为 994ca3636dff15fe。
+
+[RevGame 06784a92](https://github.com/Yokino337088/RevGame/commit/06784a92) · [Revolution bf3feea](https://github.com/Yokino337088/Revolution/commit/bf3feea)
