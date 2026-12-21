@@ -90,3 +90,5 @@
 十一组相位和闪光条件各取二十四个有效样本。剑气各组 P50 的中位数从 0.283392 降到 0.271872 毫秒，四层组合从 0.350208 降到 0.338688 毫秒。十组首次四通道完全相同，两小时满闪组首次极少量像素相差一级，交换先后顺序后相同，原图自比也有同样波动。长相位由指定时钟采样，不代表实际连续运行两小时。另跑种子 1101 的一百个固定步，击杀 246，攻击和受击回执 297、541，指纹 994ca3636dff15fe。
 
 [RevGame deade456](https://github.com/Yokino337088/RevGame/commit/deade456) · [Revolution bf4fd6d](https://github.com/Yokino337088/Revolution/commit/bf4fd6d)
+
+- [无尽与远征交火时显卡在画什么](https://github.com/Yokino337088/RevGame/wiki/无尽与远征交火时显卡在画什么)
