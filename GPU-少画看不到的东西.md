@@ -98,3 +98,5 @@
 - [齐射时怎样把箭身轮廓和拖尾一起测](https://github.com/Yokino337088/RevGame/wiki/齐射时怎样把箭身轮廓和拖尾一起测)
 
 - [伤害数字和四层描边能否一起画](https://github.com/Yokino337088/RevGame/wiki/伤害数字和四层描边能否一起画)
+
+- [箭在飞，哪些数据可以复用](https://github.com/Yokino337088/RevGame/wiki/箭在飞，哪些数据可以复用)
