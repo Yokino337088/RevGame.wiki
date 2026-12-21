@@ -43,3 +43,9 @@
 同一局按 `性能/剑气几何 false`、true、false 做对照。剑气中位数 0.2816、0.2852、0.2826 毫秒。十六边形在 1080p 组合图有 6235 个像素 RGB 改变，18 个像素至少一个通道差值大于三级。恢复四角后逐像素相同。因此正式版本保留四角。
 
 [RevGame 0c8460eb](https://github.com/Yokino337088/RevGame/commit/0c8460eb) · [Revolution 87ad25f](https://github.com/Yokino337088/Revolution/commit/87ad25f)
+
+## U · 敌群图集透明边界实测
+
+用 `性能/敌群裁边 true` 查看每帧安全包围盒保留面积。本机三帧返回 [1,1,1]，原图与候选的敌群中位数均为 0.018944 毫秒，组合图逐点相同。当前资源保留原边界，编辑器工具供换图后复验。
+
+[RevGame a9db689f](https://github.com/Yokino337088/RevGame/commit/a9db689f) · [Revolution 3b04605](https://github.com/Yokino337088/Revolution/commit/3b04605)
