@@ -92,3 +92,5 @@
 [RevGame deade456](https://github.com/Yokino337088/RevGame/commit/deade456) · [Revolution bf4fd6d](https://github.com/Yokino337088/Revolution/commit/bf4fd6d)
 
 - [无尽与远征交火时显卡在画什么](https://github.com/Yokino337088/RevGame/wiki/无尽与远征交火时显卡在画什么)
+
+- [为什么两支相同的箭有时不能一起画](https://github.com/Yokino337088/RevGame/wiki/为什么两支相同的箭有时不能一起画)
