@@ -1,14 +1,81 @@
 ⚙️ **【人话版摘要】**
 
-### ❓ 核心问题：同一段落子规则，为什么安卓拿到 APK，Windows 拿到一整个目录，浏览器只要一个网址？
+### ❓ 核心问题：同样写 C#，为什么客户端要编 C++，服务端带着 DLL 就能跑？
 
-**IL2CPP 是 Unity 的脚本后端。** Unity 先把 C# 编译成中间语言（IL），IL2CPP 再把 IL 转成 C++。各平台的编译器在发布前把 C++ 编成目标代码，这叫**提前编译（AOT）**。
+**判断一段 C# 怎么执行，先问谁把它编成目标代码，再问这一步发生在出包时还是运行时。** RevGame 的 Windows 客户端和服务端都有 EXE，两边也都有 DLL，执行路径却完全不同。
 
-落子规则走这条编译流程，棋子贴图走资源打包流程。**Unity 把代码、引擎和游戏数据组合起来**，安卓生成可安装的 APK，Windows 生成可运行的文件夹，WebGL 生成部署到网站的文件。
+- **Mono** 在 Unity 桌面编辑器里按需编译方法。改完落子规则，进入 Play 就能试。
+- **IL2CPP** 在出包时把中间语言（IL）转成 C++，平台工具再编成原生代码或 WebAssembly。RevGame 的安卓、Windows、WebGL 正式客户端都走这条路。
+- **CoreCLR** 是本次 RevGame 服务端随包携带的 .NET 运行时。它能在进程运行期间把 IL 编成机器码，还能为频繁执行的方法重新生成优化代码。
+
+**编辑器里能跑，只证明这条逻辑在编辑器环境下成立。** 要判断正式包能否执行，还得看构建时保留了哪些代码、目标平台允许运行时做什么。
 
 ---
 
-## 🗺️ 三端从哪一步开始分叉？
+## 🔬 第一处分叉：谁把落子规则变成可执行代码？
+
+以“判断交叉点是否已有棋子”为例。假设把同一个判断分别放进三个环境，C# 编译器都会先生成 IL。**即时编译（JIT）**把生成机器码的工作留到程序运行时，**提前编译（AOT）**把这一步移到发布前。图中比较的是执行机制，三个环境各自编译自己的工程。
+
+```mermaid
+flowchart TD
+    A["C# 源码<br/>判断交叉点是否已占用"] --> B["Roslyn 编译器<br/>源码 → 带 IL 的程序集"]
+    B --> M["Unity 编辑器 · Mono<br/>加载托管 DLL"]
+    B --> I["RevGame 客户端 · IL2CPP<br/>UnityLinker 裁剪程序集"]
+    B --> C["服务端 · CoreCLR<br/>随包发布 DLL 和运行时"]
+    M --> M1["运行时 · Mono JIT<br/>按需将方法 IL 编成机器码"]
+    M1 --> M2["后续调用<br/>复用已编译的机器码"]
+    I --> I1["构建时 · IL2CPP<br/>保留的 IL → C++"]
+    I1 --> I2["构建时 · 平台工具链<br/>C++ → 原生代码或 Wasm"]
+    I2 --> I3["运行时 · Unity Player<br/>执行已发布的游戏逻辑"]
+    C --> C1["进程启动 · .NET 宿主<br/>加载 CoreCLR 和程序集"]
+    C1 --> C2["运行时 · RyuJIT<br/>按需编译 IL 方法"]
+    C2 --> C3["分层编译开启时<br/>热点方法可换用优化代码"]
+    style M1 fill:#c9ebfa,stroke:#24759a,color:#12364a
+    style I1 fill:#ffe3af,stroke:#ad6100,color:#332000
+    style I2 fill:#ffe3af,stroke:#ad6100,color:#332000
+    style C2 fill:#c9ebfa,stroke:#24759a,color:#12364a
+```
+
+**蓝框是进程运行期间的编译，橙框是出包期间的编译。** 第一次判断棋位和第一万次判断棋位，区别就藏在这里。
+
+| 追问 | Mono · Unity 桌面编辑器 | IL2CPP · 三端客户端 | CoreCLR · RevGame 服务端 |
+|---|---|---|---|
+| 第一次走到这个方法会怎样？ | 若尚未编译，Mono 可按需生成机器码。 | 构建时已生成目标代码，首次调用仍可能触发类型初始化。 | 对尚无可用机器码的 IL 方法，运行时调用 JIT 编译器。 |
+| 调用一万次就编译一万次吗？ | 同一加载周期内通常复用已编译代码。 | 重复调用已有代码。浏览器另行编译或优化 Wasm。 | 通常复用代码。开启分层编译后，热点方法可能被重新优化。 |
+| 改一行规则，时间花在哪？ | 重新编译受影响的程序集并重载脚本。 | 除 C# 编译外，还可能触发重新裁剪、C++ 转译、原生编译和链接。 | 常规发布要重新生成业务程序集，部署后由进程加载，通常无需为业务代码编译 C++。 |
+| 谁管对象和内存？ | Unity 的 Mono 运行时与垃圾回收器。 | IL2CPP 运行时仍提供对象管理、类型信息和垃圾回收。 | CoreCLR 及其垃圾回收器。 |
+
+**JIT、AOT 描述编译时机，Mono、CoreCLR 是运行时，IL2CPP 是 Unity 的脚本后端，包含转译工具和运行时支持。** Mono 也有 AOT 模式，CoreCLR 也能加载含预编译代码的 [ReadyToRun 程序集](https://learn.microsoft.com/en-us/dotnet/core/deploying/ready-to-run)。上表限定在本文场景。[微软的分层编译说明](https://learn.microsoft.com/en-us/dotnet/core/runtime-config/compilation)解释了快速生成首版代码与后台优化的分工。
+
+### 🧾 把两个 Windows 包拆开，哪条证据最硬？
+
+本轮[客户端流水线固定使用 Unity 2022.3.15f1](https://github.com/Yokino337088/RevGame/blob/f9058f57377f0545904a129cd9d1cf9b8de0738c/.github/workflows/revgame-gameci-personal-release.yml#L463)。[该版本的 Unity 手册](https://docs.unity3d.com/2022.3/Documentation/Manual/scripting-backends.html)列出 Mono 和 IL2CPP 两种脚本后端，具体可选项受目标平台限制。**在这个版本的 Player Settings 里找不到第三个 CoreCLR 选项。** 服务端有自己的工程和发布命令。
+
+| 同一次发布的证据 | 能下什么结论 |
+|---|---|
+| [客户端日志](https://github.com/Yokino337088/RevGame/actions/runs/50296458891/job/155139574567)出现 `Link_Win64_VS2022 …/GameAssembly.dll` | 链接器产出的是 x64 原生动态库。它和 C# 编译器产出的 `RevGame.Runtime.dll` **扩展名相同，内容和加载方式不同**。 |
+| [服务端日志](https://github.com/Yokino337088/RevGame/actions/runs/50296458891/job/155139573463)在 12:37:14 执行 `dotnet publish … --self-contained true`，12:37:44 输出 `net10.0/win-x64/Main.dll` | 自包含发布把所需的 .NET 运行时一起交给服务器。**免装 .NET 和免除 JIT 是两件事。** |
+| [服务端工程第 5、10 行](https://github.com/Yokino337088/RevGame/blob/f9058f57377f0545904a129cd9d1cf9b8de0738c/RevGame_Server/RevGame.Server/Server/Main/Main.csproj#L5-L10)指定 `net10.0` 和 `PublishAot=false`，[验包脚本](https://github.com/Yokino337088/RevGame/blob/f9058f57377f0545904a129cd9d1cf9b8de0738c/.github/workflows/revgame-server-package.yml#L145-L169)要求 Windows 带 `coreclr.dll`、Linux 带 `libcoreclr.so` | 这批服务端交付使用 CoreCLR，未启用 .NET Native AOT。构建日志能证明发布方式，不能证明某个落子方法在第几次调用时被优化。 |
+
+### 🧨 为什么编辑器能跑，正式包却报找不到方法？
+
+假设落子后要按配置里的类型名创建一个结算器。直接调用构造函数时，裁剪工具能沿引用找到它。类型名只写在配置里时，构建工具可能看不到这条依赖。**先区分代码被删、代码没生成和平台根本不支持这三种情况。**
+
+| 发生了什么 | 怎么定位 | 对应处理 |
+|---|---|---|
+| 反射读取类型或构造函数失败 | 核对配置中的程序集名、类型名和构造函数签名，再检查裁剪后的程序集是否保留目标成员。 | 用显式引用、`[Preserve]` 或 `link.xml` 精确保留所需成员。 |
+| 异常明确提示某个泛型方法缺少 AOT 代码 | 记下完整类型参数，检查该组合是否只通过反射或泛型虚调用出现。 | 让构建工具看见所需的具体泛型调用，并在目标包复验该路径。 |
+| 依赖 `System.Reflection.Emit` 在运行时生成新方法 | 检查第三方库是否启用了动态代码生成。 | 改用构建期生成代码或预注册委托。保留更多程序集也无法给 IL2CPP 增加 JIT。 |
+
+[Unity 的 AOT 限制说明](https://docs.unity3d.com/2022.3/Documentation/Manual/ScriptingRestrictions.html)区分了反射、泛型实例化和动态代码生成。**反射可以查找已有代码，动态生成要求创造新代码。** 两者混在一起排查，最容易把整个程序集都保留下来，包变大了，故障还在。
+
+### ⏱️ 到底谁更快？
+
+**拿编辑器帧率、手机帧率和服务端吞吐量排座次，测出来的是三套负载。** 比较 Mono 与 IL2CPP 的客户端表现，应在同一台设备上选用支持两种后端的目标平台，固定其余构建选项并回放同一盘棋，分别记录冷启动、首次落子、预热后每步耗时和 GC 分配。服务端另测相同并发量下的吞吐量与请求延迟。
+
+本次日志记录的是构建过程。下文安卓日志中，从转译命令到链接完成相隔约八分钟。这个数字无法回答玩家落子有多快。
+
+## 🗺️ 第二处分叉：IL2CPP 客户端怎样分别交付到三端？
 
 **构建开始时就选平台，转成 C++ 后换用各自的编译器。** 图上半段把三次构建中相同的步骤合并画出。每个任务都按自己的平台设置执行，三端不会共用一份编译好的 DLL 或 C++ 目录。
 
