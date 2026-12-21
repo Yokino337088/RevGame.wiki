@@ -233,6 +233,7 @@
       - 🧪 [设备总结](https://github.com/Yokino337088/RevGame/wiki/%E8%AE%BE%E5%A4%87%E6%80%BB%E7%BB%93)
 - 📦 [构建](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA)
   - 🧭 [构建总论](https://github.com/Yokino337088/RevGame/wiki/%E6%9E%84%E5%BB%BA%E6%80%BB%E8%AE%BA)
+  - ⚙️ [从构建日志看懂 IL2CPP](https://github.com/Yokino337088/RevGame/wiki/%E4%BB%8E%E6%9E%84%E5%BB%BA%E6%97%A5%E5%BF%97%E7%9C%8B%E6%87%82-IL2CPP)
   - 🚀 [从提交检查到全平台发布](https://github.com/Yokino337088/RevGame/wiki/%E4%BB%8E%E6%8F%90%E4%BA%A4%E6%A3%80%E6%9F%A5%E5%88%B0%E5%85%A8%E5%B9%B3%E5%8F%B0%E5%8F%91%E5%B8%83)
     - 🔐 [八份包都打好了，为什么发 Release 还报 403](https://github.com/Yokino337088/RevGame/wiki/%E5%85%AB%E4%BB%BD%E5%8C%85%E9%83%BD%E6%89%93%E5%A5%BD%E4%BA%86%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%91Release%E8%BF%98%E6%8A%A5403)
   - 🧪 [提交以后怎么读懂构建检查](https://github.com/Yokino337088/RevGame/wiki/%E6%8F%90%E4%BA%A4%E4%BB%A5%E5%90%8E%E6%80%8E%E4%B9%88%E8%AF%BB%E6%87%82%E6%9E%84%E5%BB%BA%E6%A3%80%E6%9F%A5)
