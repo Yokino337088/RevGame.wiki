@@ -106,6 +106,7 @@
     - [08. 连不上或下不了棋先查哪里](https://github.com/Yokino337088/RevGame/wiki/%E6%9C%8D%E5%8A%A1%E7%AB%AF08-%E8%BF%9E%E4%B8%8D%E4%B8%8A%E6%88%96%E4%B8%8B%E4%B8%8D%E4%BA%86%E6%A3%8B%E5%85%88%E6%9F%A5%E5%93%AA%E9%87%8C)
     - [09. 断线重连为什么要复查两份身份](https://github.com/Yokino337088/RevGame/wiki/%E6%9C%8D%E5%8A%A1%E7%AB%AF09-%E6%96%AD%E7%BA%BF%E9%87%8D%E8%BF%9E%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E5%A4%8D%E6%9F%A5%E4%B8%A4%E4%BB%BD%E8%BA%AB%E4%BB%BD)
     - [10. 关房和慢回包怎样互不踩踏](https://github.com/Yokino337088/RevGame/wiki/%E6%9C%8D%E5%8A%A1%E7%AB%AF10-%E5%85%B3%E6%88%BF%E5%92%8C%E6%85%A2%E5%9B%9E%E5%8C%85%E6%80%8E%E6%A0%B7%E4%BA%92%E4%B8%8D%E8%B8%A9%E8%B8%8F)
+    - [11. 用 GitHub Actions 和 Playit 部署临时联机服务器](https://github.com/Yokino337088/RevGame/wiki/服务端11-用GitHub-Actions和Playit部署临时联机服务器)
     - 🧪 [服务端总结](https://github.com/Yokino337088/RevGame/wiki/%E6%9C%8D%E5%8A%A1%E7%AB%AF%E6%80%BB%E7%BB%93)
   - 📶 [局域网联机](https://github.com/Yokino337088/RevGame/wiki/%E5%B1%80%E5%9F%9F%E7%BD%91%E8%81%94%E6%9C%BA)
     - 🧭 [局域网联机总论](https://github.com/Yokino337088/RevGame/wiki/%E5%B1%80%E5%9F%9F%E7%BD%91%E8%81%94%E6%9C%BA%E6%80%BB%E8%AE%BA)
