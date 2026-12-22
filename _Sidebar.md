@@ -142,6 +142,7 @@
     - [21. 多房间对战怎样合并刷盘](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A521-%E5%A4%9A%E6%88%BF%E9%97%B4%E5%AF%B9%E6%88%98%E6%80%8E%E6%A0%B7%E5%90%88%E5%B9%B6%E5%88%B7%E7%9B%98)
     - ✅ [帧同步总结](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A5%E6%80%BB%E7%BB%93)
     - 🧪 [从零实现一场 RevGame 帧同步决斗](https://github.com/Yokino337088/RevGame/wiki/%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0%E4%B8%80%E5%9C%BARevGame%E5%B8%A7%E5%90%8C%E6%AD%A5%E5%86%B3%E6%96%97)
+      - 🪶 [鸦印如何跟随决斗帧同步](https://github.com/Yokino337088/RevGame/wiki/鸦印如何跟随决斗帧同步)
   - ⚡ [性能优化](https://github.com/Yokino337088/RevGame/wiki/%E6%94%BB%E5%9D%9A-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
     - 🧭 [性能优化导论](https://github.com/Yokino337088/RevGame/wiki/%F0%9F%A7%AD-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AF%BC%E8%AE%BA)
     - ⚖️ [性能优化的取舍：画质、特效和帧率怎么选](https://github.com/Yokino337088/RevGame/wiki/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E7%9A%84%E5%8F%96%E8%88%8D-%E7%94%BB%E8%B4%A8%E7%89%B9%E6%95%88%E5%92%8C%E5%B8%A7%E7%8E%87%E6%80%8E%E4%B9%88%E9%80%89)
