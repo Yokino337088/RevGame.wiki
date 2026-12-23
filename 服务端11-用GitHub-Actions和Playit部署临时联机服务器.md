@@ -6,7 +6,7 @@
 
 ☁️ **GitHub Actions 提供临时电脑，Playit 提供朋友能连的公网地址。** 每次开服，GitHub 都可能换一台 Linux 电脑。我们让这台电脑主动连上 Playit，朋友只需在游戏里填 **公网 IPv4:外部端口**，不用安装任何转发软件。
 
-🐳 **Docker 负责在新电脑上自动启动 Playit 的转发程序（Agent）。** 游戏服务端已带齐 .NET 运行时等文件，能在这台 Linux 电脑上直接启动，临时开服就省去制作游戏镜像这一步。第一次先让 Agent 上线，建好转发通道（隧道）并保存公网地址。以后直接[手动开服](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-playit.yml)，等日志打印出可连接的地址，再叫朋友进来。
+🐳 **Docker 负责在新电脑上自动启动 Playit 的转发程序（Agent）。** Playit 官方镜像已备好程序、证书和启动脚本。游戏用 **.NET 自包含发布**把执行 C# 代码所需的运行时随游戏一起带上，能在这台 Linux 电脑上直接启动。第一次先让 Agent 上线，建好转发通道（隧道）并保存公网地址。以后直接[手动开服](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-playit.yml)，等日志打印出可连接的地址，再叫朋友进来。
 
 ---
 
@@ -186,6 +186,46 @@ flowchart TD
 服务端、C++ 内核、共享围棋或决斗规则、部署工作流有更新时，推送 main 会预构建 Linux 程序。**推送只备货，手动才开门。** 工作流把各目录的 Git 对象标识组成缓存键，输入变化就重新编译。命中缓存的机器仍需恢复文件和获取 Agent 镜像。缓存过期或被清理，下次会重新构建。
 
 项目第一次预构建记录的压缩缓存是 **50,328,031 字节，约 48 MiB**。这是当时的数值。包里有 Main、.NET 运行时、Fantasy.config、Hotfix.dll、Hotfix.pdb 和 libRevGameCore.so。只复制一个 Main，程序可能找不到热更程序集。 [首次预构建记录](https://github.com/Yokino337088/RevGame/actions/runs/51091892417) · [仓库缓存](https://github.com/Yokino337088/RevGame/actions/caches)
+
+### 🧳 什么是 .NET 自包含发布？既然能带上运行环境，为什么还用 Docker？
+
+🎮 假设把 RevGame 服务端复制到一台刚装好的 Linux 电脑上，里面没有 .NET。我们用 C# 写的程序需要一套负责执行代码、管理内存的程序，叫 **.NET 运行时**。这套东西从哪里来？
+
+- 🖥️ **依赖框架发布**时，目标电脑要先装好兼容的 .NET 运行时。缺了它，游戏连第一条启动日志都可能打不出来。
+- 📦 **自包含发布**时，发布工具把所需的 .NET 运行时和游戏一起放进发布目录。把整套文件带到兼容的电脑上，就可以直接启动 `./Main`。代价是发布目录通常更大，更新随包携带的运行时也要重新发布。
+
+🔍 在[项目工作流](https://github.com/Yokino337088/RevGame/blob/main/.github/workflows/revgame-playit.yml)里，`-r linux-x64` 选定系统和处理器架构，`--self-contained true` 带上 .NET 运行时，`-p:PublishSingleFile=false` 保留多个文件。**自包含回答“带不带运行时”，单文件回答“打成几个文件”。** 构建时仍要用 .NET SDK（开发工具），运行这份成品的机器无需另装 .NET。[微软发布方式说明](https://learn.microsoft.com/zh-cn/dotnet/core/deploying/)
+
+**看发布目录里的两个文件，就知道“自包含”包到哪一层。** `libcoreclr.so` 是随 .NET 发布的运行时核心库。`libRevGameCore.so` 是项目自己的 C++ 原生库，工作流还要用 CMake 单独编译，再复制进同一个目录。即使前者齐全，漏掉后者，项目的启动文件检查照样过不了。
+
+```mermaid
+flowchart TD
+  A["C# 服务端"] -->|"dotnet publish 自包含发布"| B["Main、游戏程序集和 .NET 运行时"]
+  C["C++ 源码"] -->|"CMake 编译"| D["libRevGameCore.so"]
+  B --> E["完整的 .linux-server 发布目录"]
+  D --> E
+  E -->|"当前做法"| F["直接启动 Main<br/>使用主机提供的系统库"]
+  E -->|"也可以继续封装"| G["自制游戏镜像<br/>加入所需系统库和启动命令"]
+  G --> H["Docker 启动游戏容器"]
+  F --> I["使用 Linux 主机内核"]
+  H --> I
+```
+
+🐳 **两种做法可以叠加。** 沿左边走，换机器时要确认主机上的系统库能支持游戏。沿右边走，可以把已验证的系统库和启动命令也固定在镜像里，减少“同一份游戏在甲机器能跑、乙机器却缺库”的问题。容器仍共享主机内核，也要匹配处理器架构。Docker 还可以用带 .NET 运行时的基础镜像来运行依赖框架发布的游戏。
+
+### 📡 Playit 官方镜像已经带好依赖了吗？能省掉哪些配置？
+
+**带好了运行 Agent 所需的程序和基础文件。** 官方已经替我们完成了准备工作。核对本项目锁定的 [Playit 官方镜像](https://github.com/playit-cloud/playit-agent/pkgs/container/playit-agent)（摘要开头 `sha256:aa410c5b`）的 Linux x64 构建记录，可以看到下面这些内容。[对应版本的构建配方](https://github.com/playit-cloud/playit-agent/blob/d835dac9c30ed3d205bac3e09a854f1b92e201aa/Dockerfile)
+
+| 镜像里有什么 | 每次换电脑时省掉什么 |
+|---|---|
+| Alpine Linux 基础文件和常用工具 | 不用自己为 Agent 拼装基础文件和脚本运行环境 |
+| CA 根证书包 | 不用单独给容器安装验证服务器证书所需的根证书 |
+| 编译好的 `playitd` 和启动脚本 | 不用自己编译、摆放程序文件或编写容器入口脚本 |
+
+🔑 **镜像解决“程序怎样跑起来”，你的配置决定“它替谁转发、转到哪里”。** Runner 仍需能运行 Docker。第一次要保存 Agent 密钥、创建 UDP 隧道、指定本地目标并记录公网地址。以后开服由脚本传入密钥，新电脑就能复用这些配置。玩家电脑不用安装 Docker。
+
+⏱️ **省下的是反复配置和排查环境的工夫。** 新机器首次拉取镜像也要花时间，直接下载现成的 Agent 程序同样可以很快。这里没有做两种方式的耗时对测。选官方镜像的好处是整套准备工作可以重复使用。
 
 ### 🐳 为什么只把 Playit 放进 Docker，游戏服务端也能放进去吗？
 
