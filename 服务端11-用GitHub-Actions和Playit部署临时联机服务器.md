@@ -2,11 +2,11 @@
 
 ## 🎮 核心问题：朋友在另一座城市，怎样让他只填一行地址就能和你下一盘棋？
 
-你把本机联调成功的地址 `127.0.0.1:20000` 发给朋友。他很认真地输入，然后，一脸认真地连到了他自己。**127.0.0.1 永远指向填地址的那台机器。**
+你把本机联调成功的地址 `127.0.0.1:20000` 发给朋友。他很认真地输入，然后，一脸认真地连到了他自己。**朋友在游戏里填 127.0.0.1，游戏就会去找朋友自己的电脑。**
 
-这次我们让 GitHub Actions 借一台临时 Linux 电脑来跑游戏，让 Playit.gg 给它接一个外面能找到的门牌。玩家只填 **公网 IPv4:外部端口**，穿透软件由云端运行。第一回要先把门牌办下来，往后只需选时间、点开服。
+☁️ **GitHub Actions 提供临时电脑，Playit 提供朋友能连的公网地址。** 每次开服，GitHub 都可能换一台 Linux 电脑。我们让这台电脑主动连上 Playit，朋友只需在游戏里填 **公网 IPv4:外部端口**，不用安装任何转发软件。
 
-这篇按第一次操作的顺序讲。**先看懂网络，再绑定 Agent，接着建隧道，最后启动游戏、读日志、排查掉线。** 已经配好的人可以直接去 [手动开服](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-playit.yml)。
+🐳 **Docker 负责在新电脑上自动启动 Playit 的转发程序（Agent）。** 游戏服务端由 Linux 直接运行。第一次先让 Agent 上线，建好转发通道（隧道）并保存公网地址。以后直接[手动开服](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-playit.yml)，等日志打印出可连接的地址，再叫朋友进来。
 
 ---
 
@@ -34,18 +34,24 @@ flowchart TB
   A[Windows 玩家] <-->|KCP / UDP| P["Playit 公网入口<br/>203.0.113.25:17136"]
   B[Android 玩家] <-->|KCP / UDP| P
   C[其他原生客户端] <-->|KCP / UDP| P
-  subgraph R["GitHub Actions 临时 Linux Runner"]
-    D[Playit Agent] <-->|本机 UDP| E["RevGame 服务端<br/>127.0.0.1:20000"]
-    E <--> F[Fantasy Gate]
-    F <--> G[围棋与决斗逻辑]
+  subgraph R["GitHub Actions 临时 Linux 电脑"]
+    subgraph DockerBox["Docker 容器"]
+      D["Playit Agent<br/>转发数据"]
+    end
+    subgraph GameBox["Linux 直接运行的 RevGame 服务端"]
+      E["Fantasy Gate<br/>接收玩家消息"] <--> G["围棋与决斗逻辑<br/>判断落子并更新棋局"]
+    end
+    D <-->|"本机 UDP 127.0.0.1:20000"| E
   end
-  P <-->|公网隧道| D
+  P <-->|Agent 主动建立的双向隧道| D
   style P fill:#fff0ce,stroke:#d97706,color:#713400
   style D fill:#dceaff,stroke:#2563eb,color:#172554
   style E fill:#dcfce7,stroke:#16a34a,color:#14532d
 ```
 
-沿图读一次。**朋友填 17136，Playit 本地目标填 20000**。这里用教学保留地址举例，实际填写自己控制台下发的地址。服务端监听 `0.0.0.0` 表示接收本机所有 IPv4 网卡的流量，Agent 可以通过回环地址访问它。内部 TCP 11002～11006 用于服务器自己通信，只留在本机。
+⚫ **跟着一手黑棋走一遍。** 朋友点击棋盘，游戏把落子请求发到示例公网端口 **17136**。Playit 把消息送到容器里的 Agent，Agent 再转给本机 **20000** 端口。只有游戏服务端知道该谁下、这一步是否合法。判定完成后，双方沿各自的连接收到结果。
+
+📍 这里用教学保留地址举例，实际填写自己控制台下发的地址。服务端监听 `0.0.0.0` 表示接收本机所有 IPv4 网卡的流量，Agent 可以通过回环地址访问它。内部 TCP 11002～11006 用于服务器自己通信，只留在本机。
 
 我们选 Playit，是因为这次要求朋友打开游戏就能加入。虚拟局域网方案通常要求参与者加入同一个网络，普通网页隧道又只解决 HTTP 等流量。这里直接选 **Custom UDP**。浏览器 WebGL 还需要支持它的独立传输方案。 [Playit 免费套餐](https://playit.gg/pricing) · [GitHub 网络说明](https://docs.github.com/en/actions/how-tos/manage-runners/github-hosted-runners/connect-to-a-private-network/connect-with-wireguard)
 
@@ -60,7 +66,15 @@ flowchart TB
 
 ### 🐳 在 Playit 选 Docker
 
-注册并登录 [Playit](https://playit.gg/)，进入 **Agents → Add Agent → Docker**。名字可以叫 `RevGame_Server`。Docker 用来在云端运行 Agent，Linux 游戏程序由同一台机器直接启动。
+注册并登录 [Playit](https://playit.gg/)，进入 **Agents → Add Agent**。看到三个选项时，先看**谁来启动 Agent**。即使游戏直接跑在 Linux 上，转发程序也可以单独放进 Docker。
+
+| 页面选项 | 什么时候选 | 谁来启动 Agent |
+|---|---|---|
+| **Your computer** | 在自己的 Windows、Mac 或 Linux 电脑上开服，想直接安装运行 | 你或自己的脚本直接启动客户端 |
+| **Docker** | 像本项目一样，每次都可能拿到一台新电脑，希望自动启动同一版本 | 工作流调用 Docker 启动容器 |
+| **Hosting provider or app** | 使用 Squid Servers 等已集成 Playit、能接收配置码的应用 | 把配置码交给该应用，由它完成接入 |
+
+☁️ **GitHub 提供云电脑，为什么不选第三项？** 第三项需要有应用接收 Playit 配置码。我们的开服脚本读取的是 Agent 密钥。第一项也能做自动化，但要自己处理 Linux 客户端的下载、版本和进程管理。沿用本项目脚本就选 **Docker**，名字可以叫 `RevGame_Server`。
 
 ![Playit 首次配置选择中间的 Docker](https://raw.githubusercontent.com/wiki/Yokino337088/RevGame/media/revgame-playit/docker.png)
 
@@ -71,6 +85,14 @@ flowchart TB
 | [Settings → Secrets and variables → Actions → Secrets](https://github.com/Yokino337088/RevGame/settings/secrets/actions) | `PLAYIT_SECRET_KEY` | 点 New repository secret，粘贴 Agent 密钥本身 |
 | [同页 Variables](https://github.com/Yokino337088/RevGame/settings/variables/actions) | `PLAYIT_ENDPOINT` | 第一次先留空，拿到隧道后再点 New repository variable 填公网 IPv4:端口 |
 
+### 📦 上次的电脑都回收了，这次怎么认出同一个 Agent？
+
+🐳 [Docker](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/) 是把程序和运行依赖打包、再按这个包启动程序的工具。用 Unity 来类比，**镜像相当于 Prefab，容器像用它创建的实例**。Playit 已经做好了镜像，脚本用 SHA-256 摘要指定具体版本。每次运行 `docker run` 都能从同一份模板创建新容器，结束时再删除它。
+
+🔑 **镜像决定跑哪个版本，密钥决定以谁的身份上线。** 脚本用 `-e SECRET_KEY` 把 GitHub 保存的密钥交给新容器。只要原来的 Agent 和隧道配置还在，新电脑就能沿用原来的入口。玩家只需要公网地址，密钥留在开服端。
+
+🔌 **容器怎么找到外面的游戏？** 默认网络隔离下，容器里的 `127.0.0.1` 只指向容器自己。脚本用 `--network host` 让 Agent 共享这台 Linux 电脑的网络，所以图里的 `127.0.0.1:20000` 能到达同机的游戏服务端。
+
 ### 🐣 先有鸡还是先有蛋？第一次只让 Agent 上线
 
 Playit 在等 Agent 上线，开服脚本又想知道公网地址。如果两边都坚持“您先请”，这一盘就要下到明年了。项目专门准备了**首次绑定模式**。
@@ -79,15 +101,20 @@ Playit 在等 Agent 上线，开服脚本又想知道公网地址。如果两边
 flowchart TD
   A[创建 Docker Agent] --> B[保存密钥]
   B --> C[手动运行 main]
-  C --> D{填写公网变量了吗}
+  C --> R[新电脑用 Docker 启动 Agent 并传入密钥]
+  R --> D{本次运行读到了 PLAYIT_ENDPOINT 吗}
   D -->|空| E[只启动 Agent 等待最多 10 分钟]
   E --> F[看到 Online 后创建 UDP 隧道]
   F --> G[把公网 IPv4 和端口保存为变量]
   G --> H[取消绑定任务或等它结束]
   H --> I[重新点击 Run workflow]
-  I --> D
-  D -->|已填| J[验证隧道并启动游戏]
+  I --> R
+  D -->|已填| J{公网 UDP 双向验证通过吗}
+  J -->|否| K[清理容器并检查地址和隧道配置]
+  J -->|是| L[启动游戏并等待就绪日志]
 ```
+
+🟢 **绿点只说明 Agent 在线。** 首次运行读到的公网地址为空，脚本只等你建隧道。中途保存变量也要重新运行，下一次任务才会读取新地址。
 
 打开 [临时公网联机测试服务器](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-playit.yml)，点 **Run workflow → main → 15 → Run workflow**。第一次虽然选了 15 分钟，绑定窗口最多只等 10 分钟。超时就再跑一次。返回 Playit，看到绿点和 **Tunnels 0**，说明 Agent 已在线，玩家还缺一条隧道。
 
@@ -141,7 +168,7 @@ flowchart TD
   F --> G
   G --> H{本次新构建吗}
   H -->|是| I[先保存干净的程序缓存]
-  H -->|否| J[启动 Playit Agent]
+  H -->|否| J[用 Docker 启动 Playit Agent]
   I --> J
   J --> K{固定公网 UDP 双向验证}
   K -->|失败| L[报错并释放容器]
@@ -149,7 +176,7 @@ flowchart TD
   M --> N{五场景和 KCP 监听就绪}
   N -->|失败| L
   N -->|成功| O[打印地址并接受玩家连接]
-  O --> P[到时或取消后关闭]
+  O --> P[到时或取消后停止游戏并删除容器]
   style D fill:#dcfce7,stroke:#16a34a,color:#14532d
   style K fill:#fff0ce,stroke:#d97706,color:#713400
 ```
