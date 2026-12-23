@@ -319,6 +319,7 @@
   - [05. 从一个数字到两块屏幕上的棋](https://github.com/Yokino337088/RevGame/wiki/DeepSeek%E5%9B%B4%E6%A3%8B05-%E4%BB%8E%E4%B8%80%E4%B8%AA%E6%95%B0%E5%AD%97%E5%88%B0%E4%B8%A4%E5%9D%97%E5%B1%8F%E5%B9%95%E4%B8%8A%E7%9A%84%E6%A3%8B)
   - 🧪 [如何让DeepSeek帮你下围棋总结](https://github.com/Yokino337088/RevGame/wiki/%E5%A6%82%E4%BD%95%E8%AE%A9DeepSeek%E5%B8%AE%E4%BD%A0%E4%B8%8B%E5%9B%B4%E6%A3%8B%E6%80%BB%E7%BB%93)
 - 🐛 [Bug修复记录](https://github.com/Yokino337088/RevGame/wiki/Bug%E4%BF%AE%E5%A4%8D%E8%AE%B0%E5%BD%95)
+  - ♟️ [为什么两个人都点了匹配却进不了同一局](https://github.com/Yokino337088/RevGame/wiki/%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%A4%E4%B8%AA%E4%BA%BA%E9%83%BD%E7%82%B9%E4%BA%86%E5%8C%B9%E9%85%8D%E5%8D%B4%E8%BF%9B%E4%B8%8D%E4%BA%86%E5%90%8C%E4%B8%80%E5%B1%80)
   - 🎮 [局内切画质后为什么只剩设置面板的重影](https://github.com/Yokino337088/RevGame/wiki/%E5%B1%80%E5%86%85%E5%88%87%E7%94%BB%E8%B4%A8%E5%90%8E%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%AA%E5%89%A9%E8%AE%BE%E7%BD%AE%E9%9D%A2%E6%9D%BF%E7%9A%84%E9%87%8D%E5%BD%B1)
   - 📱 [安卓同网能搜到设备为什么发不出邀请](https://github.com/Yokino337088/RevGame/wiki/%E5%AE%89%E5%8D%93%E5%90%8C%E7%BD%91%E8%83%BD%E6%90%9C%E5%88%B0%E8%AE%BE%E5%A4%87%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%91%E4%B8%8D%E5%87%BA%E9%82%80%E8%AF%B7)
 - 🎮 [GM指令对照表](https://github.com/Yokino337088/RevGame/wiki/GM%E6%8C%87%E4%BB%A4%E5%AF%B9%E7%85%A7%E8%A1%A8)
