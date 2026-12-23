@@ -6,7 +6,9 @@
 
 ☁️ **GitHub Actions 提供临时电脑，Playit 提供朋友能连的公网地址。** 每次开服，GitHub 都可能换一台 Linux 电脑。我们让这台电脑主动连上 Playit，朋友只需在游戏里填 **公网 IPv4:外部端口**，不用安装任何转发软件。
 
-🐳 **Docker 负责在新电脑上自动启动 Playit 的转发程序（Agent）。** 镜像带着 Alpine 的工具、证书和程序，**容器与游戏共用 GitHub 这台虚拟机的 Linux 内核**。游戏用 **.NET 自包含发布**把执行 C# 代码所需的运行时随游戏一起带上，能在这台 Linux 电脑上直接启动。第一次先让 Agent 上线，建好转发通道（隧道）并保存公网地址。以后直接[手动开服](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-playit.yml)，等日志打印出可连接的地址，再叫朋友进来。
+🐳 **Docker 负责在新电脑上自动启动 Playit 的转发程序（Agent）。** 镜像带着 Alpine 的工具、证书和程序，**容器与游戏共用 GitHub 这台虚拟机的 Linux 内核**。游戏用 **.NET 自包含发布**把执行 C# 代码所需的运行时随游戏一起带上，能在这台 Linux 电脑上直接启动。在 Windows 本机用 Docker Desktop 的 WSL 2 后端时，容器共享本机轻量虚拟机里的 Linux 内核。
+
+🎮 第一次先让 Agent 上线，建好转发通道（隧道）并保存公网地址。以后直接[手动开服](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-playit.yml)，等日志打印出可连接的地址，再叫朋友进来。
 
 ---
 
@@ -287,7 +289,60 @@ flowchart TB
 | 换掉运行环境 | 可以换工具和系统库。程序需要主机缺少的内核功能时，单换镜像解决不了 | 可以给虚拟机安装另一版内核，甚至换操作系统 |
 | 隔开两份程序 | 同一个内核负责限制各进程能看到和使用的资源 | 每台都有自己的内核，虚拟化层提供的隔离通常更强 |
 
-☁️ **RevGame 同时用到了两者。** [GitHub 提供的标准 Runner](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners) 是一台临时虚拟机。它对外是 GitHub 云端的一台虚拟电脑，对内又是 Docker 的宿主机。开服时虚拟机已经启动，运行 Playit 无需再开一台电脑。类似地，在 Windows 或 macOS 上用 Docker Desktop 跑 Linux 容器时，容器共享的是底层 Linux 虚拟机的内核。[Docker 官方对照说明](https://docs.docker.com/learn/content/what-is-a-container/)
+☁️ **RevGame 同时用到了两者。** [GitHub 提供的标准 Runner](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners) 是一台临时虚拟机。它对外是 GitHub 云端的一台虚拟电脑，对内又是 Docker 的宿主机。开服时虚拟机已经启动，运行 Playit 无需再开一台电脑。[Docker 官方对照说明](https://docs.docker.com/learn/content/what-is-a-container/)
+
+### 🪟 Windows 怎么跑 Linux 镜像？WSL 2 在哪里帮上忙？
+
+你在 Windows 的 PowerShell 里输入 `docker run`，屏幕上马上出现 Linux 程序的输出。看起来像是 Windows 直接运行了它。其实，**敲命令的地方和执行程序的地方可以不同**。就像你在 Windows 浏览器里点 GitHub Actions 的开服按钮，真正跑游戏的是云端的 Linux 电脑。
+
+🐧 **WSL 2（适用于 Linux 的 Windows 子系统第二版）让你在本机也有一份真正运行的 Linux 内核。** Windows 用虚拟化技术在后台管理一台轻量虚拟机，Linux 内核运行在里面。你不必重启电脑切换系统，也不用为每个容器手动安装一台虚拟机。Windows 应用继续使用 Windows 内核，Linux 容器共享虚拟机里的 Linux 内核。
+
+下面以 **Docker Desktop 选择 WSL 2 后端、运行 Linux 容器**为例。后端就是接到命令后，真正负责运行容器的那一侧。
+
+```mermaid
+flowchart TB
+  subgraph PC["你的 Windows 电脑"]
+    A["PowerShell 中的 Docker 客户端"] -->|发送启动请求| B["Docker Desktop"]
+    B -->|转交请求| E
+    subgraph VM["WSL 2 管理的轻量虚拟机"]
+      E["Linux 里的 Docker 引擎"]
+      E -->|启动| C["Playit 容器里的 Agent"]
+      E -->|启动| D["另一个 Linux 容器里的程序"]
+      C -->|收发网络数据| K["同一份 Linux 内核"]
+      D -->|读写文件| K
+    end
+    W["Windows 原生程序"] -->|请求系统服务| N["Windows 内核"]
+  end
+  style K fill:#fff0ce,stroke:#d97706,color:#713400
+  style N fill:#dceaff,stroke:#2563eb,color:#172554
+```
+
+🔍 **沿图分两步看。** 启动时，Windows 端的 Docker 客户端把请求交给 Docker Desktop，Linux 里的 Docker 引擎根据镜像创建容器。运行时，Agent 发出一个 UDP 包，处理它的系统调用的是黄色的 Linux 内核。PowerShell 能显示日志，是因为 Docker 把输出传了回来。
+
+| 同一个 Playit 镜像 | Windows 本机用 WSL 2 | RevGame 的 GitHub Actions |
+|---|---|---|
+| 谁发起启动请求 | 你在 PowerShell 里运行 Docker 命令 | 开服脚本调用 Docker |
+| Linux 内核从哪里来 | WSL 2 管理的轻量虚拟机 | GitHub 分配的 Ubuntu Runner 自己已有 |
+| 镜像提供什么 | Alpine 文件、证书、Agent 和启动脚本 | 同一套文件和程序 |
+| 需要 WSL 2 吗 | 这条运行路径需要 | 不需要，Runner 已经运行 Linux |
+
+### 🔬 怎么亲眼看到镜像和内核来自不同地方？
+
+在使用本机 WSL 2 后端的 Docker Desktop 上切到 Linux 容器模式，打开 PowerShell。下面用小型 Alpine 镜像演示，**无需 Playit 密钥，也不会启动游戏**。第一次执行可能需要下载镜像。
+
+```powershell
+docker run --rm alpine cat /etc/os-release
+docker run --rm alpine uname -s
+docker run --rm alpine uname -r
+```
+
+- 📂 第一条读镜像里的文件，能看到 **Alpine Linux**，说明容器里是哪套用户空间。
+- 🐧 第二条问正在运行的内核叫什么，预期是 **Linux**。第三条读取内核版本，在微软提供的标准 WSL 2 内核上通常能看到 `microsoft` 或 `WSL2` 字样，具体版本随环境变化。
+- 🧹 每条命令结束后，`--rm` 都会删除这次创建的容器，下载的镜像会留在本机。把命令里的 `alpine` 换成 `ubuntu` 再试，同一引擎、同一内核下，**发行版名称会变，内核版本保持相同**。
+
+💡 **需要先装 Ubuntu 吗？** 不需要。Docker Desktop 使用自己的 `docker-desktop` WSL 发行版。给个人安装的 Ubuntu 打开 WSL 集成，只是让你也能从那个终端操作 Docker。WSL 1 没有这份真实的 Linux 内核。Windows 上也可以选用 Docker Desktop 的 Hyper-V 后端，换一种方式提供 Linux 虚拟机。
+
+📚 [微软对 WSL 1 和 WSL 2 的比较](https://learn.microsoft.com/zh-cn/windows/wsl/compare-versions) · [Docker Desktop 的 WSL 2 后端](https://docs.docker.com/desktop/features/wsl/) · [Windows 后端选项](https://docs.docker.com/desktop/setup/install/windows-install/)
 
 ### 🐳 为什么只把 Playit 放进 Docker，游戏服务端也能放进去吗？
 
