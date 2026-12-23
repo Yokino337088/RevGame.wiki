@@ -6,7 +6,7 @@
 
 ☁️ **GitHub Actions 提供临时电脑，Playit 提供朋友能连的公网地址。** 每次开服，GitHub 都可能换一台 Linux 电脑。我们让这台电脑主动连上 Playit，朋友只需在游戏里填 **公网 IPv4:外部端口**，不用安装任何转发软件。
 
-🐳 **Docker 负责在新电脑上自动启动 Playit 的转发程序（Agent）。** Playit 官方镜像已备好程序、证书和启动脚本。游戏用 **.NET 自包含发布**把执行 C# 代码所需的运行时随游戏一起带上，能在这台 Linux 电脑上直接启动。第一次先让 Agent 上线，建好转发通道（隧道）并保存公网地址。以后直接[手动开服](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-playit.yml)，等日志打印出可连接的地址，再叫朋友进来。
+🐳 **Docker 负责在新电脑上自动启动 Playit 的转发程序（Agent）。** 镜像带着 Alpine 的工具、证书和程序，**容器与游戏共用 GitHub 这台虚拟机的 Linux 内核**。游戏用 **.NET 自包含发布**把执行 C# 代码所需的运行时随游戏一起带上，能在这台 Linux 电脑上直接启动。第一次先让 Agent 上线，建好转发通道（隧道）并保存公网地址。以后直接[手动开服](https://github.com/Yokino337088/RevGame/actions/workflows/revgame-playit.yml)，等日志打印出可连接的地址，再叫朋友进来。
 
 ---
 
@@ -219,13 +219,75 @@ flowchart TD
 
 | 镜像里有什么 | 每次换电脑时省掉什么 |
 |---|---|
-| Alpine Linux 基础文件和常用工具 | 不用自己为 Agent 拼装基础文件和脚本运行环境 |
+| Alpine Linux 用户空间文件和常用工具 | 不用自己为 Agent 拼装基础文件和脚本运行环境 |
 | CA 根证书包 | 不用单独给容器安装验证服务器证书所需的根证书 |
 | 编译好的 `playitd` 和启动脚本 | 不用自己编译、摆放程序文件或编写容器入口脚本 |
 
 🔑 **镜像解决“程序怎样跑起来”，你的配置决定“它替谁转发、转到哪里”。** Runner 仍需能运行 Docker。第一次要保存 Agent 密钥、创建 UDP 隧道、指定本地目标并记录公网地址。以后开服由脚本传入密钥，新电脑就能复用这些配置。玩家电脑不用安装 Docker。
 
 ⏱️ **省下的是反复配置和排查环境的工夫。** 新机器首次拉取镜像也要花时间，直接下载现成的 Agent 程序同样可以很快。这里没有做两种方式的耗时对测。选官方镜像的好处是整套准备工作可以重复使用。
+
+### 🐧 镜像里有 Alpine，为什么还要共享 Ubuntu 的内核？
+
+**把 Alpine 安装到一台电脑上，和把 Alpine 的一套文件放进镜像里，是两件事。** 前者要引导电脑启动自己的内核。后者让程序打开文件时，能找到它熟悉的工具和库。Playit 镜像采用后者。
+
+想象你在电脑上双击一个程序。屏幕上看到的程序、它读取的配置和调用的库，属于**用户空间**。程序想读硬盘、申请内存、收发网络数据，还要请**内核**帮忙。内核是操作系统中负责管理这些资源的核心。程序向内核提出请求的标准方式叫**系统调用**。
+
+📦 放回这次开服就很好分辨。启动脚本要找 `/bin/sh` 来执行命令，就从镜像提供的 Alpine 文件里找。等 `playitd` 要把落子消息发给游戏，它会向**已经在运行的 Linux 内核**请求发送数据。Docker 启动了程序，整个过程只需 Runner 开机时启动的那一份内核。
+
+```mermaid
+flowchart TB
+  subgraph VM["GitHub 提供的 Ubuntu 24.04 虚拟机（Runner）"]
+    subgraph CT["Docker 容器"]
+      A["Alpine 文件里的 /bin/sh"] -->|执行启动脚本| B["Playit Agent"]
+    end
+    B <-->|"收发 UDP 数据"| K["Runner 的 Linux 内核<br/>负责本机网络传输"]
+    K <-->|"UDP 20000 收发消息"| M["直接在 Ubuntu 上运行的 RevGame Main"]
+    M -->|提交回包| K
+    K -->|交回 Agent| B
+  end
+  P["Playit 公网中转节点"] <-->|隧道| B
+  style K fill:#fff0ce,stroke:#d97706,color:#713400
+```
+
+⚫ **跟着一次落子看图。** Agent 收到消息，请内核把它送到 `127.0.0.1:20000`。内核把数据交给 Main，游戏判断这步棋能不能下，再沿反方向回包。图中只有一个内核，判断棋局的是 Main。
+
+🔌 **共享内核和共享网络是两个不同的问题。** 同一个内核可以给不同容器各自划出一套网络环境，各有自己的 `127.0.0.1`。本项目特意用了 `--network host`，Agent 才能通过本机地址找到 Runner 上的 Main。去掉这个参数，内核仍然共享，本机地址的指向却可能变了。
+
+### 🖥️ Docker 和虚拟机到底差在哪一步？
+
+看同一台物理机上运行两份程序时，**要启动几份内核**。下面把两种部署方式分开画，方便数清楚。
+
+```mermaid
+flowchart TB
+  subgraph CTs["一台 Linux 主机开两个普通容器"]
+    direction TB
+    A["容器 A<br/>Alpine 文件和程序"] --> K["同一个 Linux 内核"]
+    B["容器 B<br/>Ubuntu 文件和程序"] --> K
+    K --> H["主机硬件"]
+  end
+  subgraph VMs["一台物理机开两台虚拟机"]
+    direction TB
+    C["虚拟机 A 的程序"] --> X["虚拟机 A 的内核"]
+    D["虚拟机 B 的程序"] --> Y["虚拟机 B 的内核"]
+    X --> V["虚拟化层提供虚拟 CPU、内存和网卡"]
+    Y --> V
+    V --> W["物理机硬件"]
+  end
+  style K fill:#fff0ce,stroke:#d97706,color:#713400
+  style X fill:#fff0ce,stroke:#d97706,color:#713400
+  style Y fill:#fff0ce,stroke:#d97706,color:#713400
+```
+
+🔍 **数黄色方块。** 两个普通容器里的程序向同一份内核请求资源。两台虚拟机各自开机，分别启动自己的内核。哪怕两台都装同一版本的 Ubuntu，运行中的内核也有两份。
+
+| 你想做什么 | 普通 Linux 容器 | 虚拟机 |
+|---|---|---|
+| 再开一份服务 | 在现有内核上启动进程，通常启动更快、额外内存更少 | 新开一台虚拟机要引导操作系统，通常开销更大 |
+| 换掉运行环境 | 可以换工具和系统库。程序需要主机缺少的内核功能时，单换镜像解决不了 | 可以给虚拟机安装另一版内核，甚至换操作系统 |
+| 隔开两份程序 | 同一个内核负责限制各进程能看到和使用的资源 | 每台都有自己的内核，虚拟化层提供的隔离通常更强 |
+
+☁️ **RevGame 同时用到了两者。** [GitHub 提供的标准 Runner](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners) 是一台临时虚拟机。它对外是 GitHub 云端的一台虚拟电脑，对内又是 Docker 的宿主机。开服时虚拟机已经启动，运行 Playit 无需再开一台电脑。类似地，在 Windows 或 macOS 上用 Docker Desktop 跑 Linux 容器时，容器共享的是底层 Linux 虚拟机的内核。[Docker 官方对照说明](https://docs.docker.com/learn/content/what-is-a-container/)
 
 ### 🐳 为什么只把 Playit 放进 Docker，游戏服务端也能放进去吗？
 
