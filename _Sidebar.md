@@ -143,6 +143,7 @@
     - [21. 多房间对战怎样合并刷盘](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A521-%E5%A4%9A%E6%88%BF%E9%97%B4%E5%AF%B9%E6%88%98%E6%80%8E%E6%A0%B7%E5%90%88%E5%B9%B6%E5%88%B7%E7%9B%98)
     - [22. 临时服务器怎样改善决斗操作延迟](https://github.com/Yokino337088/RevGame/wiki/帧同步22-临时服务器怎样改善决斗操作延迟)
     - [23. 弱网决斗从按键到画面的架构与源码详解](https://github.com/Yokino337088/RevGame/wiki/帧同步23-弱网决斗从按键到画面的架构与源码详解)
+    - [24. 真实 KCP 弱网对照与方向预测](https://github.com/Yokino337088/RevGame/wiki/帧同步24-真实KCP弱网对照与方向预测)
     - ✅ [帧同步总结](https://github.com/Yokino337088/RevGame/wiki/%E5%B8%A7%E5%90%8C%E6%AD%A5%E6%80%BB%E7%BB%93)
     - 🧪 [从零实现一场 RevGame 帧同步决斗](https://github.com/Yokino337088/RevGame/wiki/%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0%E4%B8%80%E5%9C%BARevGame%E5%B8%A7%E5%90%8C%E6%AD%A5%E5%86%B3%E6%96%97)
       - 🪶 [鸦印如何跟随决斗帧同步](https://github.com/Yokino337088/RevGame/wiki/鸦印如何跟随决斗帧同步)
